@@ -9,7 +9,9 @@
     "accountMenu": "Menú de la cuenta"
   },
   "common": {
-    "needHelp": "¿Necesita ayuda?"
+    "needHelp": "¿Necesita ayuda?",
+    "overviewTitle": "Descripción general de MicroCoach",
+    "closeOverview": "Cerrar"
   },
   "flowNav": {
     "assess": "Evaluar",
@@ -118,6 +120,11 @@
     "getstarted": "Empezar",
     "desktopNote": "MicroCoach está optimizado para computadoras portátiles y de escritorio durante el piloto de la Ola 2.",
     "imageAlt": "Dos estudiantes resolviendo una hoja de trabajo en su escritorio"
+  },
+  "seeItInAction": {
+    "title": "Véalo en acción",
+    "lead": "¿Es nuevo en MicroCoach?",
+    "body": "Vea este breve recorrido para aprender a subir sus archivos, identificar patrones de conceptos erróneos y avanzar con los próximos pasos."
   },
   "howItWorks": {
     "title": "Cómo funciona",

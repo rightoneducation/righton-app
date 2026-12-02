@@ -9,7 +9,9 @@
     "accountMenu": "Account menu"
   },
   "common": {
-    "needHelp": "Need help"
+    "needHelp": "Need help",
+    "overviewTitle": "Overview of MicroCoach",
+    "closeOverview": "Close"
   },
   "flowNav": {
     "assess": "Assess",
@@ -118,6 +120,11 @@
     "getstarted": "Get started",
     "desktopNote": "MicroCoach is optimized for laptop and desktop use during the Wave 2 pilot.",
     "imageAlt": "Two students working through a worksheet at their desk"
+  },
+  "seeItInAction": {
+    "title": "See it in action",
+    "lead": "New to MicroCoach?",
+    "body": "Watch this quick walkthrough to see how to upload your files, surface misconception patterns, and move forward with next steps."
   },
   "howItWorks": {
     "title": "How it works",

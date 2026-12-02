@@ -341,6 +341,10 @@ export default function AppSwitch({ currentScreen }: AppSwitchProps) {
       showFooter={!usesAppChrome && !isSignUp}
       showClassSwitcher={FLOW_SCREENS.has(currentScreen)}
       showPatternBackdrop={PATTERN_BACKDROP_SCREENS.has(currentScreen)}
+      showHelp={
+        currentScreen === ScreenType.UPLOAD_MIU ||
+        currentScreen === ScreenType.UPLOAD_REASSESS
+      }
     >
       <AuthGuard
         handleLogOut={handleLogOut}
