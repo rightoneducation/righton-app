@@ -21,6 +21,7 @@ import {
   noScreenSize,
   ScreenSizeProps,
 } from '../lib/styledcomponents/LandingStyledComponents';
+import { YouTubeVideo } from '../lib/styledcomponents/YouTubeStyledComponents';
 import { useAllReady, useI18nReady } from '../hooks/readiness';
 import { useMicroCoachDataState } from '../hooks/context/useMicroCoachDataContext';
 import heroClassroom from '../images/heroClassroom.jpg';
@@ -29,6 +30,8 @@ import landingPagePatternDetail from '../images/landingPagePatternDetail.svg';
 import stepCard1 from '../images/landingPageStepCard1.png';
 import stepCard2 from '../images/landingPageStepCard2.png';
 import stepCard3 from '../images/landingPageStepCard3.png';
+
+const WALKTHROUGH_VIDEO_ID = 'Uk5lgnMsxgM';
 
 const HeaderPattern = styled('img', {
   shouldForwardProp: noScreenSize,
@@ -309,6 +312,52 @@ export default function Landing({ screenSize }: ScreenSizeProps) {
               ))}
             </StepGrid>
           </StepPanel>
+        </ContentRow>
+
+        {/* Frontpage frame: "See it in action". About 240 under the step
+            panel at 1920, made of How it works' bottom padding and this
+            section's top padding; 120 above the footer, as How it works. */}
+        <ContentRow
+          narrow
+          screenSize={screenSize}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: `${theme.sizing.space6}px`,
+            pt: isLarge
+              ? `${theme.sizing.space14}px`
+              : `${theme.sizing.space11}px`,
+            pb: isLarge
+              ? `${theme.sizing.space14}px`
+              : `${theme.sizing.space11}px`,
+          }}
+        >
+          <Stack sx={{ gap: `${theme.sizing.space3}px` }}>
+            <Typography
+              variant="h1"
+              sx={{ color: 'designSystem.surface.atlanticNavy' }}
+            >
+              {t('seeItInAction.title')}
+            </Typography>
+            <Typography
+              variant="paragraph1"
+              sx={{ color: 'designSystem.surface.black' }}
+            >
+              <Box
+                component="span"
+                sx={{ fontWeight: 500, color: 'designSystem.surface.atlanticNavy' }}
+              >
+                {t('seeItInAction.lead')}
+              </Box>{' '}
+              {t('seeItInAction.body')}
+            </Typography>
+          </Stack>
+          <YouTubeVideo
+            src={`https://www.youtube.com/embed/${WALKTHROUGH_VIDEO_ID}`}
+            title={t('seeItInAction.title')}
+            allow="encrypted-media"
+            allowFullScreen
+          />
         </ContentRow>
       </Box>
     </Box>

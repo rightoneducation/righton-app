@@ -83,6 +83,8 @@ const designSystemColors = {
     // background.navyBlue at 50% — the outline on a quiet footer action, in
     // every activity frame.
     fadedDeepNavy: '#1B346780',
+    // The overview video's 1px outline (Overview frame). 29 off accentBlue.
+    videoStroke: '#468CAC',
   },
   surface: {
     atlanticNavy: '#1B376F',
