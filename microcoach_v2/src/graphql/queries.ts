@@ -172,8 +172,6 @@ export const getMicroCoachRosterTeacher = /* GraphQL */ `
   query GetMicroCoachRosterTeacher($email: String!) {
     getMicroCoachRosterTeacher(email: $email) {
       email
-      school
-      note
       createdAt
       updatedAt
       __typename
@@ -197,8 +195,6 @@ export const listMicroCoachRosterTeachers = /* GraphQL */ `
     ) {
       items {
         email
-        school
-        note
         createdAt
         updatedAt
         __typename

@@ -308,8 +308,6 @@ export const onCreateMicroCoachRosterTeacher = /* GraphQL */ `
   ) {
     onCreateMicroCoachRosterTeacher(filter: $filter) {
       email
-      school
-      note
       createdAt
       updatedAt
       __typename
@@ -322,8 +320,6 @@ export const onUpdateMicroCoachRosterTeacher = /* GraphQL */ `
   ) {
     onUpdateMicroCoachRosterTeacher(filter: $filter) {
       email
-      school
-      note
       createdAt
       updatedAt
       __typename
@@ -336,8 +332,6 @@ export const onDeleteMicroCoachRosterTeacher = /* GraphQL */ `
   ) {
     onDeleteMicroCoachRosterTeacher(filter: $filter) {
       email
-      school
-      note
       createdAt
       updatedAt
       __typename

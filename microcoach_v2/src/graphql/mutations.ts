@@ -1189,8 +1189,6 @@ export const createMicroCoachRosterTeacher = /* GraphQL */ `
   ) {
     createMicroCoachRosterTeacher(input: $input, condition: $condition) {
       email
-      school
-      note
       createdAt
       updatedAt
       __typename
@@ -1204,8 +1202,6 @@ export const updateMicroCoachRosterTeacher = /* GraphQL */ `
   ) {
     updateMicroCoachRosterTeacher(input: $input, condition: $condition) {
       email
-      school
-      note
       createdAt
       updatedAt
       __typename
@@ -1219,8 +1215,6 @@ export const deleteMicroCoachRosterTeacher = /* GraphQL */ `
   ) {
     deleteMicroCoachRosterTeacher(input: $input, condition: $condition) {
       email
-      school
-      note
       createdAt
       updatedAt
       __typename

@@ -20,7 +20,8 @@
  * PreSignup trigger refuses duplicates.
  *
  * Errors are `CODE|message`: the app shows the half after the `|` (AuthGuard for
- * the Google redirect, awsSignUp for the email form).
+ * the Google redirect, awsSignUp for the email form). Leave off the final
+ * period: Cognito appends one ("PreSignUp failed with error <message>.").
  *
  * PreSignUp runs whenever a Cognito user is about to be created, so a first
  * Google sign-in from /login is covered as well as one from /signup. Admin-created
@@ -61,7 +62,7 @@ const isOnRoster = async (email) => {
   } catch (error) {
     // Logged for CloudWatch; the teacher gets the coded message, not the SDK's.
     console.error('Roster lookup failed', error);
-    throw new Error("ROSTER_CHECK_FAILED|We couldn't check your email right now. Please try again.");
+    throw new Error("ROSTER_CHECK_FAILED|We couldn't check your email right now. Please try again");
   }
 };
 
@@ -71,7 +72,7 @@ exports.handler = async (event) => {
   // First, so an unlisted email never reaches the abandoned-user cleanup below.
   // No email means no roster match.
   if (ROSTER_GATED.includes(event.triggerSource) && !(email && await isOnRoster(email))) {
-    throw new Error("NOT_ON_ROSTER|This email isn't on the MicroCoach teacher roster. Contact your school to be added.");
+    throw new Error("NOT_ON_ROSTER|The provided email hasn't been added to the verified teacher roster");
   }
 
   if (!email) return event;
@@ -87,7 +88,7 @@ exports.handler = async (event) => {
 
   if (event.triggerSource === 'PreSignUp_ExternalProvider') {
     if (native.some((user) => user.UserStatus === 'CONFIRMED')) {
-      throw new Error('EMAIL_ACCOUNT_EXISTS|This email already has an account. Log in with your email and password.');
+      throw new Error('EMAIL_ACCOUNT_EXISTS|This email already has an account. Log in with your email and password');
     }
     // An email signup that never confirmed its code proved nothing about the
     // address; Google has. Clear it rather than lock the email out of both
@@ -100,7 +101,7 @@ exports.handler = async (event) => {
   }
 
   if (event.triggerSource === 'PreSignUp_SignUp' && google.length > 0) {
-    throw new Error('GOOGLE_ACCOUNT_EXISTS|This email is registered with Google. Use Continue with Google.');
+    throw new Error('GOOGLE_ACCOUNT_EXISTS|This email is registered with Google. Use Continue with Google');
   }
 
   return event;

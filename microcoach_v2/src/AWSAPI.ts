@@ -493,15 +493,11 @@ export type DeleteMicroCoachUserInput = {
 
 export type CreateMicroCoachRosterTeacherInput = {
   email: string,
-  school?: string | null,
-  note?: string | null,
   createdAt?: string | null,
   updatedAt?: string | null,
 };
 
 export type ModelMicroCoachRosterTeacherConditionInput = {
-  school?: ModelStringInput | null,
-  note?: ModelStringInput | null,
   createdAt?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
   and?: Array< ModelMicroCoachRosterTeacherConditionInput | null > | null,
@@ -512,16 +508,12 @@ export type ModelMicroCoachRosterTeacherConditionInput = {
 export type MicroCoachRosterTeacher = {
   __typename: "MicroCoachRosterTeacher",
   email: string,
-  school?: string | null,
-  note?: string | null,
   createdAt: string,
   updatedAt: string,
 };
 
 export type UpdateMicroCoachRosterTeacherInput = {
   email: string,
-  school?: string | null,
-  note?: string | null,
   createdAt?: string | null,
   updatedAt?: string | null,
 };
@@ -1521,8 +1513,6 @@ export type ModelMicroCoachUserConnection = {
 
 export type ModelMicroCoachRosterTeacherFilterInput = {
   email?: ModelStringInput | null,
-  school?: ModelStringInput | null,
-  note?: ModelStringInput | null,
   createdAt?: ModelStringInput | null,
   updatedAt?: ModelStringInput | null,
   and?: Array< ModelMicroCoachRosterTeacherFilterInput | null > | null,
@@ -1797,8 +1787,6 @@ export type ModelSubscriptionStringInput = {
 
 export type ModelSubscriptionMicroCoachRosterTeacherFilterInput = {
   email?: ModelSubscriptionStringInput | null,
-  school?: ModelSubscriptionStringInput | null,
-  note?: ModelSubscriptionStringInput | null,
   createdAt?: ModelSubscriptionStringInput | null,
   updatedAt?: ModelSubscriptionStringInput | null,
   and?: Array< ModelSubscriptionMicroCoachRosterTeacherFilterInput | null > | null,
@@ -3219,8 +3207,6 @@ export type CreateMicroCoachRosterTeacherMutation = {
   createMicroCoachRosterTeacher?:  {
     __typename: "MicroCoachRosterTeacher",
     email: string,
-    school?: string | null,
-    note?: string | null,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -3235,8 +3221,6 @@ export type UpdateMicroCoachRosterTeacherMutation = {
   updateMicroCoachRosterTeacher?:  {
     __typename: "MicroCoachRosterTeacher",
     email: string,
-    school?: string | null,
-    note?: string | null,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -3251,8 +3235,6 @@ export type DeleteMicroCoachRosterTeacherMutation = {
   deleteMicroCoachRosterTeacher?:  {
     __typename: "MicroCoachRosterTeacher",
     email: string,
-    school?: string | null,
-    note?: string | null,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -5695,8 +5677,6 @@ export type GetMicroCoachRosterTeacherQuery = {
   getMicroCoachRosterTeacher?:  {
     __typename: "MicroCoachRosterTeacher",
     email: string,
-    school?: string | null,
-    note?: string | null,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -5716,8 +5696,6 @@ export type ListMicroCoachRosterTeachersQuery = {
     items:  Array< {
       __typename: "MicroCoachRosterTeacher",
       email: string,
-      school?: string | null,
-      note?: string | null,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -8675,8 +8653,6 @@ export type OnCreateMicroCoachRosterTeacherSubscription = {
   onCreateMicroCoachRosterTeacher?:  {
     __typename: "MicroCoachRosterTeacher",
     email: string,
-    school?: string | null,
-    note?: string | null,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -8690,8 +8666,6 @@ export type OnUpdateMicroCoachRosterTeacherSubscription = {
   onUpdateMicroCoachRosterTeacher?:  {
     __typename: "MicroCoachRosterTeacher",
     email: string,
-    school?: string | null,
-    note?: string | null,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -8705,8 +8679,6 @@ export type OnDeleteMicroCoachRosterTeacherSubscription = {
   onDeleteMicroCoachRosterTeacher?:  {
     __typename: "MicroCoachRosterTeacher",
     email: string,
-    school?: string | null,
-    note?: string | null,
     createdAt: string,
     updatedAt: string,
   } | null,
