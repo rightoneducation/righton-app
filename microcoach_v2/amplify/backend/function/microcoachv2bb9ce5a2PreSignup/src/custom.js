@@ -1,5 +1,15 @@
 /**
- * One account per email: whichever sign-in method an email registered with
+ * Two rules, in this order:
+ *
+ * 1. Roster: only emails on the MicroCoachRosterTeacher table may create an
+ * account. Checked here, not in the app, because PreSignUp can't be bypassed:
+ * it covers the email form, a first Google sign-in, and direct Cognito SignUp
+ * calls with the public client id. A failed lookup refuses the signup (fails
+ * closed). The table is read directly rather than through `amplify update
+ * function` resource access: this trigger lives in the auth stack and the API
+ * depends on auth, so that access would make the two stacks circular.
+ *
+ * 2. One account per email: whichever sign-in method an email registered with
  * first is the only one it can use.
  *
  * Cognito gives a Google sign-in (`google_<id>`) and an email/password user
@@ -14,20 +24,56 @@
  *
  * PreSignUp runs whenever a Cognito user is about to be created, so a first
  * Google sign-in from /login is covered as well as one from /signup. Admin-created
- * users (PreSignUp_AdminCreateUser) pass through untouched.
+ * users (PreSignUp_AdminCreateUser) pass through untouched, roster included.
  */
 const {
   CognitoIdentityProviderClient,
   ListUsersCommand,
   AdminDeleteUserCommand,
 } = require('@aws-sdk/client-cognito-identity-provider');
+const { DynamoDBClient, GetItemCommand } = require('@aws-sdk/client-dynamodb');
 
 const client = new CognitoIdentityProviderClient({});
+const dynamo = new DynamoDBClient({});
+
+// Amplify env → roster table (`<Model>-<AppSync apiId>-<env>`). Keep in step
+// with the table ARNs in ../custom-policies.json and API_IDS in
+// seed/cli/roster.ts when an env is added.
+const ROSTER_TABLES = {
+  dev: 'MicroCoachRosterTeacher-virrpxwlvvgprntind5ze4vqxy-dev',
+  testtwo: 'MicroCoachRosterTeacher-ykig3gucxbcgpfehnuhg4xcoyq-testtwo',
+};
+
+// Signups the roster gates. AdminCreateUser is left to admins.
+const ROSTER_GATED = ['PreSignUp_SignUp', 'PreSignUp_ExternalProvider'];
 
 const isGoogleUser = (user) => user.Username.toLowerCase().startsWith('google_');
 
+const isOnRoster = async (email) => {
+  try {
+    const TableName = ROSTER_TABLES[process.env.ENV];
+    if (!TableName) throw new Error(`No roster table for env "${process.env.ENV}"`);
+    const { Item } = await dynamo.send(new GetItemCommand({
+      TableName,
+      Key: { email: { S: email } },
+    }));
+    return Boolean(Item);
+  } catch (error) {
+    // Logged for CloudWatch; the teacher gets the coded message, not the SDK's.
+    console.error('Roster lookup failed', error);
+    throw new Error("ROSTER_CHECK_FAILED|We couldn't check your email right now. Please try again.");
+  }
+};
+
 exports.handler = async (event) => {
   const email = event.request.userAttributes.email?.trim().toLowerCase();
+
+  // First, so an unlisted email never reaches the abandoned-user cleanup below.
+  // No email means no roster match.
+  if (ROSTER_GATED.includes(event.triggerSource) && !(email && await isOnRoster(email))) {
+    throw new Error("NOT_ON_ROSTER|This email isn't on the MicroCoach teacher roster. Contact your school to be added.");
+  }
+
   if (!email) return event;
 
   const { Users = [] } = await client.send(new ListUsersCommand({

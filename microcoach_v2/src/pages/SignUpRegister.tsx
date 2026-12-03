@@ -22,7 +22,6 @@ import {
 import googleIcon from '../images/googleicon.svg';
 import errorIcon from '../images/errorIcon.svg';
 import loginIconWhite from '../images/loginIconWhite.svg';
-import checkEmailApproval from '../lib/mocks/approvalCheck';
 import AppContentRow from '../components/AppContentRow';
 import SignUpStepper from '../components/SignUpStepper';
 import {
@@ -48,31 +47,6 @@ export default function SignUpRegister({ apiClients, screenSize, state, actions 
   const navigate = useNavigate();
 
   const isReady = useAllReady(useI18nReady());
-
-  // used for Admin account creation
-  // all new accounts checked against a preveted list
-  // currently stubbed out until admin accounts resolved (defaulted state to approved)
-  type ApprovalStatus = 'idle' | 'checking' | 'approved' | 'rejected';
-  const [approval, setApproval] = React.useState<ApprovalStatus>('approved');
-  const latestChecked = React.useRef('');
-
-  const runApprovalCheck = async (value: string) => {
-    const email = value.trim();
-    if (!email.includes('@')) {
-      latestChecked.current = '';
-      setApproval('idle');
-      return;
-    }
-    if (email === latestChecked.current) return;
-
-    latestChecked.current = email;
-    setApproval('checking');
-    const result = await checkEmailApproval(email);
-    // A slow answer for a since-corrected address must not overwrite the
-    // newer one; without this the stale verdict wins whenever it lands last.
-    if (latestChecked.current !== email) return;
-    setApproval(result.isApproved ? 'approved' : 'rejected');
-  };
 
   const [isFormErrored, setIsFormErrored] = React.useState(false);
   const [isShowPassword, setIsShowPassword] = React.useState(false);
@@ -147,8 +121,7 @@ export default function SignUpRegister({ apiClients, screenSize, state, actions 
     state.firstName.trim() &&
     state.lastName.trim() &&
     state.email.trim() &&
-    state.password &&
-    approval === 'approved',
+    state.password,
   );
   const showFieldErrors = isFormErrored && !isFormValid;
 
@@ -324,55 +297,16 @@ export default function SignUpRegister({ apiClients, screenSize, state, actions 
 
             <SignUpField
               type="email"
-              isActive={approval === 'checking'}
-              // Red for an empty address and for one the vetted list refused —
-              // the message underneath already tells the two apart.
-              isError={
-                showFieldErrors &&
-                (!state.email.trim() || approval !== 'approved')
-              }
-              endAdornment={errorAdornment(
-                showFieldErrors &&
-                  (!state.email.trim() || approval !== 'approved'),
-              )}
+              isError={showFieldErrors && !state.email.trim()}
+              endAdornment={errorAdornment(showFieldErrors && !state.email.trim())}
               placeholder={t('signup.email')}
               inputProps={{
                 'aria-label': t('signup.email'),
-                'aria-invalid':
-                  showFieldErrors &&
-                  (!state.email.trim() || approval !== 'approved'),
+                'aria-invalid': showFieldErrors && !state.email.trim(),
               }}
               value={state.email}
-              onChange={(event) => {
-                setField('email')(event.target.value);
-                // A verdict for the old address is meaningless once it changes.
-                // if (approval !== 'idle') setApproval('idle'); 
-              }}
-              // onBlur={(event) => 
-              //   runApprovalCheck(event.target.value)
-              // }
+              onChange={(event) => setField('email')(event.target.value)}
             />
-
-            {/* In flow rather than overlaid, so the password field reflows down
-                as the frames draw it. Copy and colour are the frames' own — the
-                outline carries any error, the message stays accentBlue. */}
-            {approval !== 'approved' && (
-              <Typography
-                variant="rubikLabel"
-                role="status"
-                sx={{
-                  fontWeight: 600,
-                  color: 'designSystem.foreground.accentBlue',
-                  textAlign: 'center',
-                }}
-              >
-                {t(
-                  approval === 'checking'
-                    ? 'signup.checkingEmail'
-                    : 'signup.emailNotApproved',
-                )}
-              </Typography>
-            )}
             <SignUpField
               type={isShowPassword ? 'text' : 'password'}
               isError={showFieldErrors && !state.password}
