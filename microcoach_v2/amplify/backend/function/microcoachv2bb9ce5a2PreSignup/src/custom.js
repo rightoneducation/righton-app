@@ -72,7 +72,7 @@ exports.handler = async (event) => {
   // First, so an unlisted email never reaches the abandoned-user cleanup below.
   // No email means no roster match.
   if (ROSTER_GATED.includes(event.triggerSource) && !(email && await isOnRoster(email))) {
-    throw new Error("NOT_ON_ROSTER|The provided email hasn't been added to the verified teacher roster");
+    throw new Error("NOT_ON_ROSTER|This email address isn’t on the approved teacher roster. Please check your email address or contact your pilot coordinator for assistance");
   }
 
   if (!email) return event;
