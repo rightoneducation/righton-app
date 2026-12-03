@@ -1,9 +1,9 @@
 {
   "lambdaLayers": [],
   "permissions": {
-    "api": {
-      "microcoachv2": [
-        "Query"
+    "storage": {
+      "MicroCoachRosterTeacher:@model(appsync)": [
+        "read"
       ]
     }
   }
