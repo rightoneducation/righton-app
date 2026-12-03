@@ -46,8 +46,6 @@ type MicroCoachRosterTeacher
   @model
   @auth(rules: [{ allow: groups, groups: ["Admins"] }]) {
   email: String! @primaryKey
-  school: String
-  note: String
   createdAt: AWSDateTime!
   updatedAt: AWSDateTime!
 }

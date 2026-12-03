@@ -2,7 +2,7 @@
  * roster.ts — maintain the teacher roster (MicroCoachRosterTeacher) that the
  * Cognito PreSignup trigger checks before allowing a signup.
  *
- *   yarn seed:roster --env <dev|testtwo> add <email> [--school <name>] [--note <text>]
+ *   yarn seed:roster --env <dev|testtwo> add <email>
  *   yarn seed:roster --env <dev|testtwo> remove <email>
  *   yarn seed:roster --env <dev|testtwo> list
  *   yarn seed:roster --env <dev|testtwo> import-users [--dry-run]
@@ -46,7 +46,7 @@ const table = (model: string) => `${model}-${API_IDS[ENV]}-${ENV}`;
 const normalize = (email: string) => email.trim().toLowerCase();
 
 // Positional args: everything that isn't a flag or a flag's value.
-const FLAGS_WITH_VALUES = new Set(['--env', '--school', '--note']);
+const FLAGS_WITH_VALUES = new Set(['--env']);
 const positional = process.argv.slice(2).filter((a, i, all) =>
   !a.startsWith('--') && !FLAGS_WITH_VALUES.has(all[i - 1]));
 const [command, emailArg] = positional;
@@ -76,7 +76,7 @@ function scanAll(tableName: string, projection: string): Item[] {
 }
 
 /** Puts the row unless the email is already listed. Returns whether it wrote. */
-function addEmail(raw: string, extra: { school?: string; note?: string } = {}): boolean {
+function addEmail(raw: string): boolean {
   const email = normalize(raw);
   if (!email.includes('@')) throw new Error(`Not an email: "${raw}"`);
   const now = new Date().toISOString();
@@ -85,8 +85,6 @@ function addEmail(raw: string, extra: { school?: string; note?: string } = {}): 
     __typename: { S: MODEL },
     createdAt: { S: now },
     updatedAt: { S: now },
-    ...(extra.school ? { school: { S: extra.school } } : {}),
-    ...(extra.note ? { note: { S: extra.note } } : {}),
   };
   try {
     aws([
@@ -104,7 +102,7 @@ function main() {
   switch (command) {
     case 'add': {
       if (!emailArg) throw new Error('add needs an email');
-      const added = addEmail(emailArg, { school: arg('--school') ?? undefined, note: arg('--note') ?? undefined });
+      const added = addEmail(emailArg);
       console.log(added ? `Added ${normalize(emailArg)} (${ENV})` : `${normalize(emailArg)} is already on the roster (${ENV})`);
       break;
     }
@@ -115,16 +113,14 @@ function main() {
       break;
     }
     case 'list': {
-      const rows = scanAll(table(MODEL), 'email, school, note')
-        .map((r) => [r.email.S, r.school?.S ?? '', r.note?.S ?? ''])
-        .sort(([a], [b]) => a.localeCompare(b));
-      rows.forEach((r) => console.log(r.filter(Boolean).join('  ·  ')));
-      console.log(`${rows.length} on the roster (${ENV})`);
+      const emails: string[] = scanAll(table(MODEL), 'email').map((r) => r.email.S).sort();
+      emails.forEach((e) => console.log(e));
+      console.log(`${emails.length} on the roster (${ENV})`);
       break;
     }
     case 'import-users': {
       const emails = [...new Set(
-        scanAll(table('MicroCoachUser'), 'email, school')
+        scanAll(table('MicroCoachUser'), 'email')
           .filter((u) => u.email?.S)
           .map((u) => normalize(u.email.S)),
       )].sort();
@@ -134,12 +130,12 @@ function main() {
         break;
       }
       let added = 0;
-      for (const email of emails) if (addEmail(email, { note: 'imported from existing users' })) added += 1;
+      for (const email of emails) if (addEmail(email)) added += 1;
       console.log(`${added} added, ${emails.length - added} already listed (${ENV})`);
       break;
     }
     default:
-      console.error('Usage: yarn seed:roster --env <dev|testtwo> <add|remove|list|import-users> [email] [--school X] [--note X] [--dry-run]');
+      console.error('Usage: yarn seed:roster --env <dev|testtwo> <add|remove|list|import-users> [email] [--dry-run]');
       process.exit(1);
   }
 }
