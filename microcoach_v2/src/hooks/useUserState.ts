@@ -7,26 +7,33 @@ import {
   useMicroCoachDataState,
 } from './context/useMicroCoachDataContext';
 
+const NO_PROFILE_ERROR = 'We could not find your account. Please sign up.';
+// Same text whether or not the account exists, so it names no one; the Google
+// hint covers a teacher whose email is registered there instead (the PreSignUp
+// trigger allows one sign-in method per email).
+const BAD_CREDENTIALS_ERROR =
+  'That email or password was not recognised. If you signed up with Google, use Continue with Google.';
+
 // Exported so Login can recognise (and clear) this one message as the user
 // starts typing, without matching on a copy of the string.
 export const EMPTY_CREDENTIALS_ERROR = 'Enter your email and password.';
 
 // 'unconfirmed' is its own outcome, not an error: the credentials were right,
 // the account just never verified, so Login offers a fresh code rather than
-// a message.
+// a message. An error carries its message for Login to show: kept out of the
+// global store so it cannot outlive the page that shows it.
 export type SignInResult =
   | { status: 'ok'; profile: IUser }
   | { status: 'unconfirmed' }
-  | { status: 'error' };
+  | { status: 'error'; message: string };
 
 export interface IUserState {
   userProfile: IUser | null;
   userStatus: UserStatusType;
-  userErrorString: string;
   // Credential login: authenticates against Cognito, then sets state on success.
   // Requires email + password, so it is only for the email/password form.
   // Resolves to the outcome — callers navigate on 'ok', offer a fresh code on
-  // 'unconfirmed', and on 'error' userErrorString carries the reason.
+  // 'unconfirmed', and show the message on 'error'.
   signIn: (user: IUser) => Promise<SignInResult>;
   // State transition only, for callers who are ALREADY authenticated — the
   // Google return leg, the on-load session restore, the end of the signup
@@ -39,11 +46,10 @@ export interface IUserState {
   // name across into the signup wizard.
   advanceGoogleSignUp: (firstName: string, lastName: string) => void;
   setUserStatus: (status: UserStatusType) => void;
-  setUserErrorString: (message: string) => void;
 }
 
 export function useUserState(apiClients: IAPIClients): IUserState {
-  const { userProfile, userStatus, userErrorString } = useMicroCoachDataState();
+  const { userProfile, userStatus } = useMicroCoachDataState();
   const dispatch = useMicroCoachDataDispatch();
 
   const setUserStatus = useCallback(
@@ -53,19 +59,11 @@ export function useUserState(apiClients: IAPIClients): IUserState {
     [dispatch],
   );
 
-  const setUserErrorString = useCallback(
-    (message: string) => {
-      dispatch({ type: 'SET_USER_ERROR_STRING', payload: message });
-    },
-    [dispatch],
-  );
-
   const signIn = useCallback(
     async (user: IUser): Promise<SignInResult> => {
       if (!user || !user.email || !user.password) {
         console.error('email or password not present for sign in');
-        setUserErrorString(EMPTY_CREDENTIALS_ERROR);
-        return { status: 'error' };
+        return { status: 'error', message: EMPTY_CREDENTIALS_ERROR };
       }
       try {
         /*
@@ -82,31 +80,22 @@ export function useUserState(apiClients: IAPIClients): IUserState {
           // Cognito accepted the credentials but no User row is linked to that
           // identity — a half-finished signup, not a wrong password.
           console.error('Signed in but no user profile found');
-          setUserErrorString('We could not find your account. Please sign up.');
-          return { status: 'error' };
+          return { status: 'error', message: NO_PROFILE_ERROR };
         }
         dispatch({ type: 'SET_USER_PROFILE', payload: profile });
-        dispatch({ type: 'SET_USER_ERROR_STRING', payload: '' });
         dispatch({ type: 'SET_USER_STATUS', payload: UserStatusType.LOGGEDIN });
         return { status: 'ok', profile };
       } catch (e) {
         if (e instanceof UnconfirmedUserError) {
           // No message: Login answers this with the verify dialog.
-          setUserErrorString('');
           return { status: 'unconfirmed' };
         }
         console.error('Sign in call failed with:');
         console.error(e);
-        // Same text whether or not the account exists, so it names no one; the
-        // Google hint covers a teacher whose email is registered there instead
-        // (the PreSignUp trigger allows one sign-in method per email).
-        setUserErrorString(
-          'That email or password was not recognised. If you signed up with Google, use Continue with Google.',
-        );
+        return { status: 'error', message: BAD_CREDENTIALS_ERROR };
       }
-      return { status: 'error' };
     },
-    [apiClients, dispatch, setUserErrorString],
+    [apiClients, dispatch],
   );
 
   const setSignedInUser = useCallback(
@@ -147,26 +136,22 @@ export function useUserState(apiClients: IAPIClients): IUserState {
     () => ({
       userProfile,
       userStatus,
-      userErrorString,
       signIn,
       setSignedInUser,
       signOut,
       updateUserProfile,
       advanceGoogleSignUp,
       setUserStatus,
-      setUserErrorString,
     }),
     [
       userProfile,
       userStatus,
-      userErrorString,
       signIn,
       setSignedInUser,
       signOut,
       updateUserProfile,
       advanceGoogleSignUp,
       setUserStatus,
-      setUserErrorString,
     ],
   );
 }

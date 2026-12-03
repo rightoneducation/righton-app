@@ -29,6 +29,13 @@ import { useI18nReady } from '../hooks/readiness';
 import { ScreenSize } from '../lib/MicroCoachModels';
 import { schoolFromEmail } from '../lib/schools';
 import {
+  PASSWORD_ERROR_KEY,
+  PASSWORD_RULE_KEYS,
+  PasswordError,
+  meetsPasswordRules,
+  passwordErrorFrom,
+} from '../lib/passwordRules';
+import {
   AvatarGroup,
   AddClassActions,
   AddClassButton,
@@ -156,46 +163,6 @@ function PasswordField({ label, value, onChange, error, children }: PasswordFiel
       />
     </PasswordFieldGroup>
   );
-}
-
-type PasswordError =
-  | 'REQUIRED'
-  | 'MISMATCH'
-  | 'SAME'
-  | 'WRONG_OLD'
-  | 'INVALID'
-  | 'LIMIT'
-  | 'OTHER';
-
-const PASSWORD_ERROR_KEY: Record<PasswordError, string> = {
-  REQUIRED: 'profile.passwordRequired',
-  MISMATCH: 'profile.passwordMismatch',
-  SAME: 'profile.passwordSame',
-  WRONG_OLD: 'profile.passwordWrongOld',
-  INVALID: 'profile.passwordInvalid',
-  LIMIT: 'profile.passwordLimit',
-  OTHER: 'profile.passwordError',
-};
-
-// Cognito's exception names, mapped to what the teacher can act on.
-function passwordErrorFrom(error: unknown): PasswordError {
-  const name = (error as { name?: string } | null)?.name;
-  if (name === 'NotAuthorizedException') return 'WRONG_OLD';
-  if (name === 'InvalidPasswordException' || name === 'InvalidParameterException') {
-    return 'INVALID';
-  }
-  if (name === 'LimitExceededException' || name === 'TooManyRequestsException') {
-    return 'LIMIT';
-  }
-  return 'OTHER';
-}
-
-// The rules the reset screen lists. Cognito only enforces the length
-// (passwordPolicyCharacters is empty), so they are checked here too, or the
-// list would promise more than is enforced.
-const PASSWORD_RULE_KEYS = ['reset.ruleLength', 'reset.ruleLetter', 'reset.ruleNumber'];
-function meetsPasswordRules(password: string): boolean {
-  return password.length >= 8 && /[A-Za-z]/.test(password) && /\d/.test(password);
 }
 
 interface PasswordPanelProps {

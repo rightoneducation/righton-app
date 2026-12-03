@@ -294,7 +294,12 @@
     "ruleNumber": "Include at least one number",
     "newPassword": "New password",
     "confirmPassword": "Confirm Password...",
-    "reset": "Reset"
+    "reset": "Reset",
+    "emailBody": "Enter your account email and we'll send you a verification code.",
+    "sendCode": "Send Code",
+    "emailTitle": "Step 1: Enter your email",
+    "passwordTitle": "Step 3: Set a new password",
+    "sendError": "We couldn't send a code. Check your email address and try again."
   },
   "profile": {
     "title": "Account Settings",

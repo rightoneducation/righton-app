@@ -114,7 +114,6 @@ export type TableRow<T extends TableName> = IMicroCoachTables[T][string];
 export interface IMicroCoachDataState extends IMicroCoachTables {
   userProfile: IUser | null;
   userStatus: UserStatusType;
-  userErrorString: string;
   loads: Record<string, ILoadState>;
   // What the teacher is looking at, set together in one action. Either may
   // point at a row that is gone; the selectors fall back (first class, the
@@ -127,7 +126,6 @@ export interface IMicroCoachDataState extends IMicroCoachTables {
 export const initMicroCoachDataState: IMicroCoachDataState = {
   userProfile: null,
   userStatus: UserStatusType.LOADING,
-  userErrorString: '',
   classrooms: {},
   sessions: {},
   savedPlans: {},

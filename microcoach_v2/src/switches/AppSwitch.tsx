@@ -189,7 +189,6 @@ export default function AppSwitch({ currentScreen }: AppSwitchProps) {
           apiClients={apiClients}
           screenSize={screenSize}
           signIn={user.signIn}
-          setUserErrorString={user.setUserErrorString}
         />
       );
       break;
@@ -214,12 +213,16 @@ export default function AppSwitch({ currentScreen }: AppSwitchProps) {
       );
       break;
     case ScreenType.PASSWORDRESET:
-      screenComponent = <ResetPassword screenSize={screenSize} />;
+      screenComponent = (
+        <ResetPassword apiClients={apiClients} screenSize={screenSize} />
+      );
       break;
     case ScreenType.CHANGE_PASSWORD:
       // Same flow, entered by someone already signed in: it returns to the
       // profile rather than the login screen, and drops the wizard framing.
-      screenComponent = <ResetPassword screenSize={screenSize} isInSession />;
+      screenComponent = (
+        <ResetPassword apiClients={apiClients} screenSize={screenSize} isInSession />
+      );
       break;
     case ScreenType.DASHBOARD:
       screenComponent = (
@@ -349,7 +352,6 @@ export default function AppSwitch({ currentScreen }: AppSwitchProps) {
       <AuthGuard
         handleLogOut={handleLogOut}
         setUserStatus={user.setUserStatus}
-        setUserErrorString={user.setUserErrorString}
         requiresAuth={!PUBLIC_SCREENS.has(currentScreen)}
       >
         {screenComponent}

@@ -3,12 +3,12 @@ import { Navigate, useMatch, useSearchParams } from 'react-router-dom';
 import { UserStatusType } from '../lib/MicroCoachModels';
 import { IUserState } from '../hooks/useUserState';
 import { useMicroCoachDataState } from '../hooks/context/useMicroCoachDataContext';
+import { LoginLocationState } from '../pages/Login';
 
 interface AuthGuardProps {
   children: ReactElement;
   handleLogOut: () => void;
   setUserStatus: IUserState['setUserStatus'];
-  setUserErrorString: IUserState['setUserErrorString'];
   /**
    * Whether this screen's content actually depends on knowing who the user is.
    * Public screens render immediately while the check is still in flight —
@@ -25,7 +25,6 @@ export default function AuthGuard({
   children,
   handleLogOut,
   setUserStatus,
-  setUserErrorString,
   requiresAuth,
 }: AuthGuardProps) {
   const { userStatus } = useMicroCoachDataState();
@@ -58,16 +57,21 @@ export default function AuthGuard({
   useEffect(() => {
     if (!errorDescription) return;
     setUserStatus(UserStatusType.LOGGEDOUT);
-    setUserErrorString(errorDescription.split('|', 2)[1] ?? errorDescription);
-  }, [errorDescription, setUserStatus, setUserErrorString]);
+  }, [errorDescription, setUserStatus]);
 
   useEffect(() => {
     if (userStatus === UserStatusType.INCOMPLETE) handleLogOut();
   }, [userStatus, handleLogOut]);
 
-  // To /login, not /signup: it is the screen that renders userErrorString, and
+  // To /login, not /signup: it is the screen that shows sign-in errors (handed
+  // over in the redirect's state, so the message ends with the page), and
   // the PreSignUp trigger's Google rejection tells them to log in with email.
-  if (errorDescription) return <Navigate to="/login" replace />;
+  if (errorDescription) {
+    const authError: LoginLocationState = {
+      authError: errorDescription.split('|', 2)[1] ?? errorDescription,
+    };
+    return <Navigate to="/login" replace state={authError} />;
+  }
 
   switch (userStatus) {
     // Render in place rather than redirect, matching central_v2's

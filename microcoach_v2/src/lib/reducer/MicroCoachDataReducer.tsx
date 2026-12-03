@@ -20,7 +20,6 @@ export type MicroCoachDataAction =
   | { type: 'SET_USER_PROFILE'; payload: IUser | null }
   | { type: 'UPDATE_USER_PROFILE'; payload: Partial<IUser> }
   | { type: 'SET_USER_STATUS'; payload: UserStatusType }
-  | { type: 'SET_USER_ERROR_STRING'; payload: string }
   | { type: 'CLEAR_USER_PROFILE' }
   // Adds rows or replaces them by id.
   | ({ type: 'UPSERT_ROWS' } & RowsFor)
@@ -62,8 +61,6 @@ export function microCoachDataReducer(
       };
     case 'SET_USER_STATUS':
       return { ...state, userStatus: action.payload };
-    case 'SET_USER_ERROR_STRING':
-      return { ...state, userErrorString: action.payload };
     case 'CLEAR_USER_PROFILE':
       return { ...initMicroCoachDataState, epoch: state.epoch + 1 };
     case 'UPSERT_ROWS':
