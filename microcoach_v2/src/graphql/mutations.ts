@@ -1182,6 +1182,45 @@ export const deleteMicroCoachUser = /* GraphQL */ `
     }
   }
 `;
+export const createMicroCoachRosterTeacher = /* GraphQL */ `
+  mutation CreateMicroCoachRosterTeacher(
+    $input: CreateMicroCoachRosterTeacherInput!
+    $condition: ModelMicroCoachRosterTeacherConditionInput
+  ) {
+    createMicroCoachRosterTeacher(input: $input, condition: $condition) {
+      email
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const updateMicroCoachRosterTeacher = /* GraphQL */ `
+  mutation UpdateMicroCoachRosterTeacher(
+    $input: UpdateMicroCoachRosterTeacherInput!
+    $condition: ModelMicroCoachRosterTeacherConditionInput
+  ) {
+    updateMicroCoachRosterTeacher(input: $input, condition: $condition) {
+      email
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const deleteMicroCoachRosterTeacher = /* GraphQL */ `
+  mutation DeleteMicroCoachRosterTeacher(
+    $input: DeleteMicroCoachRosterTeacherInput!
+    $condition: ModelMicroCoachRosterTeacherConditionInput
+  ) {
+    deleteMicroCoachRosterTeacher(input: $input, condition: $condition) {
+      email
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
 export const createMicroCoachClassroom = /* GraphQL */ `
   mutation CreateMicroCoachClassroom(
     $input: CreateMicroCoachClassroomInput!

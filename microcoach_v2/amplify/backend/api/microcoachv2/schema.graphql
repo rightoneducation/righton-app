@@ -38,6 +38,18 @@ type MicroCoachUser
   updatedAt: AWSDateTime!
 }
 
+# Teachers allowed to create an account. The Cognito PreSignup trigger reads
+# this table directly (GetItem by email) and refuses any signup not listed.
+# Admins only: no private/apiKey read, so the roster can't be enumerated.
+# Emails are stored trimmed and lowercased; seed:roster maintains it.
+type MicroCoachRosterTeacher
+  @model
+  @auth(rules: [{ allow: groups, groups: ["Admins"] }]) {
+  email: String! @primaryKey
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
 type MicroCoachClassroom @model @auth(rules: [{ allow: private }]) {
   id: ID!
   userId: ID! @index(name: "byUser")

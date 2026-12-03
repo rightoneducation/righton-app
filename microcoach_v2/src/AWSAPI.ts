@@ -491,6 +491,37 @@ export type DeleteMicroCoachUserInput = {
   id: string,
 };
 
+export type CreateMicroCoachRosterTeacherInput = {
+  email: string,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+};
+
+export type ModelMicroCoachRosterTeacherConditionInput = {
+  createdAt?: ModelStringInput | null,
+  updatedAt?: ModelStringInput | null,
+  and?: Array< ModelMicroCoachRosterTeacherConditionInput | null > | null,
+  or?: Array< ModelMicroCoachRosterTeacherConditionInput | null > | null,
+  not?: ModelMicroCoachRosterTeacherConditionInput | null,
+};
+
+export type MicroCoachRosterTeacher = {
+  __typename: "MicroCoachRosterTeacher",
+  email: string,
+  createdAt: string,
+  updatedAt: string,
+};
+
+export type UpdateMicroCoachRosterTeacherInput = {
+  email: string,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+};
+
+export type DeleteMicroCoachRosterTeacherInput = {
+  email: string,
+};
+
 export type CreateMicroCoachClassroomInput = {
   id?: string | null,
   userId: string,
@@ -1480,6 +1511,27 @@ export type ModelMicroCoachUserConnection = {
   nextToken?: string | null,
 };
 
+export type ModelMicroCoachRosterTeacherFilterInput = {
+  email?: ModelStringInput | null,
+  createdAt?: ModelStringInput | null,
+  updatedAt?: ModelStringInput | null,
+  and?: Array< ModelMicroCoachRosterTeacherFilterInput | null > | null,
+  or?: Array< ModelMicroCoachRosterTeacherFilterInput | null > | null,
+  not?: ModelMicroCoachRosterTeacherFilterInput | null,
+};
+
+export enum ModelSortDirection {
+  ASC = "ASC",
+  DESC = "DESC",
+}
+
+
+export type ModelMicroCoachRosterTeacherConnection = {
+  __typename: "ModelMicroCoachRosterTeacherConnection",
+  items:  Array<MicroCoachRosterTeacher | null >,
+  nextToken?: string | null,
+};
+
 export type ModelMicroCoachClassroomFilterInput = {
   id?: ModelIDInput | null,
   userId?: ModelIDInput | null,
@@ -1596,12 +1648,6 @@ export type ModelMicroCoachSavedPlanConnection = {
   items:  Array<MicroCoachSavedPlan | null >,
   nextToken?: string | null,
 };
-
-export enum ModelSortDirection {
-  ASC = "ASC",
-  DESC = "DESC",
-}
-
 
 export type ModelMicroCoachMisconceptionFilterInput = {
   id?: ModelIDInput | null,
@@ -1737,6 +1783,14 @@ export type ModelSubscriptionStringInput = {
   beginsWith?: string | null,
   in?: Array< string | null > | null,
   notIn?: Array< string | null > | null,
+};
+
+export type ModelSubscriptionMicroCoachRosterTeacherFilterInput = {
+  email?: ModelSubscriptionStringInput | null,
+  createdAt?: ModelSubscriptionStringInput | null,
+  updatedAt?: ModelSubscriptionStringInput | null,
+  and?: Array< ModelSubscriptionMicroCoachRosterTeacherFilterInput | null > | null,
+  or?: Array< ModelSubscriptionMicroCoachRosterTeacherFilterInput | null > | null,
 };
 
 export type ModelSubscriptionMicroCoachClassroomFilterInput = {
@@ -3139,6 +3193,48 @@ export type DeleteMicroCoachUserMutation = {
       nextToken?: string | null,
     } | null,
     role: UserRole,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type CreateMicroCoachRosterTeacherMutationVariables = {
+  input: CreateMicroCoachRosterTeacherInput,
+  condition?: ModelMicroCoachRosterTeacherConditionInput | null,
+};
+
+export type CreateMicroCoachRosterTeacherMutation = {
+  createMicroCoachRosterTeacher?:  {
+    __typename: "MicroCoachRosterTeacher",
+    email: string,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type UpdateMicroCoachRosterTeacherMutationVariables = {
+  input: UpdateMicroCoachRosterTeacherInput,
+  condition?: ModelMicroCoachRosterTeacherConditionInput | null,
+};
+
+export type UpdateMicroCoachRosterTeacherMutation = {
+  updateMicroCoachRosterTeacher?:  {
+    __typename: "MicroCoachRosterTeacher",
+    email: string,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type DeleteMicroCoachRosterTeacherMutationVariables = {
+  input: DeleteMicroCoachRosterTeacherInput,
+  condition?: ModelMicroCoachRosterTeacherConditionInput | null,
+};
+
+export type DeleteMicroCoachRosterTeacherMutation = {
+  deleteMicroCoachRosterTeacher?:  {
+    __typename: "MicroCoachRosterTeacher",
+    email: string,
     createdAt: string,
     updatedAt: string,
   } | null,
@@ -5566,6 +5662,40 @@ export type ListMicroCoachUsersQuery = {
         nextToken?: string | null,
       } | null,
       role: UserRole,
+      createdAt: string,
+      updatedAt: string,
+    } | null >,
+    nextToken?: string | null,
+  } | null,
+};
+
+export type GetMicroCoachRosterTeacherQueryVariables = {
+  email: string,
+};
+
+export type GetMicroCoachRosterTeacherQuery = {
+  getMicroCoachRosterTeacher?:  {
+    __typename: "MicroCoachRosterTeacher",
+    email: string,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type ListMicroCoachRosterTeachersQueryVariables = {
+  email?: string | null,
+  filter?: ModelMicroCoachRosterTeacherFilterInput | null,
+  limit?: number | null,
+  nextToken?: string | null,
+  sortDirection?: ModelSortDirection | null,
+};
+
+export type ListMicroCoachRosterTeachersQuery = {
+  listMicroCoachRosterTeachers?:  {
+    __typename: "ModelMicroCoachRosterTeacherConnection",
+    items:  Array< {
+      __typename: "MicroCoachRosterTeacher",
+      email: string,
       createdAt: string,
       updatedAt: string,
     } | null >,
@@ -8510,6 +8640,45 @@ export type OnDeleteMicroCoachUserSubscription = {
       nextToken?: string | null,
     } | null,
     role: UserRole,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type OnCreateMicroCoachRosterTeacherSubscriptionVariables = {
+  filter?: ModelSubscriptionMicroCoachRosterTeacherFilterInput | null,
+};
+
+export type OnCreateMicroCoachRosterTeacherSubscription = {
+  onCreateMicroCoachRosterTeacher?:  {
+    __typename: "MicroCoachRosterTeacher",
+    email: string,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type OnUpdateMicroCoachRosterTeacherSubscriptionVariables = {
+  filter?: ModelSubscriptionMicroCoachRosterTeacherFilterInput | null,
+};
+
+export type OnUpdateMicroCoachRosterTeacherSubscription = {
+  onUpdateMicroCoachRosterTeacher?:  {
+    __typename: "MicroCoachRosterTeacher",
+    email: string,
+    createdAt: string,
+    updatedAt: string,
+  } | null,
+};
+
+export type OnDeleteMicroCoachRosterTeacherSubscriptionVariables = {
+  filter?: ModelSubscriptionMicroCoachRosterTeacherFilterInput | null,
+};
+
+export type OnDeleteMicroCoachRosterTeacherSubscription = {
+  onDeleteMicroCoachRosterTeacher?:  {
+    __typename: "MicroCoachRosterTeacher",
+    email: string,
     createdAt: string,
     updatedAt: string,
   } | null,

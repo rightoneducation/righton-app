@@ -222,6 +222,16 @@
                 "arn:aws:cognito-idp:us-east-1:484006752749:userpool/us-east-1_tREesOWvl"
               ],
               "Effect": "Allow"
+            },
+            {
+              "Action": [
+                "dynamodb:GetItem"
+              ],
+              "Resource": [
+                "arn:aws:dynamodb:us-east-1:484006752749:table/MicroCoachRosterTeacher-virrpxwlvvgprntind5ze4vqxy-dev",
+                "arn:aws:dynamodb:us-east-1:484006752749:table/MicroCoachRosterTeacher-ykig3gucxbcgpfehnuhg4xcoyq-testtwo"
+              ],
+              "Effect": "Allow"
             }
           ]
         },
