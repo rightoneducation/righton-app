@@ -302,6 +302,48 @@ export const onDeleteMicroCoachUser = /* GraphQL */ `
     }
   }
 `;
+export const onCreateMicroCoachRosterTeacher = /* GraphQL */ `
+  subscription OnCreateMicroCoachRosterTeacher(
+    $filter: ModelSubscriptionMicroCoachRosterTeacherFilterInput
+  ) {
+    onCreateMicroCoachRosterTeacher(filter: $filter) {
+      email
+      school
+      note
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const onUpdateMicroCoachRosterTeacher = /* GraphQL */ `
+  subscription OnUpdateMicroCoachRosterTeacher(
+    $filter: ModelSubscriptionMicroCoachRosterTeacherFilterInput
+  ) {
+    onUpdateMicroCoachRosterTeacher(filter: $filter) {
+      email
+      school
+      note
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const onDeleteMicroCoachRosterTeacher = /* GraphQL */ `
+  subscription OnDeleteMicroCoachRosterTeacher(
+    $filter: ModelSubscriptionMicroCoachRosterTeacherFilterInput
+  ) {
+    onDeleteMicroCoachRosterTeacher(filter: $filter) {
+      email
+      school
+      note
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
 export const onCreateMicroCoachClassroom = /* GraphQL */ `
   subscription OnCreateMicroCoachClassroom(
     $filter: ModelSubscriptionMicroCoachClassroomFilterInput

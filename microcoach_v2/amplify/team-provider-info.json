@@ -168,7 +168,7 @@
         },
         "microcoachv2bb9ce5a2PreSignup": {
           "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",
-          "s3Key": "amplify-builds/microcoachv2bb9ce5a2PreSignup-6661537779502b436c38-build.zip"
+          "s3Key": "amplify-builds/microcoachv2bb9ce5a2PreSignup-3765586c47304d356e47-build.zip"
         },
         "microcoachv2UploadIngest": {
           "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",

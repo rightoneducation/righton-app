@@ -168,6 +168,46 @@ export const listMicroCoachUsers = /* GraphQL */ `
     }
   }
 `;
+export const getMicroCoachRosterTeacher = /* GraphQL */ `
+  query GetMicroCoachRosterTeacher($email: String!) {
+    getMicroCoachRosterTeacher(email: $email) {
+      email
+      school
+      note
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const listMicroCoachRosterTeachers = /* GraphQL */ `
+  query ListMicroCoachRosterTeachers(
+    $email: String
+    $filter: ModelMicroCoachRosterTeacherFilterInput
+    $limit: Int
+    $nextToken: String
+    $sortDirection: ModelSortDirection
+  ) {
+    listMicroCoachRosterTeachers(
+      email: $email
+      filter: $filter
+      limit: $limit
+      nextToken: $nextToken
+      sortDirection: $sortDirection
+    ) {
+      items {
+        email
+        school
+        note
+        createdAt
+        updatedAt
+        __typename
+      }
+      nextToken
+      __typename
+    }
+  }
+`;
 export const getMicroCoachClassroom = /* GraphQL */ `
   query GetMicroCoachClassroom($id: ID!) {
     getMicroCoachClassroom(id: $id) {
