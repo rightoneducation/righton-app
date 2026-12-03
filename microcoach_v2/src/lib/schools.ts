@@ -1,5 +1,7 @@
 // A teacher's school, derived from their email domain (Account notes: email
-// and school depend on each other, so neither is editable).
+// and school depend on each other, so neither is editable). The fallback only:
+// a new account takes its school from the teacher roster when it has one
+// (UserAPIClient.createUser → myRosterSchool).
 //
 // Known pilot domains map to their proper names; any other domain gets a
 // readable name built from it ("lincoln-high.org" -> "Lincoln High").

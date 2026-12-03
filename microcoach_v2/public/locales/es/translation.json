@@ -294,7 +294,12 @@
     "ruleNumber": "Incluir al menos un número",
     "newPassword": "Contraseña nueva",
     "confirmPassword": "Confirmar contraseña...",
-    "reset": "Restablecer"
+    "reset": "Restablecer",
+    "emailBody": "Ingrese el correo electrónico de su cuenta y le enviaremos un código de verificación.",
+    "sendCode": "Enviar código",
+    "emailTitle": "Paso 1: Ingrese su correo electrónico",
+    "passwordTitle": "Paso 3: Cree una nueva contraseña",
+    "sendError": "No pudimos enviar un código. Revise su correo electrónico e inténtelo de nuevo."
   },
   "profile": {
     "title": "Configuración de la cuenta",

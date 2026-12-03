@@ -2,6 +2,11 @@
 /* eslint-disable */
 // this is an auto generated file. This will be overwritten
 
+export const myRosterSchool = /* GraphQL */ `
+  query MyRosterSchool {
+    myRosterSchool
+  }
+`;
 export const getMicroCoachUser = /* GraphQL */ `
   query GetMicroCoachUser($id: ID!) {
     getMicroCoachUser(id: $id) {
@@ -172,6 +177,7 @@ export const getMicroCoachRosterTeacher = /* GraphQL */ `
   query GetMicroCoachRosterTeacher($email: String!) {
     getMicroCoachRosterTeacher(email: $email) {
       email
+      school
       createdAt
       updatedAt
       __typename
@@ -195,6 +201,7 @@ export const listMicroCoachRosterTeachers = /* GraphQL */ `
     ) {
       items {
         email
+        school
         createdAt
         updatedAt
         __typename

@@ -14,8 +14,8 @@ export interface IUser {
   email: string;
   firstName?: string;
   lastName?: string;
-  // Derived from the email domain at sign-up (lib/schools); null when the
-  // domain names no school or the row predates the field.
+  // Set at sign-up from the teacher roster, else derived from the email domain
+  // (lib/schools); null when neither gives one or the row predates the field.
   school?: string | null;
   // S3 path of the teacher's picture (private/<identity>/profile/…); null when
   // they have not set one, and the initials show instead.

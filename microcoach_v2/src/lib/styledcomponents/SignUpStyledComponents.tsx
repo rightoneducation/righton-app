@@ -368,24 +368,6 @@ export const PasswordRulesPanel = styled(Box)(({ theme }) => ({
   boxSizing: 'border-box',
 }));
 
-// Figma: 160x32 rx 8 in darkBlue — squarer and smaller than the pills, so it
-// gets its own part rather than bending SignUpPill.
-export const ResetButton = styled(Button)(({ theme }) => ({
-  minWidth: 160,
-  minHeight: 32,
-  padding: `0 ${theme.sizing.space3}px`,
-  borderRadius: theme.sizing.space1,
-  backgroundColor: theme.palette.designSystem.surface.darkBlue,
-  color: theme.palette.designSystem.surface.white,
-  ...theme.typography.headingMd,
-  fontWeight: 700,
-  textTransform: 'none',
-  whiteSpace: 'nowrap',
-  '&:hover': {
-    backgroundColor: theme.palette.designSystem.surface.darkBlue,
-  },
-}));
-
 // Figma: 600x40, rx 8 — wider than the wizard fields and filled sky blue.
 export const TeacherSelectField = styled(Box)(({ theme }) => ({
   display: 'flex',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -19,7 +19,6 @@ import {
 import { IAPIClients } from '../api';
 import AppContentRow from '../components/AppContentRow';
 import { EMPTY_CREDENTIALS_ERROR, IUserState } from '../hooks/useUserState';
-import { useMicroCoachDataState } from '../hooks/context/useMicroCoachDataContext';
 import {
   FieldErrorIcon,
   FORM_COLUMN,
@@ -42,31 +41,40 @@ import errorIcon from '../images/errorIcon.svg';
 import loginIconWhite from '../images/loginIconWhite.svg';
 import signupIconWhite from '../images/signupIconWhite.svg';
 
+// AuthGuard's redirect here carries Google's rejection (?error_description).
+export interface LoginLocationState {
+  authError: string;
+}
+
 interface LoginProps extends ScreenSizeProps {
   apiClients: IAPIClients;
   signIn: IUserState['signIn'];
-  setUserErrorString: IUserState['setUserErrorString'];
 }
 
 export default function Login({
   apiClients,
   screenSize,
   signIn,
-  setUserErrorString,
 }: LoginProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
-  const { userErrorString } = useMicroCoachDataState();
+  const location = useLocation();
   const isReady = useAllReady(useI18nReady());
 
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [isShowPassword, setIsShowPassword] = React.useState(false);
+  // Local, so the message ends with the page: leaving Login (Forgot password,
+  // Back) and returning starts clean. A Google rejection arrives with
+  // AuthGuard's redirect to /login.
+  const [errorMessage, setErrorMessage] = React.useState(
+    (location.state as LoginLocationState | null)?.authError ?? '',
+  );
   // The empty-fields prompt goes on the first keystroke in either field. Other
   // sign-in errors (wrong password, no account) stay put while they retype.
   const clearEmptyFieldsError = () => {
-    if (userErrorString === EMPTY_CREDENTIALS_ERROR) setUserErrorString('');
+    if (errorMessage === EMPTY_CREDENTIALS_ERROR) setErrorMessage('');
   };
   const suppressDefault = (event: React.MouseEvent<HTMLButtonElement>) =>
     event.preventDefault();
@@ -108,6 +116,7 @@ export default function Login({
     setIsSubmitting(true);
     try {
       const result = await signIn({ email: email.trim(), password });
+      setErrorMessage(result.status === 'error' ? result.message : '');
       if (result.status === 'ok') navigate('/dashboard');
       else if (result.status === 'unconfirmed') {
         setResendError(false);
@@ -300,7 +309,7 @@ export default function Login({
 
           {/* Sign-in failures used to be console-only, so a rejected password
               looked like a dead button. */}
-          {userErrorString && (
+          {errorMessage && (
             <Typography
               variant="rubikLabel"
               role="alert"
@@ -309,7 +318,7 @@ export default function Login({
                 textAlign: 'center',
               }}
             >
-              {userErrorString}
+              {errorMessage}
             </Typography>
           )}
 
