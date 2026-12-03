@@ -32,6 +32,14 @@ import {
 
 export const userProfileLocalStorage = 'microcoach_userprofile';
 
+// Hand-written rather than imported from graphql/queries: one argument-free
+// field, so it doesn't wait on codegen.
+const myRosterSchoolQuery = /* GraphQL */ `
+  query MyRosterSchool {
+    myRosterSchool
+  }
+`;
+
 // CRUD + GSI queries for the `User` model, plus the Cognito auth flows that
 // resolve into it (login / signup / signout) and the localStorage profile cache.
 // Calls are userPool-authed (the User model uses Cognito owner/group auth).
@@ -48,12 +56,27 @@ export const userProfileLocalStorage = 'microcoach_userprofile';
 // touch every client in the package.
 export class UserAPIClient extends BaseAPIClient implements IUserAPIClient{
 
+  // The signed-in teacher's school from the teacher roster, or null. The query
+  // takes no email: its Lambda resolves the caller's own email from Cognito.
+  // Never throws — a missing school must not block account creation.
+  async getRosterSchool(): Promise<string | null> {
+    try {
+      const res = await this.callGraphQL<{ myRosterSchool?: string | null }>(
+        myRosterSchoolQuery,
+      );
+      return res?.data?.myRosterSchool?.trim() || null;
+    } catch (error) {
+      console.error('getRosterSchool failed', error);
+      return null;
+    }
+  }
+
+  // Both signups (email form and Google) create the row here, signed in, so
+  // both get the roster school; the email domain is the fallback (lib/schools).
   async createUser(user: IUser): Promise<IUser | null> {
-    // Every new account gets its school from its email domain (lib/schools).
-    const input = UserParser.parseAWSUserInputfromIUser({
-      ...user,
-      school: user.school ?? schoolFromEmail(user.email),
-    });
+    const school =
+      user.school ?? (await this.getRosterSchool()) ?? schoolFromEmail(user.email);
+    const input = UserParser.parseAWSUserInputfromIUser({ ...user, school });
     const variables: CreateMicroCoachUserMutationVariables = { input };
     const res = await this.callGraphQL<CreateMicroCoachUserMutation>(
       createMicroCoachUser,

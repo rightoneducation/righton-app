@@ -5,6 +5,7 @@ import {
 import { IUser, UserRole } from "../../../Models/IUser";
 
 export interface IUserAPIClient{
+    getRosterSchool(): Promise<string | null>,
     createUser(user: IUser): Promise<IUser | null>,
     updateUser(input: UpdateUserInput): Promise<IUser | null>,
     getUser(id: string): Promise<IUser | null>,

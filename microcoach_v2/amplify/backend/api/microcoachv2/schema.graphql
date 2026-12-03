@@ -26,7 +26,8 @@ type MicroCoachUser
   email: String! @index(name: "byEmail", queryField: "usersByEmail")
   firstName: String
   lastName: String
-  # Derived from the email domain at sign-up; read-only in the app.
+  # Set at sign-up from the teacher roster (myRosterSchool), else derived from
+  # the email domain; read-only in the app.
   school: String
   # S3 path of the teacher's profile picture (private/<identity>/profile/...);
   # null shows their initials. Same field and pattern as central_v2's User.
@@ -46,8 +47,20 @@ type MicroCoachRosterTeacher
   @model
   @auth(rules: [{ allow: groups, groups: ["Admins"] }]) {
   email: String! @primaryKey
+  # Copied onto the teacher's MicroCoachUser.school when their account is
+  # created (via myRosterSchool below); shown read-only on /account.
+  school: String
   createdAt: AWSDateTime!
   updatedAt: AWSDateTime!
+}
+
+# The signed-in teacher's own roster school, for their new User row. No email
+# argument: the Lambda resolves the caller's email from Cognito, so nobody can
+# look up another address. Null when unlisted, blank, or the lookup fails.
+type Query {
+  myRosterSchool: String
+    @function(name: "microcoachv2RosterSchool-${env}")
+    @auth(rules: [{ allow: private }])
 }
 
 type MicroCoachClassroom @model @auth(rules: [{ allow: private }]) {

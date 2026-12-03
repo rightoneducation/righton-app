@@ -2,14 +2,16 @@
  * roster.ts — maintain the teacher roster (MicroCoachRosterTeacher) that the
  * Cognito PreSignup trigger checks before allowing a signup.
  *
- *   yarn seed:roster --env <dev|testtwo> add <email>
+ *   yarn seed:roster --env <dev|testtwo> add <email> [--school <name>]
  *   yarn seed:roster --env <dev|testtwo> remove <email>
  *   yarn seed:roster --env <dev|testtwo> list
  *   yarn seed:roster --env <dev|testtwo> import-users [--dry-run]
  *
- * `import-users` adds every existing MicroCoachUser email, so teachers who
+ * `school` is copied onto the teacher's MicroCoachUser row when their account
+ * is created (the myRosterSchool query). `import-users` adds every existing
+ * MicroCoachUser email with that user's current school, so teachers who
  * already have accounts are on the roster before the gate goes live. Existing
- * roster rows are left as they are.
+ * roster rows are left as they are; to change a school, remove and re-add.
  *
  * Emails are trimmed and lowercased here, exactly as the trigger does, because
  * the trigger looks the email up by key. Removing an email stops new signups
@@ -46,7 +48,7 @@ const table = (model: string) => `${model}-${API_IDS[ENV]}-${ENV}`;
 const normalize = (email: string) => email.trim().toLowerCase();
 
 // Positional args: everything that isn't a flag or a flag's value.
-const FLAGS_WITH_VALUES = new Set(['--env']);
+const FLAGS_WITH_VALUES = new Set(['--env', '--school']);
 const positional = process.argv.slice(2).filter((a, i, all) =>
   !a.startsWith('--') && !FLAGS_WITH_VALUES.has(all[i - 1]));
 const [command, emailArg] = positional;
@@ -76,7 +78,7 @@ function scanAll(tableName: string, projection: string): Item[] {
 }
 
 /** Puts the row unless the email is already listed. Returns whether it wrote. */
-function addEmail(raw: string): boolean {
+function addEmail(raw: string, school?: string | null): boolean {
   const email = normalize(raw);
   if (!email.includes('@')) throw new Error(`Not an email: "${raw}"`);
   const now = new Date().toISOString();
@@ -85,6 +87,7 @@ function addEmail(raw: string): boolean {
     __typename: { S: MODEL },
     createdAt: { S: now },
     updatedAt: { S: now },
+    ...(school?.trim() ? { school: { S: school.trim() } } : {}),
   };
   try {
     aws([
@@ -102,7 +105,7 @@ function main() {
   switch (command) {
     case 'add': {
       if (!emailArg) throw new Error('add needs an email');
-      const added = addEmail(emailArg);
+      const added = addEmail(emailArg, arg('--school'));
       console.log(added ? `Added ${normalize(emailArg)} (${ENV})` : `${normalize(emailArg)} is already on the roster (${ENV})`);
       break;
     }
@@ -113,29 +116,35 @@ function main() {
       break;
     }
     case 'list': {
-      const emails: string[] = scanAll(table(MODEL), 'email').map((r) => r.email.S).sort();
-      emails.forEach((e) => console.log(e));
-      console.log(`${emails.length} on the roster (${ENV})`);
+      const rows = scanAll(table(MODEL), 'email, school')
+        .map((r) => ({ email: r.email.S as string, school: (r.school?.S ?? '') as string }))
+        .sort((a, b) => a.email.localeCompare(b.email));
+      rows.forEach((r) => console.log(r.school ? `${r.email}  ·  ${r.school}` : r.email));
+      console.log(`${rows.length} on the roster (${ENV})`);
       break;
     }
     case 'import-users': {
-      const emails = [...new Set(
-        scanAll(table('MicroCoachUser'), 'email')
-          .filter((u) => u.email?.S)
-          .map((u) => normalize(u.email.S)),
-      )].sort();
+      // email → school; the first row seen wins if an email repeats.
+      const users = new Map<string, string | null>();
+      scanAll(table('MicroCoachUser'), 'email, school')
+        .filter((u) => u.email?.S)
+        .forEach((u) => {
+          const email = normalize(u.email.S);
+          if (!users.has(email)) users.set(email, u.school?.S ?? null);
+        });
+      const emails = [...users.keys()].sort();
       if (DRY_RUN) {
-        emails.forEach((e) => console.log(e));
+        emails.forEach((e) => console.log(users.get(e) ? `${e}  ·  ${users.get(e)}` : e));
         console.log(`[dry run] ${emails.length} user emails would be added (${ENV})`);
         break;
       }
       let added = 0;
-      for (const email of emails) if (addEmail(email)) added += 1;
+      for (const email of emails) if (addEmail(email, users.get(email))) added += 1;
       console.log(`${added} added, ${emails.length - added} already listed (${ENV})`);
       break;
     }
     default:
-      console.error('Usage: yarn seed:roster --env <dev|testtwo> <add|remove|list|import-users> [email] [--dry-run]');
+      console.error('Usage: yarn seed:roster --env <dev|testtwo> <add|remove|list|import-users> [email] [--school X] [--dry-run]');
       process.exit(1);
   }
 }

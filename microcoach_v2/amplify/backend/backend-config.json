@@ -223,6 +223,22 @@
       "providerPlugin": "awscloudformation",
       "service": "Lambda"
     },
+    "microcoachv2RosterSchool": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput",
+            "GraphQLAPIKeyOutput"
+          ],
+          "category": "api",
+          "resourceName": "microcoachv2"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
     "microcoachv2ScoresCalc": {
       "build": true,
       "providerPlugin": "awscloudformation",
@@ -575,6 +591,22 @@
         {
           "category": "function",
           "resourceName": "microcoachv2RegenEvaluator"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2RosterSchool_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2RosterSchool"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2RosterSchool_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2RosterSchool"
         }
       ]
     },

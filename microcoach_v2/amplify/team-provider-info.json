@@ -193,6 +193,10 @@
         "microcoachv2FinalMathCorrect": {
           "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",
           "s3Key": "amplify-builds/microcoachv2FinalMathCorrect-38416d4455515630694e-build.zip"
+        },
+        "microcoachv2RosterSchool": {
+          "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",
+          "s3Key": "amplify-builds/microcoachv2RosterSchool-4c4c6642637541326930-build.zip"
         }
       },
       "storage": {
