@@ -46,6 +46,9 @@ export default function ActivityCard({
   const { t } = useTranslation();
   const template = activityTemplateCopy(activity.activityType, t);
   const { content } = activity;
+  // The doc's timing range ("10–15 min") when the pipeline stored one; older
+  // activities keep their exact minutes.
+  const durationLabel = content?.durations.classRange ?? activity.durationLabel;
   // Side by side at LARGE: the card shares its rows with its neighbours.
   const isAligned = screenSize === ScreenSize.LARGE;
 
@@ -61,7 +64,7 @@ export default function ActivityCard({
           >
             {template.name}
           </Typography>
-          {activity.durationLabel && <DurationChip>{activity.durationLabel}</DurationChip>}
+          {durationLabel && <DurationChip>{durationLabel}</DurationChip>}
         </NameRow>
         <Typography variant="rubikBody" sx={{ color: 'designSystem.surface.atlanticNavy' }}>
           {template.subtitle}

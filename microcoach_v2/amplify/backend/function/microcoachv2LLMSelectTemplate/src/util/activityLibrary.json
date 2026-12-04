@@ -1,9 +1,9 @@
 {
-  "version": "2026-10-08",
-  "source": "Activity Library docs (Wave 2) — six activity templates, selection guidance, and template bodies",
+  "version": "2026-12-03",
+  "source": "RightOn! MicroCoach Instructional Design Framework & Activity Templates (Wave 2), Dec 3 2026 version — six activity templates, selection guidance, template bodies, and the research-informed instructional principles",
   "selectionPrinciples": {
     "purpose": "The six activity templates support different instructional moves, from locating and repairing misconceptions to comparing strategies, building mathematical arguments, and using interactive experiences to surface student thinking. Select the routine that best fits the misconception, student response data, mathematical content, and lesson context — not simply the type of question or distractor.",
-    "primaryMoveOverArtifact": "Several templates may appear to fit the same misconception or student response. When multiple templates could work, select the template whose primary instructional move best matches the learning opportunity, rather than selecting based simply on the type of error, response, or instructional artifact available.",
+    "primaryMoveOverArtifact": "Several templates may appear to fit the same misconception or student response. When multiple templates could work, select the template whose primary instructional move best matches the learning opportunity and intended mathematical learning outcome, rather than selecting based simply on the type of error, response, or instructional artifact available.",
     "fitDimensions": [
       "the misconception",
       "student response data",
@@ -28,20 +28,21 @@
         "meansTemplate": "compare-the-thinking",
         "note": "Uncommon terminology for a comparison between two correct solutions — a specific application of Compare the Thinking. Select the template on the instructional value of the comparison, not on one particular configuration."
       }
-    ]
+    ],
+    "compareVsMakeYourCase": "When distinguishing between Compare the Thinking and Make Your Case, consider the role of alternative mathematical approaches. In Compare the Thinking, the approaches themselves are the primary objects of investigation and comparison. In Make Your Case, alternative approaches may serve as evidence supporting or challenging a mathematical claim. The former emphasizes mathematical comparison and flexibility; the latter emphasizes mathematical argumentation and justification."
   },
   "designGuidance": {
-    "source": "Wave 2 Instructional Activity Templates doc — General Design Guidance, Closing Discussion, Activity Information Hierarchy and Assessment Context sections, transcribed. Tune here; the prompts render it through formatDesignGuidance().",
+    "source": "Dec 3 2026 Activity Templates doc — Research-Informed Instructional Principles, General Design Guidance, Closing Discussion, Activity Information Hierarchy and Assessment Context sections, transcribed. Tune here; formatDesignGuidance() puts it into the prompts.",
     "purpose": [
       "These activity templates should support teacher facilitation, not simply present mathematical content. MicroCoach should help a teacher turn evidence of student thinking into a productive mathematical conversation.",
       "The purpose of an activity is not merely to identify the misconception; it is to make student thinking visible and use that thinking as the starting point for further mathematical learning.",
       "Consistently emphasize: the misconception being addressed; the student thinking behind it, treating distractors and incorrect solutions as understandable representations of reasoning rather than simply \"wrong\" answers; teacher facilitation, including prompts and anticipated student discussion that help teachers elicit, interpret, and build on student thinking; and a clear mathematical takeaway that resolves or extends the thinking surfaced during the activity.",
       "Use asset-based language that normalizes mistakes and supports a positive culture of error. Students should be invited to examine and revise mathematical thinking without being stigmatized for making a mistake. All students' mathematical thinking can be a productive starting point for learning.",
-      "Treat distractors as instructional assets. A well-designed distractor reveals a particular way of thinking and can provide the basis for productive classroom discussion about why an answer might seem reasonable, where the reasoning breaks down, and how it can be revised."
+      "Treat distractors as instructional assets. A well-designed distractor can represent a plausible way of thinking and provide a starting point for productive classroom discussion about why an answer might seem reasonable, where the reasoning breaks down, and how it can be revised."
     ],
-    "timing": "Teachers have ~30-minute blocks, split between a 10-15 minute debrief/activity and a 10-15 minute quick diagnostic. Frame every activity to fit within a 10-15 minute window (or less), including the closing discussion.",
+    "timing": "Teachers have approximately 30-minute blocks, split between a 10–15-minute debrief/activity and a 10–15-minute quick diagnostic. Plan the activity, including its closing discussion, within one of these supported timing ranges: 10–15 min, the preferred default for most activities, allowing time for mathematical investigation, discussion, and consolidation; 5–10 min, for more focused activities that address a specific instructional need through a shorter mathematical discussion; 0–5 min, for brief, targeted activities that can meaningfully address the instructional need within a limited time. The duration should reflect the mathematical content, instructional need, complexity of the activity, and anticipated student thinking. Prioritize instructional quality over brevity: plan in the 10–15-minute range unless a shorter activity can meaningfully accomplish the intended instructional purpose. The timing includes an opportunity to consolidate the mathematical takeaway. Teachers may adapt the duration to their students and available time.",
     "grouping": {
-      "principle": "Treat grouping as a reusable interaction pattern, not a separate design for every arrangement. Adapt the interaction only when needed to support the kind of mathematical thinking students are expected to produce. Each template's grouping pattern is its required sequence, with at most three grouping phases.",
+      "principle": "Treat grouping as a reusable interaction pattern, not a separate design for every arrangement. Adapt the interaction only when needed to support the kind of mathematical thinking students are expected to produce. Each template's grouping pattern is its supported baseline sequence, with at most three grouping phases; teachers may adapt it to their classroom, so give a consistent, classroom-ready structure without adding grouping transitions.",
       "patterns": [
         "Individual preparation or response: a lightweight opportunity for students to develop or record their own thinking before collaborating, when individual accountability or diagnostic evidence is important.",
         "Pairs: a shared prompt, representation, or mathematical artifact to support partner explanation, comparison, investigation, or revision.",
@@ -50,9 +51,9 @@
       ]
     },
     "views": {
-      "principle": "When an activity includes an artifact students analyze, provide distinct Teacher and Student views of the same underlying artifact, so the teacher can project the student-facing version while keeping facilitation support.",
-      "student": "Show the mathematical task, response, worked example, strategies, claim, or other artifact students are expected to analyze. Do not reveal answers, error annotations, intended misconceptions, or other information that would short-circuit the intended mathematical thinking.",
-      "teacher": "Provide what the teacher needs to facilitate: the intended misconception or reasoning pathway, the mathematical resolution, facilitation prompts, what to listen for, and other teacher-only guidance."
+      "principle": "Preserve the intended mathematical thinking for students while giving teachers the information and instructional support they need to facilitate it. Where applicable, the Teacher and Student Views present the same underlying instructional artifact rather than separately generated materials, so the teacher can project or share the student-facing version while keeping complementary facilitation support. These distinctions apply to what students see initially; the teacher may share annotations, explanations, or resolutions later to support discussion, revision, and consolidation. The goal is not simply to hide answers but to preserve meaningful opportunities for students to notice, investigate, interpret, explain, compare, justify, and revise mathematical thinking.",
+      "student": "Present the mathematical task, response, worked example, strategies, claim, investigation focus, or other information students need to engage meaningfully in the activity. Withhold teacher-only annotations, intended interpretations, evaluations, explanations, and mathematical resolutions when revealing them would prematurely perform the thinking students are expected to do.",
+      "teacher": "Provide the additional information teachers need to prepare for and facilitate the activity, including relevant misconceptions and plausible reasoning pathways, mathematical resolutions, facilitation prompts, anticipated student thinking, and other teacher-facing guidance."
     },
     "workedExamples": {
       "appliesTo": [
@@ -60,7 +61,34 @@
         "my-favorite-no",
         "math-detective"
       ],
-      "rule": "Generate up to 3 examples that meaningfully support the identified instructional need. Teachers can select and facilitate any subset based on their goals and available time. Fewer strong examples are better than three where one is filler; each should target a meaningfully different instance of the need."
+      "rule": "Generate incorrect worked examples that meaningfully address the identified instructional need, as a curated set of instructional options rather than a required sequence of classroom tasks. Teachers may select and facilitate one, two, or all of them based on their instructional goals, students' needs, and available time, so each example must be self-contained enough to support meaningful mathematical discussion, and the intended takeaway, on its own. Present the example with the strongest overall instructional fit first, considering its alignment with the assessment evidence, the instructional need, reasoning plausibility, and accessibility; use the others for complementary opportunities such as deeper investigation, comparison, generalization, or transfer. Do not impose a fixed progression in difficulty: any example must be usable without the others.",
+      "generation": [
+        "Ground every example in the same identified instructional need and selected misconception.",
+        "Each example reflects the defining instructional purpose of the selected template.",
+        "Differentiate the examples in mathematically and instructionally meaningful ways, rather than simply changing the numbers or surface-level problem context.",
+        "Use one plausible and coherent incorrect reasoning pathway per worked example. When several plausible pathways are associated with the misconception, consider representing different pathways across the examples when doing so adds instructional value.",
+        "Each example is mathematically coherent, appropriately challenging, and accessible to students given their anticipated mathematical understanding.",
+        "Do not introduce unrelated misconceptions, unnecessary mathematical complexity, or artificial errors simply to differentiate the examples."
+      ],
+      "dimensions": [
+        "Reasoning pathway: different plausible approaches or assumptions that may lead to incorrect reasoning associated with the same misconception.",
+        "Manifestation of the misconception: different ways the underlying mathematical issue may appear across problems or reasoning processes.",
+        "Mathematical structure: variations in mathematical features, relationships, or conditions that help students recognize the underlying idea.",
+        "Representation: numerical calculations, algebraic expressions, tables, graphs, or diagrams.",
+        "Problem context: meaningfully different situations in which students can examine or apply the same underlying idea.",
+        "Complexity and accessibility: differences in complexity or scaffolding that give teachers options suited to students' anticipated understanding.",
+        "Productive mathematical thinking: different mathematically useful ideas, strategies, intuitions, or partial understandings that students can recognize and build upon."
+      ],
+      "dimensionsNote": "Not every dimension needs to be represented in each set; prioritize the dimensions that best support the instructional need and the template's defining purpose.",
+      "byTemplate": {
+        "spot-the-slip": "Prefer different manifestations or locations of the first mathematical breakdown, including how the initial error affects subsequent reasoning.",
+        "my-favorite-no": "Prefer different productive mathematical ideas, intuitions, strategies, or partial understandings that students can recognize, preserve, and build upon while revising the reasoning.",
+        "math-detective": "Prefer different manifestations of the underlying mathematical issue, plausible reasoning pathways, assumptions, representations, or opportunities to investigate and test revised reasoning."
+      },
+      "quality": "Meaningful differentiation is preferred, but never at the expense of mathematical accuracy, reasoning plausibility, instructional alignment, or accessibility. When the evidence supports only one particularly plausible reasoning pathway, illustrate that pathway in different mathematical situations; do not invent alternative pathways solely to create variety.",
+      "departureNote": [
+        "2026-12-04: departs from the Dec 3 doc, which asks for three incorrect worked examples. Drew kept 2–3 (nextStepOption.examples in config.json); the rest of this guidance applies as written. Not included in the prompt."
+      ]
     },
     "informationHierarchy": {
       "title": "The classroom-facing name of the routine (the template title). Fixed per template.",
@@ -69,12 +97,16 @@
       "whyThisActivity": "A brief, teacher-facing explanation of why this activity was selected for this learning need. Connect the student's identified misconception or learning need to the instructional purpose of the template and the specific activity, rather than describing what the activity asks students to do. It should complement, not duplicate, the description. Do not expose internal scoring, evaluation criteria, or technical details, and do not overstate what can be inferred from the student evidence. Example: \"Students appear to be treating a percentage increase and an equal percentage decrease as if they cancel each other out. This activity uses comparison and explanation to help students examine why the outcomes differ and revise the underlying reasoning.\""
     },
     "evidenceAndInference": [
-      "Multiple-choice response data provide evidence about what students selected, but do not necessarily establish why a student selected it.",
-      "Treat the selected answer, response frequency, question, and distractor as observed evidence, and treat the identified misconception as the assessment's designated interpretation of that evidence.",
-      "Treat any explanation of why a student might have selected a distractor as an instructional interpretation or hypothesis, even when it is documented in an exemplar document. A distractor may be reached through multiple reasoning pathways, and some students may select an answer without the presumed reasoning.",
-      "Do not assume that all students who selected the same distractor shared the same reasoning. Do not claim a pathway represents the thinking of all students who selected that answer, or is authentic student reasoning, unless supported by authentic student work.",
-      "When generating a worked solution or explanation from a distractor, use the exemplar's explanation as a reference and expand or adapt it into a mathematically coherent instructional representation, framed as a plausible reasoning pathway associated with the misconception.",
-      "Prefer language such as \"One possible way a student might reason is…\" or \"A worked example illustrating this misconception could…\" when the reasoning is inferred."
+      "Multiple-choice response data provide evidence about what students selected and, when confidence ratings are available, how confident students reported being. These data can inform the identification of misconceptions and plausible reasoning pathways but do not necessarily establish why individual students selected particular answers.",
+      "Treat answer selections, response frequencies, and confidence ratings as observed assessment evidence, interpreted through the questions, correct answers, distractors, and any exemplar documentation. Treat identified misconceptions as documented or inferred instructional interpretations of that evidence.",
+      "Use confidence ratings as information about students' self-reported confidence, not as direct evidence of a particular misconception or reasoning pathway.",
+      "Students who select the same distractor may arrive at it through different reasoning pathways. When the evidence supports several plausible interpretations, preserve that uncertainty rather than asserting that one explanation represents the thinking of all students who selected the distractor.",
+      "Build on the misconception analysis already done upstream (the identified misconception, its plausible reasoning pathways, and the underlying evidence) rather than repeating misconception identification. Further examination of the reasoning should enrich it: for example, for My Favorite No, whether a plausible incorrect pathway also contains a productive idea students can build on.",
+      "When generating an illustrative incorrect worked example, select one of the most plausible reasoning pathways that meaningfully addresses the instructional need and represent it through a coherent sequence of mathematically meaningful steps. Use relevant exemplar explanations, when available, as a reference, expanding or adapting them as needed.",
+      "Do not combine distinct reasoning pathways into a single worked example when that would create an artificial or mathematically incoherent representation of student thinking.",
+      "Clearly distinguish generated illustrative worked examples from authentic student work; never present generated reasoning as an actual student's.",
+      "When multiple plausible reasoning pathways are instructionally relevant, note the alternative interpretations in the teacher notes or other teacher-facing guidance, with prompts that help the teacher distinguish among them from what students actually say and do during the discussion.",
+      "Use language such as \"One possible way a student might reason is…\" or \"Students may be…\" when describing inferred reasoning, and present plausible pathways as starting points for investigating student thinking, not definitive diagnoses of individual students."
     ],
     "closingDiscussion": {
       "purpose": "The Closing Discussion should help the teacher use the activity to surface, consolidate, and extend the mathematical thinking that matters most for the identified instructional need.",
@@ -88,7 +120,9 @@
         "The Watch For sets anticipate meaningful student thinking that may emerge and help the teacher respond productively.",
         "Discussion Questions and Watch For sets reinforce and extend the same mathematical takeaway rather than introducing unrelated mathematics. The takeaway is the central mathematical anchor."
       ],
-      "order": "Generate in the order need → takeaway → questions + Watch For. Teachers see them displayed as Discussion Questions, then Watch For sets, then the Mathematical Takeaway — the takeaway is the anchor during generation and checking, and closes the discussion on the page."
+      "order": "Generate in the order need → takeaway → questions + Watch For. Teachers see them displayed as Discussion Questions, then Watch For sets, then the Mathematical Takeaway — the takeaway is the anchor during generation and checking, and closes the discussion on the page.",
+      "facilitationRelationship": "Activity-specific facilitation prompts help students do the defining work of the template, such as locating a breakdown, examining productive reasoning, investigating evidence, comparing strategies, or evaluating a claim. The Closing Discussion helps students consolidate and extend the understanding developed through that work, and Watch For sets help teachers recognize and respond to anticipated student thinking. Generate them as complementary resources grounded in the same instructional need and takeaway, and avoid unnecessary repetition across the activity's facilitation prompts, the Discussion Questions, and the Watch For sets.",
+      "multipleExamples": "For activities with multiple worked examples, the takeaway captures the underlying mathematical understanding that connects the examples, and the Discussion Questions and Watch For sets collectively support it. Teachers may facilitate only one example, so the core Closing Discussion must not depend on students having examined all of them; a question may invite comparison across examples only as an optional way to deepen or extend the thinking."
     },
     "mathematicalTakeaway": {
       "definition": "The mathematical understanding students should have an opportunity to develop, clarify, or recognize through the activity.",
@@ -99,14 +133,14 @@
         "Specific enough to serve as the mathematical anchor for the Discussion Questions and Watch For sets.",
         "Does not overstate a pattern or generalize beyond the conditions under which the mathematics is true.",
         "Uses mathematically precise language appropriate to the students' level.",
-        "Does not simply say what students did: \"Students compared the two strategies\" describes an activity; \"Different strategies can produce the same result, but they may make different assumptions or reveal different aspects of the mathematics\" is a takeaway.",
+        "Does not simply say what students did: \"Students compared two strategies for solving an equation\" describes an activity; \"Different sequences of mathematically valid operations can preserve equivalence and lead to the same solution. The structure of an equation can help us determine which strategy may be more efficient or useful.\" is a takeaway.",
         "Does not simply restate the instructional need: the need describes what students need to develop or clarify; the takeaway describes the mathematical understanding that addresses it.",
         "Before using it to generate the rest of the Closing Discussion, verify it is mathematically correct, appropriately precise, and supported by the activity."
       ]
     },
     "discussionQuestions": {
       "count": 3,
-      "purpose": "Build on the mathematical thinking surfaced during the activity and help students deepen or extend the mathematical takeaway. Teachers can use, adapt, or replace them. Help students test, generalize, apply, challenge, or connect the underlying idea rather than review the activity steps, repeat worked examples, provide more practice, or introduce an unrelated skill. When possible, move beyond the original activity: whether an idea always holds, the conditions under which it does or doesn't, applying it in a new situation, or connecting it to a broader principle. Prioritize questions that reveal or develop reasoning over questions that merely elicit a correct answer.",
+      "purpose": "Build on the mathematical thinking surfaced during the activity and help students deepen or extend the mathematical takeaway. They are a curated set of options, not a sequence to facilitate in full: teachers may select, adapt, or supplement them based on their goals, students' thinking, and available time. Help students test, generalize, apply, challenge, or connect the underlying idea rather than review the activity steps, repeat worked examples, provide more practice, or introduce an unrelated skill. When possible, move beyond the original activity: whether an idea always holds, the conditions under which it does or doesn't, applying it in a new situation, or connecting it to a broader principle. Prioritize questions that reveal or develop reasoning over questions that merely elicit a correct answer.",
       "types": {
         "TEST": "Examine whether an idea or strategy still works when something changes.",
         "GENERALIZE": "Identify a pattern, relationship, condition, or rule that extends beyond the examples in the activity.",
@@ -163,8 +197,262 @@
       "The \"Try asking\" prompts genuinely elicit or advance mathematical reasoning rather than give away the answer.",
       "The \"How to respond\" guidance accurately reflects the mathematics and does not assume more about student thinking than the evidence supports.",
       "The three Discussion Questions and the Watch For sets collectively reinforce the same mathematical takeaway.",
+      "When the activity has multiple worked examples, the core Closing Discussion remains instructionally meaningful whichever example the teacher selects.",
       "No component introduces unrelated mathematics or relies on an unstated assumption."
-    ]
+    ],
+    "stepGranularity": {
+      "rule": "When generating worked solutions, use a sequence of clear, discrete, mathematically meaningful steps that makes the reasoning visible and supports the instructional purpose of the selected template: enough for students to recognize productive reasoning, investigate misconceptions, compare approaches, explain mathematical choices, and develop and test revisions. The objective is to make mathematical thinking visible, not to maximize the number of steps.",
+      "counts": [
+        "1-2 steps: insufficient for a generated worked solution intended for step-by-step analysis; revise or regenerate the example.",
+        "3 steps: acceptable minimum when the mathematical reasoning is sufficiently visible.",
+        "4-6 steps: preferred range for most generated worked solutions.",
+        "7 or more steps: appropriate when warranted by the mathematical content and instructional purpose. There is no fixed maximum: decide from the mathematics, instructional purpose, grade level, and available time."
+      ],
+      "minimumAppliesTo": [
+        "spot-the-slip",
+        "my-favorite-no",
+        "math-detective"
+      ],
+      "application": {
+        "withMinimum": "Use at least three mathematically meaningful steps (one or two is not enough for step-by-step analysis), four to six preferred, and more when the mathematics warrants it; there is no fixed maximum. If an example cannot naturally support at least three mathematically meaningful steps, revise it or choose a more suitable problem that addresses the same instructional need.",
+        "withoutMinimum": "The number of steps reflects the mathematics and the purpose: a mathematically complete strategy, argument, or counterexample may need fewer than three, and must not be expanded just to meet a count. In a strategy comparison, differences in the number and nature of the steps can themselves be worth discussing."
+      },
+      "generation": [
+        "Separate distinct calculations, reasoning moves, mathematical decisions, or changes in representation when doing so helps students examine and explain the reasoning.",
+        "Include enough intermediate reasoning for students to recognize what is mathematically sound, identify the evidence of a misconception or error, and examine the consequences of particular mathematical choices, as appropriate to the activity.",
+        "Do not combine several meaningful reasoning moves into a single step when that obscures the thinking.",
+        "Do not pad the step count by repeating information, restating the problem, or fragmenting routine calculations.",
+        "When using authentic student work, preserve the reasoning actually represented in the response rather than inventing intermediate steps."
+      ],
+      "note": "The three-step minimum and the four-to-six preferred range are MicroCoach product quality standards rather than research-established thresholds (doc, Instructional Design Rationale). Not included in the prompt."
+    },
+    "principles": {
+      "intro": "MicroCoach seeks to support both mathematical competence and mathematical agency: what students know and can do, and how they approach what they do not yet know. Apply these principles selectively, based on the identified instructional need, the available evidence of student thinking, the mathematical content, and the instructional purpose of the selected template.",
+      "items": [
+        {
+          "id": 1,
+          "group": "A. Mathematical Learning and Understanding",
+          "title": "Developing Mathematical Knowledge and Understanding",
+          "summary": "Support the development of conceptual understanding, procedural fluency, mathematical reasoning, and foundational knowledge.",
+          "guidance": [
+            "Ground each activity in a specific mathematical instructional need.",
+            "Help students connect procedures and strategies to the underlying mathematical concepts, properties, and relationships.",
+            "Attend to prerequisite knowledge and potential foundational gaps when supported by the available evidence.",
+            "Provide appropriate mathematical scaffolding without unnecessarily removing opportunities for students to reason independently.",
+            "Ensure that the activity, anticipated responses, explanations, and mathematical takeaway are accurate and mutually consistent.",
+            "Where appropriate, provide opportunities for students to apply or extend their developing understanding beyond the immediate example."
+          ],
+          "relevantTo": "All activity templates.",
+          "research": null
+        },
+        {
+          "id": 2,
+          "group": "A. Mathematical Learning and Understanding",
+          "title": "Learning from Errors and Analyzing Worked Examples",
+          "summary": "Use correct and incorrect reasoning as opportunities for mathematical investigation, explanation, revision, and learning. The instructional value of an error depends on what students are supported in doing with it.",
+          "guidance": [
+            "Select or generate incorrect responses that represent mathematically plausible reasoning and meaningfully address the identified instructional need.",
+            "Generate worked examples that make mathematical reasoning sufficiently visible for students to examine, explain, compare, or revise.",
+            "Use correct examples, incorrect examples, or a combination of both, depending on the instructional purpose and students' anticipated understanding.",
+            "Help students recognize productive elements of incorrect reasoning, investigate where or why the reasoning becomes invalid, and develop more productive approaches.",
+            "Generate questions that help students understand why plausible incorrect answers are wrong, rather than simply revealing why the correct answer is correct.",
+            "Consider students' prior knowledge when determining the complexity of examples and the amount of scaffolding needed.",
+            "Provide opportunities for revision and mathematically accurate corrective feedback.",
+            "Distinguish observable evidence of mathematical reasoning from hypotheses about what a student may have been thinking.",
+            "Avoid unnecessary complexity or errors unrelated to the identified instructional need."
+          ],
+          "relevantTo": "Especially Spot the Slip, My Favorite No, Math Detective, Compare the Thinking, and RightOn!",
+          "research": "Star et al. (2015, revised 2019), Recommendation 1; Durkin & Rittle-Johnson (2012); Adams et al. (2014); Metcalfe (2017)."
+        },
+        {
+          "id": 3,
+          "group": "A. Mathematical Learning and Understanding",
+          "title": "Recognizing and Utilizing Mathematical Structure",
+          "summary": "Help students recognize underlying mathematical relationships, properties, and structures, and make connections across problems, strategies, and representations.",
+          "guidance": [
+            "Draw attention to mathematical properties, relationships, equivalence, patterns, and structural features when they help explain the reasoning.",
+            "Use precise mathematical language that makes underlying relationships and structures visible.",
+            "Encourage students to explain and use mathematical structure rather than rely exclusively on memorized procedures.",
+            "Where instructionally useful, help students apply the underlying mathematical idea to related examples, representations, or problem contexts."
+          ],
+          "relevantTo": "Especially Math Detective, Compare the Thinking, and Make Your Case.",
+          "research": "Star et al. (2015, revised 2019), Recommendation 2."
+        },
+        {
+          "id": 4,
+          "group": "A. Mathematical Learning and Understanding",
+          "title": "Comparing and Intentionally Selecting Mathematical Strategies",
+          "summary": "Help students develop mathematical flexibility by recognizing, comparing, justifying, and intentionally selecting alternative strategies.",
+          "guidance": [
+            "Where appropriate, present or elicit meaningfully different mathematical approaches rather than superficial variations of the same procedure.",
+            "Encourage students to examine similarities, differences, underlying mathematical relationships, and the conditions under which particular strategies are useful.",
+            "Support comparisons based on mathematical validity, effectiveness, efficiency, clarity, and applicability.",
+            "Avoid implying that there is always a single best strategy.",
+            "Consider students' existing mathematical understanding and procedural fluency when introducing alternative strategies. Avoid introducing too many unfamiliar approaches at once."
+          ],
+          "relevantTo": "Especially Compare the Thinking and, where appropriate, Make Your Case.",
+          "research": "Star et al. (2015, revised 2019), Recommendation 3; Rittle-Johnson & Star (2007)."
+        },
+        {
+          "id": 5,
+          "group": "B. Mathematical Thinking and Agency",
+          "title": "Explaining and Justifying Mathematical Reasoning",
+          "summary": "Engage students in explaining mathematical ideas, examining evidence, and justifying conclusions rather than passively receiving explanations.",
+          "guidance": [
+            "Generate purposeful questions that encourage students to explain how and why mathematical reasoning works.",
+            "Ask students to support interpretations and claims with mathematical evidence, examples, properties, or representations.",
+            "Provide opportunities for students to examine alternative interpretations, revise explanations, and test conclusions.",
+            "Distinguish between examples that illustrate a mathematical claim and reasoning that establishes its validity.",
+            "Preserve the intended cognitive work for students by avoiding premature disclosure of explanations or mathematical resolutions in student-facing materials.",
+            "Provide teachers with anticipated responses and targeted follow-up questions that help deepen mathematical understanding."
+          ],
+          "relevantTo": "All activity templates.",
+          "research": "Bisra et al. (2018); Star et al. (2015, revised 2019)."
+        },
+        {
+          "id": 6,
+          "group": "B. Mathematical Thinking and Agency",
+          "title": "Supporting Productive Struggle and Adaptive Persistence",
+          "summary": "Provide appropriately challenging opportunities for students to engage with mathematical uncertainty, investigate difficulties, and develop or revise their approaches. The goal is not persistence for its own sake, but adaptive persistence: trying, monitoring, learning, and adjusting one's approach.",
+          "guidance": [
+            "Provide opportunities for students to develop their own thinking before receiving the intended explanation or mathematical resolution.",
+            "Calibrate mathematical challenge to students' anticipated understanding, the instructional need, and available activity time.",
+            "Use initial attempts, incomplete reasoning, and incorrect approaches as material for subsequent mathematical learning.",
+            "Provide teachers with targeted scaffolds and follow-up questions that help students make progress when they encounter difficulty.",
+            "Encourage students to reconsider assumptions, use alternative representations, or try different strategies when an initial approach is unsuccessful.",
+            "Ensure that opportunities for struggle are accompanied by appropriate support, feedback, and consolidation of mathematical understanding.",
+            "Avoid equating greater difficulty, longer struggle, or repeated unsuccessful attempts with greater learning."
+          ],
+          "relevantTo": "Especially Math Detective, Make Your Case, and RightOn!",
+          "research": "Productive struggle and productive failure research, including Kapur's work (Artifact A: Research & Evidence Map, Domain E)."
+        },
+        {
+          "id": 7,
+          "group": "B. Mathematical Thinking and Agency",
+          "title": "Developing Metacognition and Self-Regulated Learning",
+          "summary": "Embed opportunities for students to monitor, evaluate, explain, and revise their mathematical thinking within meaningful mathematical experiences.",
+          "guidance": [
+            "Encourage students to examine the assumptions, strategies, representations, and evidence underlying their reasoning.",
+            "Where appropriate, ask students to reflect on what they initially thought, what they subsequently noticed, and what changed their understanding.",
+            "Help students recognize when a strategy is not working and identify productive alternatives.",
+            "Provide opportunities for students to check whether revised reasoning addresses the underlying mathematical issue.",
+            "Encourage students to identify mathematical ideas, strategies, or warning signs that may be useful in future problems.",
+            "Ground reflection in the specific mathematics rather than relying on generic metacognitive or growth mindset prompts."
+          ],
+          "relevantTo": "All activity templates, particularly My Favorite No, Math Detective, Compare the Thinking, Make Your Case, and RightOn!",
+          "research": "Artifact A: Research & Evidence Map, Domain F; Bisra et al. (2018)."
+        },
+        {
+          "id": 8,
+          "group": "C. Responsive Teaching and Learning Environment",
+          "title": "Using Evidence of Student Thinking to Inform Instruction",
+          "summary": "Use evidence of student understanding to identify instructional needs and support responsive teaching, while strengthening rather than replacing teacher judgment.",
+          "guidance": [
+            "Ground activity recommendations in the available assessment evidence and identified instructional need.",
+            "Avoid overstating what can be inferred from student responses, particularly when only selected answers are available.",
+            "Distinguish authentic student responses from generated illustrative examples.",
+            "Generate facilitation guidance that helps teachers elicit, interpret, and build on student thinking.",
+            "Anticipate mathematically meaningful responses and provide targeted suggestions for how teachers might respond.",
+            "Provide teachers with opportunities to adapt facilitation based on the thinking students actually demonstrate during the activity.",
+            "Connect classroom discussion to a clear mathematical takeaway and, where appropriate, opportunities to assess developing understanding."
+          ],
+          "relevantTo": "All activity templates.",
+          "research": "Black & Wiliam (1998); Smith & Stein (2011)."
+        },
+        {
+          "id": 9,
+          "group": "C. Responsive Teaching and Learning Environment",
+          "title": "Fostering a Positive Culture of Error, Belonging, and Mathematical Self-Efficacy",
+          "summary": "Support a classroom environment in which students feel comfortable sharing, examining, questioning, and revising mathematical thinking, and have meaningful opportunities to experience themselves as capable mathematical thinkers. A positive culture of error involves not only tolerating mistakes but also supporting students in analyzing and learning from them.",
+          "guidance": [
+            "Use asset-based, nonjudgmental language that treats mathematical thinking as a productive starting point for learning.",
+            "Focus discussion on the reasoning represented in a response rather than judgments about the student who produced it.",
+            "Recognize productive mathematical reasoning, including within incorrect solutions, without suggesting that mathematically invalid reasoning is correct.",
+            "Encourage curiosity, intellectual risk-taking, constructive mathematical disagreement, and revision.",
+            "Provide opportunities for students to contribute through different forms of mathematical thinking, including questioning, explaining, comparing, identifying errors, and revising reasoning.",
+            "Help students recognize genuine progress in their mathematical understanding and the strategies or reasoning that contributed to that progress.",
+            "Reinforce that mathematical understanding can develop through effective strategies, feedback, support, and reflection, rather than through effort or positive thinking alone.",
+            "Avoid language or activity structures that stigmatize students, reinforce fixed-ability assumptions, or unnecessarily expose individual students' mistakes."
+          ],
+          "relevantTo": "All activity templates.",
+          "research": "Steuer et al. (2013); Metcalfe (2017); Barbieri & Miller-Cotto (2021); mathematical self-efficacy and growth mindset research (RightOn's Research Constructs & Measures; Artifact A)."
+        }
+      ],
+      "crossCutting": "Engagement, Curiosity, Motivation, and Value: across all templates, engage students through meaningful mathematical questions, opportunities for discovery, plausible and interesting reasoning, and experiences of making progress toward understanding. Engagement should support mathematical learning rather than serve as a substitute for it. Where appropriate, use unexpected results, contrasting approaches, accessible contexts, and opportunities to make and test predictions. (Skinner et al. 2009; Artifact A, Cross-Cutting Pathway H.) Stored, not included in the prompt.",
+      "application": [
+        "Not every activity needs to incorporate every instructional principle. Preserve the distinctive instructional purpose of the template and prioritize meaningful mathematical engagement over adding examples, strategies, or discussion questions.",
+        "Apply the principles in ways appropriate to students' grade level, anticipated mathematical understanding, the available assessment evidence, and instructional time."
+      ],
+      "matrix": {
+        "note": "Instructional Principles by Activity (doc image, Alignment of Instructional Principles Across Activity Templates). PRIMARY = primary instructional emphasis, SUPPORTING = supporting emphasis. Intended design alignment, not an empirical rating of effectiveness; a guide, not a checklist. The activity prompt includes the PRIMARY principles of the chosen template (Drew, 2026-12-04).",
+        "spot-the-slip": {
+          "1": "PRIMARY",
+          "2": "PRIMARY",
+          "3": "SUPPORTING",
+          "4": "SUPPORTING",
+          "5": "PRIMARY",
+          "6": "SUPPORTING",
+          "7": "SUPPORTING",
+          "8": "PRIMARY",
+          "9": "PRIMARY"
+        },
+        "my-favorite-no": {
+          "1": "PRIMARY",
+          "2": "PRIMARY",
+          "3": "SUPPORTING",
+          "4": "SUPPORTING",
+          "5": "PRIMARY",
+          "6": "SUPPORTING",
+          "7": "PRIMARY",
+          "8": "PRIMARY",
+          "9": "PRIMARY"
+        },
+        "math-detective": {
+          "1": "PRIMARY",
+          "2": "PRIMARY",
+          "3": "PRIMARY",
+          "4": "SUPPORTING",
+          "5": "PRIMARY",
+          "6": "PRIMARY",
+          "7": "PRIMARY",
+          "8": "PRIMARY",
+          "9": "PRIMARY"
+        },
+        "compare-the-thinking": {
+          "1": "PRIMARY",
+          "2": "PRIMARY",
+          "3": "PRIMARY",
+          "4": "PRIMARY",
+          "5": "PRIMARY",
+          "6": "SUPPORTING",
+          "7": "PRIMARY",
+          "8": "PRIMARY",
+          "9": "PRIMARY"
+        },
+        "make-your-case": {
+          "1": "PRIMARY",
+          "2": "SUPPORTING",
+          "3": "PRIMARY",
+          "4": "SUPPORTING",
+          "5": "PRIMARY",
+          "6": "PRIMARY",
+          "7": "PRIMARY",
+          "8": "PRIMARY",
+          "9": "PRIMARY"
+        },
+        "righton": {
+          "1": "PRIMARY",
+          "2": "PRIMARY",
+          "3": "SUPPORTING",
+          "4": "SUPPORTING",
+          "5": "PRIMARY",
+          "6": "PRIMARY",
+          "7": "PRIMARY",
+          "8": "PRIMARY",
+          "9": "PRIMARY"
+        }
+      }
+    }
   },
   "templates": [
     {
@@ -203,8 +491,9 @@
           "Do not construct a worked example the evidence does not support: it must arrive at a wrong answer students actually chose, through the reasoning the misconception describes, and every step before the breakdown must be valid."
         ],
         "departureNote": [
-          "2026-11-02: departs from the Activity Library doc. The doc's 'only a final-answer error' (less appropriate when) and 'do not manufacture intermediate steps not supported by the student response' read as excluding Spot the Slip whenever students submitted only an answer, which is all a multiple-choice MIU gives. Generation already builds evidence-grounded worked examples for this template, so selection now accepts a constructed worked example that leads to the chosen wrong answer; the evidence-grounding requirement is kept in the doNot. Not rendered into prompts.",
-          "2026-11-05: adds to the doc. The doc's 'generally a stronger fit for a localized procedural or reasoning breakdown' is kept; the added prioritizeWhen line keeps a conceptual label from settling selection by itself (review of v44, area 4)."
+          "2026-11-02: departs from the Activity Library doc. The doc's 'only a final-answer error' (less appropriate when) and 'do not manufacture intermediate steps not supported by the student response' read as excluding Spot the Slip whenever students submitted only an answer, which is all a multiple-choice MIU gives. Generation already builds evidence-grounded worked examples for this template, so selection now accepts a constructed worked example that leads to the chosen wrong answer; the evidence-grounding requirement is kept in the doNot. Not included in the prompt.",
+          "2026-11-05: adds to the doc. The doc's 'generally a stronger fit for a localized procedural or reasoning breakdown' is kept; the added prioritizeWhen line keeps a conceptual label from settling selection by itself (review of v44, area 4).",
+          "2026-12-04: the Dec 3 doc now says what the 2026-11-02 departure did: a generated worked solution follows a plausible, evidence-grounded reasoning pathway with a discernible first point of breakdown, and only authentic student work must not gain invented steps. That departure is resolved; the prioritizeWhen/doNot lines it added stay. Not included in the prompt."
         ]
       },
       "infill": {
@@ -300,7 +589,7 @@
         "designNotes": [
           "The initial error should not be identified for students. Students should locate the first point where the reasoning breaks down.",
           "Focus on analyzing and repairing reasoning rather than simply finding the correct answer.",
-          "Do not manufacture intermediate steps or reasoning that are not supported by the source response or worked solution.",
+          "Distinguish generated illustrative reasoning from reasoning demonstrated in authentic student work (see Evidence and inference from multiple-choice responses). A generated worked solution follows a plausible reasoning pathway grounded in the assessment evidence, through a coherent sequence of steps with a discernible first point of breakdown; authentic student work keeps the reasoning it actually shows, with no invented intermediate steps.",
           "The worked solution should contain enough information for students to identify why the step is invalid.",
           "Later errors may result from the initial breakdown; encourage students to distinguish the first breakdown from its consequences."
         ],
@@ -471,18 +760,19 @@
       "requiresCatalog": false,
       "contentType": "COMPARE_THE_THINKING",
       "selection": {
-        "selectWhen": "Compare two meaningfully different approaches to make mathematical similarities, differences, strengths, weaknesses, or choices visible.",
+        "selectWhen": "Compare two meaningfully different approaches to make mathematical similarities, differences, strengths, limitations, and strategic choices visible. Where appropriate, help students develop mathematical flexibility by considering when and why they might select a particular strategy.",
         "bestFit": "Two or more meaningfully different solution strategies or responses can be examined side-by-side to make important mathematical similarities, differences, choices, or tradeoffs visible.",
         "guidance": "Select when two solution strategies or responses offer a meaningful mathematical contrast that students can analyze side-by-side. The two strategies may both be correct or may include one correct and one incorrect approach. When both are correct, there should be a meaningful basis for comparison (efficiency, generalizability, representation, assumptions, reasoning). When one is incorrect, the error should be sufficiently interpretable for students to analyze the reasoning rather than simply identify a wrong answer. Use two correct approaches when the opportunity is to examine meaningful differences among valid strategies; use one correct and one incorrect when the opportunity is to investigate a meaningful misconception, assumption, or limitation revealed by the incorrect reasoning.",
         "prioritizeWhen": [
           "The comparison highlights meaningfully different mathematical reasoning, representations, assumptions, or strategic choices.",
           "The contrast makes the selected misconception or incomplete understanding visible.",
           "Students have something substantive to analyze or evaluate, rather than simply identifying which answer is correct.",
-          "The comparison leads to a meaningful mathematical takeaway about why a strategy works, does not work, or may be more useful for a particular purpose."
+          "The comparison leads to a meaningful mathematical takeaway about why a strategy works, does not work, or may be more useful for a particular purpose.",
+          "Mathematically equivalent strategies reveal different mathematical structures, properties, representations, or reasoning processes, or help students consider when and why to select one strategy over another."
         ],
         "lessAppropriateWhen": [
-          "The strategies are essentially equivalent.",
-          "One approach is obviously superior without meaningful mathematical discussion.",
+          "The approaches differ only superficially.",
+          "The comparison offers little opportunity for meaningful mathematical discussion.",
           "The comparison adds variety without adding instructional value."
         ],
         "steering": [],
@@ -554,8 +844,60 @@
         "groupingPattern": "Two-group → whole-class discussion. Have each of two groups develop and explain one approach, then bring the groups together to identify important similarities, differences, strengths, limitations, and mathematical choices.",
         "examples": [
           {
-            "topic": "Solving an equation",
-            "summary": "Compare a student who distributes first with a student who divides by 2 first to solve 2(x + 3) = 14. Both approaches are correct; students examine why both preserve equivalence, what each strategy makes easier to see, and whether one is more efficient for this problem."
+            "topic": "Solving an equation: comparing and intentionally selecting alternative strategies",
+            "summary": "Students compare two mathematically valid approaches to solving the same equation and examine how the structure of the equation can inform their choice of strategy (Star et al. 2015/2019, Recommendation 3).",
+            "problem": "Solve 2(x + 3) = 14.",
+            "strategies": [
+              {
+                "label": "Strategy A: Distribute first",
+                "steps": [
+                  "2(x + 3) = 14",
+                  "2x + 6 = 14",
+                  "2x = 8",
+                  "x = 4"
+                ]
+              },
+              {
+                "label": "Strategy B: Divide both sides by 2 first",
+                "steps": [
+                  "2(x + 3) = 14",
+                  "x + 3 = 7",
+                  "x = 4"
+                ]
+              }
+            ],
+            "facilitation": [
+              {
+                "ask": "What is similar and what is different about these two strategies?",
+                "notes": "Both strategies preserve the equivalence of the equation and lead to the same solution. Strategy A uses the distributive property first, while Strategy B first divides both sides by 2.",
+                "why": "Helps students recognize the mathematical validity of both approaches while examining meaningful differences between them."
+              },
+              {
+                "ask": "What features of this equation make dividing both sides by 2 first a useful strategy?",
+                "notes": "The entire expression (x + 3) is multiplied by 2, and 14 is divisible by 2. Dividing both sides by 2 simplifies the equation without needing to distribute.",
+                "why": "Helps students recognize and utilize mathematical structure when selecting a strategy."
+              },
+              {
+                "ask": "When might distributing first be a more useful strategy?",
+                "notes": "Distributing may be useful when there are variable terms on both sides of the equation or when dividing first would introduce fractions that make subsequent calculations less convenient.",
+                "why": "Encourages students to consider the relative usefulness of strategies rather than assume that one strategy is always preferable."
+              }
+            ],
+            "closingQuestions": [
+              {
+                "ask": "How would you solve 5(x + 2) = 35? Which strategy would you choose, and why?",
+                "notes": "Dividing both sides by 5 gives x + 2 = 7, followed by x = 5. Distributing first is also valid. Encourage students to explain how the structure of the equation informs their choice."
+              },
+              {
+                "ask": "How might your choice of strategy change when solving 2(x + 3) = x + 10?",
+                "notes": "Distributing first gives 2x + 6 = x + 10, making it straightforward to combine variable terms and obtain x = 4. Dividing both sides by 2 is also valid, but introduces a fractional coefficient on the right-hand side."
+              },
+              {
+                "ask": "What features of an equation might help you decide which operation to perform first?",
+                "notes": "Students might consider common factors, grouped expressions, variable terms on one or both sides, and whether an operation simplifies the equation or introduces unnecessary complexity."
+              }
+            ],
+            "takeaway": "There can be more than one correct way to solve an equation. For example, when a nonzero number multiplies an expression in parentheses, we may choose to distribute first or divide both sides by that number. Looking closely at the numbers, operations, and expressions in an equation can help us decide which strategy makes the equation easier to solve."
           },
           {
             "topic": "Fraction comparison",
@@ -591,7 +933,9 @@
           "The comparison should have a clear mathematical purpose; avoid presenting multiple approaches simply for the sake of variety.",
           "When one approach is incorrect, students should analyze and explain the reasoning before being told which strategy is correct.",
           "When both approaches are correct, focus on what the comparison reveals — efficiency, generalizability, representation, assumptions, or the principles that make both work.",
-          "The goal is to make differences in mathematical thinking visible, discussable, and useful for learning."
+          "The goal is to make differences in mathematical thinking visible, discussable, and useful for learning.",
+          "When comparing mathematically valid strategies, give students the chance to consider not only how each strategy works but when and why they might choose one over another. Prioritize meaningful differences in mathematical structure, properties, representations, or reasoning, and do not imply that the strategy with the fewest steps is necessarily the best.",
+          "Present each strategy starting from the original problem so it is self-contained and supports side-by-side comparison. Do not artificially equalize the number of steps: differences in the number and nature of the steps can themselves be worth discussing."
         ],
         "views": {
           "student": "Present the strategies or responses with equal visual weight and without prematurely revealing which approach is correct, more efficient, or more useful, so students can independently analyze and compare the mathematical thinking.",
@@ -610,7 +954,7 @@
       "requiresCatalog": false,
       "contentType": "MATH_DETECTIVE",
       "selection": {
-        "selectWhen": "Investigate an incorrect solution to identify an underlying mathematical issue, revise the reasoning, and check whether the revision works.",
+        "selectWhen": "Investigate an incorrect solution in relation to a stated mathematical issue, identify and explain the evidence that reveals how the issue is reflected in the reasoning, develop a revised approach, and check whether the revision works.",
         "bestFit": "An incorrect solution or response provides evidence of a deeper mathematical issue that students can investigate, explain, revise, and test.",
         "guidance": "Select when the visible error or incorrect response points to a deeper mathematical issue that requires investigation rather than simply correction. Multiple plausible explanations for the visible error are a particularly strong signal, because the activity lets students use evidence from the response to investigate what mathematical issue may be involved — but multiple explanations are not required.",
         "prioritizeWhen": [
@@ -727,7 +1071,7 @@
           "prompts": [
             "What do you notice about this response?",
             "What does this response suggest the student understands or is assuming?",
-            "What mathematical idea might be causing the problem?",
+            "How does the reasoning in this response help us understand the mathematical issue we are investigating?",
             "What evidence in the response supports that interpretation?",
             "Could there be more than one explanation for what went wrong?",
             "Why does this reasoning lead to the result we see?",
@@ -745,7 +1089,7 @@
           "The activity should progress through Investigation → Explanation → Revision → Check, with generalization incorporated when appropriate.",
           "The investigation itself is part of the learning. Students go beyond identifying where an answer is wrong to examine what mathematical idea, assumption, model, or representation may be contributing to the error.",
           "The response should provide meaningful evidence for investigating the underlying issue. Students base their interpretation on the mathematical evidence in the response rather than speculate beyond what the response supports.",
-          "Multiple plausible explanations can be particularly valuable because students can compare interpretations and use evidence from the response to determine which is best supported.",
+          "Worked solutions follow the shared step granularity guidance (at least three mathematically meaningful steps, four to six preferred). For Math Detective, prioritize making the underlying reasoning and the evidence of the investigation issue visible enough for students to examine, explain, revise, and test.",
           "Include an opportunity to check whether the revision addresses the underlying issue, ideally using the original problem or a closely related example."
         ],
         "views": {
@@ -765,7 +1109,7 @@
       "contentType": "MAKE_YOUR_CASE",
       "selection": {
         "selectWhen": "Develop students' ability to articulate, defend, challenge, or refine a meaningful mathematical claim using evidence and reasoning.",
-        "bestFit": "A meaningful mathematical claim, conjecture, or generalization that students can reasonably defend, challenge, or refine using evidence and reasoning. Especially useful when students need to move beyond getting an answer to articulating why a statement holds, does not hold, or holds only under particular conditions. The claim can be true, false, or conditionally true; it should create enough uncertainty or interpretive space that students have something meaningful to investigate rather than making the answer immediately obvious.",
+        "bestFit": "A meaningful mathematical claim, conjecture, or generalization that students can reasonably defend, challenge, or refine using evidence and reasoning. Especially useful when students need to move beyond getting an answer to articulating why a statement holds, does not hold, or holds only under particular conditions. The claim can be true, false, or conditionally true; it should create enough uncertainty or interpretive space that students have something meaningful to investigate rather than making the answer immediately obvious. Alternative strategies, examples, counterexamples, properties, and representations may serve as evidence supporting or challenging the claim.",
         "guidance": "Select when students can meaningfully develop, evaluate, or refine an argument about a mathematical claim using evidence and reasoning. A claim does not need equally strong arguments on both sides, but students should have a genuine opportunity to investigate and reason about it.",
         "prioritizeWhen": [
           "The claim invites students to take and explain a mathematical position.",
@@ -878,75 +1222,156 @@
           {
             "topic": "Perimeter and area",
             "claim": "A larger perimeter means a larger area.",
-            "summary": "Students can find examples that appear to support the claim, but counterexamples involving rectangles with the same perimeter and different areas help them refine the relationship.",
+            "summary": "Students can find examples that appear to support the claim, but counterexamples in which a rectangle with a larger perimeter has a smaller area help students challenge the claim and refine their understanding of the relationship between perimeter and area.",
             "facilitation": [
               {
                 "ask": "Can you find two rectangles where the one with the larger perimeter also has the larger area?",
-                "expected": "Yes. A 3 × 4 rectangle has perimeter 14 and area 12; a 5 × 6 rectangle has perimeter 22 and area 30.",
+                "notes": "Yes. A 3 × 4 rectangle has perimeter 14 and area 12; a 5 × 6 rectangle has perimeter 22 and area 30.",
                 "why": "Establishes that the claim can appear reasonable based on examples."
               },
               {
-                "ask": "Can two rectangles have the same perimeter but different areas?",
-                "expected": "Yes. A 1 × 11 rectangle and a 5 × 7 rectangle both have perimeter 24, but their areas are 11 and 35.",
-                "why": "Surfaces a counterexample showing that perimeter and area are not directly determined by one another."
+                "ask": "Can you find two rectangles where the one with the larger perimeter has a smaller area?",
+                "notes": "Yes. A 5 × 5 square has perimeter 20 and area 25, while a 1 × 11 rectangle has perimeter 24 and area 11.",
+                "why": "Provides a direct counterexample to the claim and helps students recognize that examples supporting a claim do not necessarily establish that it is always true."
               },
               {
                 "ask": "What can we conclude about the relationship between perimeter and area from these examples?",
-                "expected": "A larger perimeter does not necessarily mean a larger area; perimeter and area measure different attributes, and knowing one does not determine the other.",
+                "notes": "A larger perimeter does not necessarily mean a larger area; perimeter and area measure different attributes, and knowing one does not determine the other.",
                 "why": "Moves beyond finding a counterexample to articulating the broader mathematical relationship."
               }
             ],
-            "takeaway": "Perimeter and area measure different attributes. Knowing that one rectangle has a larger perimeter does not necessarily tell us that it has a larger area."
+            "takeaway": "Perimeter measures the distance around a figure, while area measures the space inside it. A larger perimeter does not necessarily mean a larger area. Knowing one measurement alone does not determine the other.",
+            "closingQuestions": [
+              {
+                "ask": "Can two rectangles have the same perimeter but different areas? Explain using examples.",
+                "notes": "Yes. A 1 × 11 rectangle and a 5 × 7 rectangle both have perimeter 24, but their areas are 11 and 35, respectively."
+              },
+              {
+                "ask": "Can two rectangles have the same area but different perimeters? Explain using examples.",
+                "notes": "Yes. A 2 × 6 rectangle and a 3 × 4 rectangle both have area 12, but their perimeters are 16 and 14, respectively."
+              },
+              {
+                "ask": "Under what conditions does a larger perimeter also mean a larger area?",
+                "notes": "When comparing squares, a larger perimeter always corresponds to a larger area. This also holds when comparing rectangles with the same proportions, such as scaled copies of one another."
+              }
+            ]
           },
           {
+            "inPrompt": false,
             "topic": "Slope",
             "claim": "A line with a greater slope is always steeper.",
             "summary": "Students begin with positive slopes that support the claim, then consider a negative slope that challenges it, distinguishing the magnitude of slope (steepness) from its sign (direction).",
             "facilitation": [
               {
                 "ask": "Which is steeper: a line with slope 2 or a line with slope 5? How do you know?",
-                "expected": "The line with slope 5 is steeper because its slope has greater magnitude.",
+                "notes": "The line with slope 5 is steeper because its slope has greater magnitude.",
                 "why": "Establishes an intuitive case that supports the claim."
               },
               {
                 "ask": "Now compare slopes 2 and −5. Which line is steeper?",
-                "expected": "The line with slope −5 is steeper.",
+                "notes": "The line with slope −5 is steeper.",
                 "why": "Provides a counterexample to the claim as stated and surfaces the distinction between slope's sign and magnitude."
               },
               {
                 "ask": "So what is misleading about the phrase 'greater slope'?",
-                "expected": "A greater numerical slope is not necessarily a steeper slope; the absolute value of the slope determines steepness, while the sign indicates direction.",
+                "notes": "A greater numerical slope is not necessarily a steeper slope; the absolute value of the slope determines steepness, while the sign indicates direction.",
                 "why": "Refines the informal rule into a more precise mathematical statement."
               }
             ],
-            "takeaway": "The absolute value of the slope determines steepness; the sign of the slope indicates direction."
+            "takeaway": "For nonvertical lines, the absolute value of the slope indicates steepness: the greater the absolute value, the steeper the line. A positive slope indicates that the line rises from left to right, a negative slope indicates that it falls, and a slope of zero indicates a horizontal line.",
+            "closingQuestions": [
+              {
+                "ask": "Can two lines with different slopes be equally steep? Explain using examples.",
+                "notes": "Yes. Lines with slopes of 3 and −3 are equally steep when graphed on the same coordinate plane. They have slopes with the same absolute value but rise or fall in opposite directions."
+              },
+              {
+                "ask": "How could you determine which of two nonvertical lines is steeper without graphing them?",
+                "notes": "Compare the absolute values of their slopes. The line with the greater absolute value has the greater steepness."
+              },
+              {
+                "ask": "If the slope of a line changes from −2 to −5, does the line become steeper or less steep? How do you know?",
+                "notes": "Steeper. Although −5 is less than −2, its absolute value is greater. Both slopes indicate that the line falls from left to right."
+              }
+            ]
           },
           {
+            "inPrompt": false,
             "topic": "Dividing fractions",
             "claim": "Keep-Change-Flip is always the best way to divide two fractions.",
             "summary": "Students initially support the claim because Keep-Change-Flip is reliable, then examine cases where numerators and denominators divide directly, revealing that a procedure that always works is not necessarily the most efficient strategy.",
             "facilitation": [
               {
                 "ask": "How would you use Keep-Change-Flip to solve 21/12 ÷ 7/6? Why does this procedure work?",
-                "expected": "Keep 21/12, change division to multiplication, and flip 7/6 to get 21/12 × 6/7.",
+                "notes": "Keep 21/12, change division to multiplication, and flip 7/6 to get 21/12 × 6/7 = 3/2. One way to explain why this works is to multiply both the dividend and divisor by 6/7. This makes the divisor equal to 1 without changing the quotient.",
                 "why": "Establishes Keep-Change-Flip as a valid and dependable procedure."
               },
               {
                 "ask": "Is there another way to look at 21/12 ÷ 7/6? What happens if we divide the two numerators and the two denominators?",
-                "expected": "21 ÷ 7 = 3 and 12 ÷ 6 = 2, giving 3/2.",
+                "notes": "21 ÷ 7 = 3 and 12 ÷ 6 = 2, giving 3/2.",
                 "why": "Surfaces a more direct strategy when the numerators and denominators divide evenly, and shows that the structure of the fractions can sometimes simplify the calculation."
               },
               {
                 "ask": "Does this mean Keep-Change-Flip is wrong? What should we change about the original claim?",
-                "expected": "No. Keep-Change-Flip works, but it is not always the most efficient strategy. When the numerators and denominators divide evenly, directly simplifying the corresponding parts may be quicker.",
+                "notes": "No. Keep-Change-Flip works, but it is not always the most efficient strategy. When the numerators and denominators divide evenly, directly simplifying the corresponding parts may be quicker.",
                 "why": "Moves students from evaluating a procedure as simply right or wrong to considering when different strategies are useful and efficient."
               }
             ],
-            "takeaway": "Keep-Change-Flip is a reliable way to divide fractions, but it is not always the most efficient strategy. When the structure of the fractions allows for direct simplification, another strategy may be quicker."
+            "takeaway": "Keep-Change-Flip is a reliable strategy for dividing by a nonzero fraction, but it is not always the most efficient. Looking closely at the structure of the fractions can help us choose a simpler strategy, such as dividing the corresponding numerators and denominators when they divide evenly.",
+            "closingQuestions": [
+              {
+                "ask": "How would you solve 15/8 ÷ 5/4? Which strategy would you choose, and why?",
+                "notes": "Dividing the corresponding numerators and denominators gives 15 ÷ 5 = 3 and 8 ÷ 4 = 2, resulting in 3/2. Students may also use Keep-Change-Flip. Encourage students to explain how the structure of the fractions informs their choice of strategy."
+              },
+              {
+                "ask": "Would dividing the corresponding numerators and denominators be a convenient strategy for solving 3/5 ÷ 2/7? Why or why not?",
+                "notes": "The corresponding numerators and denominators do not divide evenly, making Keep-Change-Flip potentially more convenient: 3/5 × 7/2 = 21/10. Dividing the corresponding parts is still mathematically valid, but it may make the calculation more complicated."
+              },
+              {
+                "ask": "What features of a mathematical problem might help you decide which strategy to use?",
+                "notes": "Students might consider number relationships, common factors, opportunities for simplification, and the structure of the expressions. More than one strategy may be mathematically valid, but some may make a particular calculation easier or more transparent."
+              }
+            ]
+          },
+          {
+            "topic": "Solving equations",
+            "claim": "You must distribute first to solve an equation such as 2(x + 3) = 14.",
+            "summary": "Students may initially support the claim because distributing first is a familiar and mathematically valid strategy. They then examine whether distributing is necessary by considering an alternative strategy that preserves the equivalence of the equation (Star et al. 2015/2019, Recommendation 3, with argumentation and claim evaluation in the foreground).",
+            "facilitation": [
+              {
+                "ask": "How could you solve this equation by distributing first? Why is this a valid strategy?",
+                "notes": "Distributing gives 2x + 6 = 14. Subtracting 6 from both sides gives 2x = 8, and dividing both sides by 2 gives x = 4. Each step preserves the equivalence of the equation.",
+                "why": "Establishes that distributing first is a mathematically valid strategy and acknowledges why students may initially support the claim."
+              },
+              {
+                "ask": "Can you solve the equation without distributing first?",
+                "notes": "Dividing both sides by 2 gives x + 3 = 7. Subtracting 3 from both sides gives x = 4. This alternative strategy also preserves the equivalence of the equation.",
+                "why": "Provides a direct counterexample to the claim that distributing first is necessary."
+              },
+              {
+                "ask": "What does this alternative strategy tell us about the original claim? How might we revise it?",
+                "notes": "Distributing first is a valid strategy, but it is not required. Other mathematically valid operations may also lead to the solution.",
+                "why": "Helps students distinguish between a strategy being mathematically valid and being mathematically necessary."
+              }
+            ],
+            "closingQuestions": [
+              {
+                "ask": "Is the claim \"You must divide first whenever a number multiplies an expression in parentheses\" true? Explain.",
+                "notes": "No. Distributing first is also a valid strategy. For example, 3(x + 2) = 18 can be solved by either distributing first or dividing both sides by 3."
+              },
+              {
+                "ask": "When solving 3(x + 2) = 20, dividing both sides by 3 introduces a fraction. Does that make dividing first an invalid strategy?",
+                "notes": "No. Dividing both sides by the same nonzero number preserves equivalence. Introducing a fraction may make the calculation less convenient, but it does not make the strategy mathematically invalid."
+              },
+              {
+                "ask": "What is the difference between saying that a mathematical strategy works, that it is useful, and that it is necessary?",
+                "notes": "A strategy works when it is mathematically valid and leads to a correct result. It may be particularly useful when it simplifies the mathematics or makes the reasoning clearer. A strategy is necessary only when the intended result cannot be achieved without it."
+              }
+            ],
+            "takeaway": "Distributing first is a valid strategy for solving certain equations, but it is not always necessary. Recognizing mathematical structure can help us identify and justify alternative strategies."
           }
         ],
         "facilitation": {
-          "guidance": "Provide a small set of targeted facilitation questions tailored to the specific claim and anticipated student reasoning, with what to listen for and a follow-up move where useful. Always provide a small set of substantive arguments supporting and challenging the claim as teacher-reference material, not a script — the challenging argument may identify a counterexample, boundary condition, assumption, or limitation. Teachers prioritize students' own arguments and use suggestions selectively. Maintain a discussion in which students respond to evidence and reasoning, not to one another's opinions or confidence.",
+          "guidance": "Provide a small set of targeted facilitation questions tailored to the specific claim and anticipated student reasoning, with what to listen for and a follow-up move where useful. Provide a small set of substantive mathematical arguments, plausible lines of reasoning, examples, counterexamples, or qualifications that support evaluating the claim, as teacher-reference material, not a script: a challenging argument may identify a counterexample, boundary condition, assumption, or limitation. Teachers prioritize students' own arguments and use suggestions selectively. Maintain a discussion in which students respond to evidence and reasoning, not to one another's opinions or confidence.",
           "prompts": [
             "Why do you think the claim is true? / Why do you think the claim is not true?",
             "What mathematical evidence supports your thinking?",
@@ -961,7 +1386,7 @@
           ]
         },
         "assessmentContext": {
-          "multipleChoice": "Develop the claim from the misconception or distractor pattern. Identify a claim that captures the relevant mathematical idea and generate supporting and challenging arguments for the teacher to reference during discussion.",
+          "multipleChoice": "Develop the claim from the misconception or distractor pattern. Identify a claim that captures the relevant mathematical idea and generate teacher-facing guidance that helps students examine why the claim may appear reasonable, evaluate relevant mathematical evidence, and determine whether the claim is true, false, or requires qualification.",
           "openResponse": "When authentic student responses are available, connect the claim to patterns in students' reasoning. Student responses may also provide examples, counterexamples, or arguments the teacher can bring into the discussion."
         },
         "designNotes": [
@@ -971,14 +1396,17 @@
           "Generated arguments should represent meaningful mathematical reasoning rather than a \"correct\" argument and a deliberately weak opposing one.",
           "When presenting a generated argument, the teacher invites students to evaluate, question, extend, or challenge it rather than simply accept it.",
           "Arguments are mathematical objects for examination. The goal is not a \"winning\" side but determining what the mathematics supports and why.",
-          "When appropriate, the original claim should be qualified or refined rather than simply accepted or rejected."
+          "When appropriate, the original claim should be qualified or refined rather than simply accepted or rejected.",
+          "Claims may examine the validity, necessity, efficiency, or applicability of mathematical strategies; alternative strategies can then serve as mathematical evidence for evaluating or refining the claim. Help students distinguish a strategy being mathematically valid, being useful in a particular situation, and being mathematically necessary, while keeping claim evaluation and mathematical argumentation as the defining purpose of the activity.",
+          "When a claim is false, reasoning or examples may explain why it initially appears plausible, but never present mathematically invalid reasoning as a valid justification of the claim. When a claim is true, never manufacture mathematically indefensible arguments against it simply to create opposing positions."
         ],
         "views": {
           "student": "Present the claim and activity without revealing the intended mathematical resolution or which arguments are strongest.",
-          "teacher": "May include the suggested supporting and challenging arguments, anticipated reasoning, possible counterexamples or qualifications, facilitation guidance, and the mathematical takeaway."
+          "teacher": "May include the suggested arguments, anticipated reasoning, possible counterexamples or qualifications, facilitation guidance, and the mathematical takeaway."
         },
-        "optionalExtension": "Structured debate: when time and preparation allow, identify two teams in advance, one preparing a case supporting the claim and the other challenging or qualifying it, with generated arguments as starting points and the remaining students as an evaluating audience. Extension: students generate their own related claim, identify a counterexample or boundary condition, or revise the original claim to make it more mathematically precise.",
-        "groupingPatternNote": "The doc also allows individual → two groups → whole-class; Design's template uses individual → whole class."
+        "optionalExtension": "Structured debate: when the claim supports mathematically defensible positions or meaningful qualifications, and time and preparation allow, identify two teams in advance, one preparing a case supporting the claim and the other challenging or qualifying it, with generated arguments as starting points and the remaining students as an evaluating audience. Extension: students generate their own related claim, identify a counterexample or boundary condition, or revise the original claim to make it more mathematically precise.",
+        "groupingPatternNote": "The doc also allows individual → two groups → whole-class; Design's template uses individual → whole class.",
+        "examplesNote": "All four are the doc's examples. Only the ones without \"inPrompt\": false go into the activity prompt (2026-12-04, token cut): the perimeter/area counterexample and the distribute-first valid-vs-necessary claim."
       }
     },
     {
@@ -991,7 +1419,7 @@
       "contentType": null,
       "contentTypeNote": "No frontend content type. RightOn! renders as the game itself rather than a generated layout, and requiresCatalog keeps it unselectable until a game catalog is supplied, so nothing reaches activity generation today.",
       "selection": {
-        "selectWhen": "Use an interactive experience to elicit and surface individual student thinking in ways that support subsequent mathematical discussion and reasoning.",
+        "selectWhen": "Use an interactive experience to elicit and surface student thinking through individual or collaborative responses in ways that support subsequent mathematical discussion and reasoning.",
         "bestFit": "Students can engage individually or in small teams with targeted mathematical questions that elicit and surface their thinking for subsequent discussion. Particularly well suited to questions where common, plausible, or initially intuitive misconceptions lead students to different or unexpected answers, so patterns in student thinking become visible. Especially valuable when the shared response patterns become an instructional resource: students see that others made the same choice, examine why a response was tempting, and use the patterns as a starting point for discussion.",
         "guidance": "Consider RightOn! when the instructional need suits students engaging with targeted questions before a teacher-facilitated discussion, AND an existing RightOn! game has strong alignment with the identified misconception, mathematical content, response data, and instructional context, AND the interactive format provides a meaningful advantage over a simpler analog routine. RightOn! games and questions are already vetted for instructional quality; judge instructional fit, not the quality of the game. A close match between an existing game and the identified need is a meaningful factor in favor. Attend to whether the interaction will produce useful evidence of student thinking — response patterns that can become a starting point for discussion, reasoning, revision, or generalization — not simply whether students will have an engaging experience.",
         "prioritizeWhen": [
@@ -1049,7 +1477,7 @@
           }
         ],
         "facilitation": {
-          "guidance": "Provide targeted follow-up questions that help the teacher use students' individual responses and patterns across the class as a foundation for mathematical discussion, rather than simply reviewing correct and incorrect answers. Help the teacher: ask what students notice in their own responses or in class patterns; surface and compare different approaches, interpretations, or misconceptions; ask why a response might seem reasonable and what thinking it reveals; use prevalent incorrect responses as opportunities to examine reasoning; help students recognize shared uncertainty as normal; and move from noticing a pattern to explaining it, testing an emerging idea, revising reasoning, or connecting to a broader concept. For each key question, provide what to listen for and, where useful, a likely resolution and follow-up move.",
+          "guidance": "Provide targeted follow-up questions that help the teacher use student responses and emerging response patterns across the class as a foundation for mathematical discussion, rather than simply reviewing correct and incorrect answers. Help the teacher: ask what students notice in their own responses or in class patterns; surface and compare different approaches, interpretations, or misconceptions; ask why a response might seem reasonable and what thinking it reveals; use prevalent incorrect responses as opportunities to examine reasoning; help students recognize shared uncertainty as normal; and move from noticing a pattern to explaining it, testing an emerging idea, revising reasoning, or connecting to a broader concept. For each key question, provide what to listen for and, where useful, a likely resolution and follow-up move.",
           "prompts": [
             "What do you notice about the responses?",
             "Why might someone choose this answer?",
@@ -1068,7 +1496,9 @@
         },
         "designNotes": [
           "Ground discussion suggestions in the responses that actually surface during the activity; do not infer or manufacture a misconception simply because a particular answer is available as a distractor.",
-          "Future opportunity: use identified misconceptions and instructional needs to generate candidate RightOn! questions and distractors, evaluate their mathematical quality, and — once response data are available — whether the resulting response patterns create meaningful opportunities to examine, discuss, and learn from plausible mistakes."
+          "Future opportunity: use identified misconceptions and instructional needs to generate candidate RightOn! questions and distractors, evaluate their mathematical quality, and — once response data are available — whether the resulting response patterns create meaningful opportunities to examine, discuss, and learn from plausible mistakes.",
+          "Elicit student mathematical thinking, individually or collaboratively, before the class discussion, rather than simply present information or provide practice.",
+          "Distinguish individual response data from group-level response data: a shared group response should not be interpreted as evidence of each participating student's individual understanding."
         ],
         "views": {
           "student": "The RightOn! game itself; students respond individually or in small teams, with self-rated confidence and optional hints.",

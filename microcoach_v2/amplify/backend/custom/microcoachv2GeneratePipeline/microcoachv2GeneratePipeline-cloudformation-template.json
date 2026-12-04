@@ -92,7 +92,7 @@
                 "step": "misconceptions"
               },
               "ResultPath": "$.misconceptions",
-              "TimeoutSeconds": 360,
+              "TimeoutSeconds": 660,
               "Catch": [
                 {
                   "ErrorEquals": [

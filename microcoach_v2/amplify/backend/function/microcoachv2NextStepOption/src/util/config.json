@@ -13,7 +13,6 @@
     "maxDurationMinutes": 15,
     "maxCompletionTokens": 20000,
     "maxCompletionTokensNote": "Backstop on every model call, reasoning included. The largest output on record is 8,569 tokens. A response that hits it is regenerated once.",
-    "targetDurationMinutes": 12,
     "activitySteps": {
       "min": 4,
       "max": 6
@@ -26,7 +25,7 @@
       "min": 2,
       "max": 3
     },
-    "examplesNote": "Spot the Slip, My Favorite No and Math Detective only. The doc asks for up to 3 examples that meaningfully support the need, with the teacher choosing which to use, so fewer is allowed. Enforced as .min/.max on the examples array in activityContent.mjs.",
+    "examplesNote": "Spot the Slip, My Favorite No and Math Detective only. The Dec 3 doc asks for three incorrect worked examples; Drew kept 2-3 (2026-12-04), recorded as a departureNote in activityLibrary.json designGuidance.workedExamples. Enforced as .min/.max on the examples array in activityContent.mjs.",
     "closingDiscussion": {
       "model": "gpt-5-mini",
       "reviewModel": "gpt-5-mini",
@@ -46,7 +45,6 @@
     },
     "designPrinciples": [
       "Misconception-driven: The activity must directly address the identified cognitive error — not provide generic practice on the standard.",
-      "Error-first instruction: Students must encounter and analyze incorrect reasoning before seeing the correct method.",
       "Connection to student responses: The activity must reference or build on the specific error patterns observed in the class data (e.g. the core misconception, or a 'Favorite No' the teacher could highlight)."
     ],
     "pacingGuidance": [
@@ -132,6 +130,7 @@
       "modelNote": "gpt-5-mini since 2026-11-02 (user-approved): OpenAI retired o3-mini, and every call to it returned 404 'model deprecated', so the Spot the Slip worked-example check fell back and passed its examples through unchecked (v43). Same model as the discussion review.",
       "systemPrompt": "You are a math accuracy reviewer. Output only valid JSON."
     },
-    "durationNote": "Teachers have a 10-15 minute window for the activity and its closing discussion (Wave 2 doc, Activity Timing); 15 is the hard ceiling and the target sits below it. Prep before class is outside that window."
+    "durationNote": "Teachers have a 10-15 minute window for the activity and its closing discussion. The Dec 3 doc's supported ranges are 10-15 (default), 5-10 and 0-5; the prompt asks for the 10-15 range unless a shorter activity still accomplishes the purpose, and the stored content.durations.classRange is derived from the planned minutes (activityContent.mjs classTimeRange). 15 is the hard ceiling. The fixed 12-minute target (targetDurationMinutes) was removed 2026-12-04. Prep before class is outside that window.",
+    "designPrinciplesNote": "From the Wave 1 prompting notes, which the Dec 3 Activity Templates doc removed. 'Error-first instruction' was dropped 2026-12-04 (Drew): it contradicted Compare the Thinking with two correct strategies and Make Your Case. classroomFeasibility and strategyTags come from the same Wave 1 notes and are kept."
   }
 }

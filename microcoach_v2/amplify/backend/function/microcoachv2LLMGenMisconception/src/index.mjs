@@ -536,15 +536,32 @@ export const handler = async (event) => {
     const GenResponseForSession = buildGenResponse(context?.ccssStandards);
     const userContent = buildPrompt(questions, context, learningScienceData);
 
-    const completion = await openai.chat.completions.create({
-      model: MODEL,
-      store: false,
-      messages: [
-        { role: 'system', content: 'You are an expert K-12 math instructional coach. Output exclusively valid JSON.' },
-        { role: 'user', content: userContent },
-      ],
-      response_format: zodResponseFormat(GenResponseForSession, 'genMisconception'),
-    });
+    // Timing log, as in NextStepOption: a "still waiting" line every 30 s and an
+    // end line with token counts, so a slow call can be told from a stalled one.
+    const logTag = '[microcoachv2LLMGenMisconception]';
+    const secs = (ms) => `${Math.round(ms / 1000)}s`;
+    const t0 = Date.now();
+    console.log(`${logTag} start (${MODEL}, prompt ${userContent.length} chars)`);
+    const heartbeat = setInterval(() => console.log(`${logTag} still waiting after ${secs(Date.now() - t0)}`), 30_000);
+    let completion;
+    try {
+      completion = await openai.chat.completions.create({
+        model: MODEL,
+        store: false,
+        messages: [
+          { role: 'system', content: 'You are an expert K-12 math instructional coach. Output exclusively valid JSON.' },
+          { role: 'user', content: userContent },
+        ],
+        response_format: zodResponseFormat(GenResponseForSession, 'genMisconception'),
+      });
+    } catch (err) {
+      console.log(`${logTag} failed after ${secs(Date.now() - t0)}: ${err?.message ?? err}`);
+      throw err;
+    } finally {
+      clearInterval(heartbeat);
+    }
+    const u = completion?.usage ?? {};
+    console.log(`${logTag} end in ${secs(Date.now() - t0)} · finish ${completion?.choices?.[0]?.finish_reason ?? '?'} · tokens in ${u.prompt_tokens ?? '?'} out ${u.completion_tokens ?? '?'} (reasoning ${u.completion_tokens_details?.reasoning_tokens ?? '?'}, cached in ${u.prompt_tokens_details?.cached_tokens ?? '?'})`);
 
     const raw = completion.choices[0]?.message?.content;
     if (!raw) throw new Error('Empty completion content');

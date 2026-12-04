@@ -1,11 +1,11 @@
 /**
- * Activity library — loader and prompt renderers.
+ * Activity library — loader and prompt formatters.
  *
  * `activityLibrary.json` is the single tunable source of truth for the six activity
  * templates, transcribed from the Activity Library docs. Each template has a
  * `selection` block (what the selector prompt needs to choose a template) and an
  * `infill` block (what the later infill stage needs to fill the chosen template).
- * The two renderers below keep those concerns apart so neither prompt carries the
+ * The two formatters below keep those concerns apart so neither prompt carries the
  * other's text.
  */
 
@@ -22,14 +22,14 @@ export function templateById(id) {
 const bullets = (items, indent = '  ') => (items ?? []).map((x) => `${indent}- ${x}`).join('\n');
 
 /**
- * Render the selection principles and every template's selection block.
+ * Format the selection principles and every template's selection block for the prompt.
  * `rightOnAvailable` is true only when the caller supplied a RightOn! game catalog;
  * otherwise templates with `requiresCatalog` are listed as unavailable so the model
  * never selects them on fit alone.
  *
- * Deliberately not rendered, to keep the block small: `description` (restates
+ * Deliberately left out of the prompt, to keep the block small: `description` (restates
  * `selectWhen`) and `selection.guidance` (restates `bestFit`). Both stay in the JSON
- * for tuning and for the infill renderer. This output is static across sessions, so
+ * for tuning and for the infill formatter. This output is static across sessions, so
  * the caller should place it FIRST in the prompt, ahead of any session data, to get
  * exact-prefix prompt caching on it.
  */
@@ -42,6 +42,7 @@ export function formatForSelection(lib = library, { rightOnAvailable = false } =
   out.push('');
   out.push(p.primaryMoveOverArtifact);
   out.push('');
+  if (p.compareVsMakeYourCase) { out.push(p.compareVsMakeYourCase); out.push(''); }
   out.push(`Judge fit across: ${p.fitDimensions.join('; ')}.`);
   out.push('');
   out.push(`Top ${p.topTwo.count}: ${p.topTwo.preferDistinct} ${p.topTwo.sameTemplateAllowedWhen} ${p.topTwo.neverForVariety}`);
@@ -70,7 +71,7 @@ export function formatForSelection(lib = library, { rightOnAvailable = false } =
   return out.join('\n');
 }
 
-/** Render one template's infill block for the activity-generation prompt. */
+/** Format one template's infill block for the activity-generation prompt. */
 export function formatForInfill(t) {
   if (!t) return '';
   const f = t.infill;
@@ -91,14 +92,23 @@ export function formatForInfill(t) {
   }
   if (f.examples?.length) {
     out.push('', 'Illustrative examples:');
-    for (const ex of f.examples) {
+    // `inPrompt: false` keeps a doc example in the library but out of the prompt.
+    for (const ex of f.examples.filter((e) => e.inPrompt !== false)) {
       out.push(`  - ${ex.topic}${ex.claim ? ` — claim: "${ex.claim}"` : ''}: ${ex.summary}`);
+      if (ex.problem) out.push(`      Problem: ${ex.problem}`);
+      for (const st of ex.strategies ?? []) out.push(`      ${st.label}: ${st.steps.join(' → ')}`);
+      if (ex.facilitation?.length) out.push('      Teacher facilitation:');
       for (const q of ex.facilitation ?? []) {
         out.push(`      Ask: ${q.ask}`);
-        out.push(`      Expected: ${q.expected}`);
+        out.push(`      Notes: ${q.notes ?? q.expected}`);
         out.push(`      Why: ${q.why}`);
       }
-      if (ex.takeaway) out.push(`      Takeaway: ${ex.takeaway}`);
+      if (ex.closingQuestions?.length) out.push('      Closing discussion questions:');
+      for (const q of ex.closingQuestions ?? []) {
+        out.push(`      Ask: ${q.ask}`);
+        out.push(`      Notes: ${q.notes}`);
+      }
+      if (ex.takeaway) out.push(`      Mathematical takeaway: ${ex.takeaway}`);
     }
   }
   if (f.facilitation) {
@@ -123,15 +133,20 @@ export function formatForInfill(t) {
 }
 
 /**
- * Render sections of `designGuidance`, the Wave 2 doc's general guidance that
+ * Format sections of `designGuidance`, the Wave 2 doc's general guidance that
  * applies across templates. Each prompt asks for only the sections it needs, so
  * the activity prompt doesn't carry the closing-discussion rules and vice versa.
  *
- * Sections: purpose, timing, grouping, views, workedExamples, informationHierarchy,
- * evidenceAndInference, closingDiscussion, mathematicalTakeaway,
- * discussionQuestions, watchFor, accuracyCheck.
+ * Sections: purpose, principles, timing, grouping, views, workedExamples,
+ * stepGranularity, informationHierarchy, evidenceAndInference, closingDiscussion,
+ * mathematicalTakeaway, discussionQuestions, watchFor, accuracyCheck.
+ *
+ * `templateId` is needed by `principles` (only the principles the doc's matrix
+ * marks PRIMARY for that template go into the prompt, Drew 2026-12-04) and by
+ * `stepGranularity` (the step rule for that template), and narrows
+ * `workedExamples` to that template's differentiation line.
  */
-export function formatDesignGuidance(sections, lib = library) {
+export function formatDesignGuidance(sections, { templateId = null, lib = library } = {}) {
   const g = lib.designGuidance ?? {};
   const out = [];
   const add = (heading, body) => { out.push('', `### ${heading}`, body); };
@@ -139,21 +154,56 @@ export function formatDesignGuidance(sections, lib = library) {
     switch (section) {
       case 'purpose':
         add('Design purpose', bullets(g.purpose)); break;
+      case 'principles': {
+        const p = g.principles;
+        const row = p?.matrix?.[templateId];
+        if (!row) throw new Error(`No principles matrix row for template "${templateId}"`);
+        const primary = p.items.filter((it) => row[String(it.id)] === 'PRIMARY');
+        add('Research-informed instructional principles', [
+          p.intro,
+          // Title and summary only (2026-12-04, token cut); each principle's
+          // guidance bullets stay in the library.
+          ...primary.map((it) => `${it.id}. ${it.title}: ${it.summary}`),
+          bullets(p.application, ''),
+        ].join('\n'));
+        break;
+      }
       case 'timing':
         add('Timing', g.timing); break;
       case 'grouping':
         add('Grouping', `${g.grouping.principle}\n${bullets(g.grouping.patterns)}`); break;
       case 'views':
         add('Teacher and Student views', `${g.views.principle}\n  - Student view: ${g.views.student}\n  - Teacher view: ${g.views.teacher}`); break;
-      case 'workedExamples':
-        add('How many examples', g.workedExamples.rule); break;
+      case 'workedExamples': {
+        const w = g.workedExamples;
+        const own = templateId ? w.byTemplate?.[templateId] : null;
+        add('Worked examples: quantity, differentiation, and teacher choice', [
+          w.rule,
+          bullets(w.generation),
+          // The seven differentiation dimensions stay in the library; the
+          // template's own preference below says the same for this template.
+          ...(own ? [own] : []),
+          w.quality,
+        ].join('\n'));
+        break;
+      }
+      case 'stepGranularity': {
+        // Only this template's step rule goes into the prompt; `counts` stays in the
+        // JSON as the doc's record, its numbers carried by application.withMinimum.
+        const sg = g.stepGranularity;
+        if (!templateId) throw new Error('stepGranularity needs a templateId');
+        const hasMinimum = sg.minimumAppliesTo.includes(templateId);
+        const application = hasMinimum ? sg.application.withMinimum : sg.application.withoutMinimum;
+        add('Worked solutions: step granularity and reasoning visibility', [sg.rule, application, bullets(sg.generation)].join('\n'));
+        break;
+      }
       case 'informationHierarchy':
         add('Why This Activity', g.informationHierarchy.whyThisActivity); break;
       case 'evidenceAndInference':
         add('Evidence and inference from multiple-choice responses', bullets(g.evidenceAndInference)); break;
       case 'closingDiscussion': {
         const c = g.closingDiscussion;
-        add('Closing Discussion', [c.purpose, c.components, c.instructionalNeed, bullets(c.relationship), c.order].join('\n'));
+        add('Closing Discussion', [c.purpose, c.components, c.instructionalNeed, bullets(c.relationship), c.facilitationRelationship, c.multipleExamples, c.order].filter(Boolean).join('\n'));
         break;
       }
       case 'mathematicalTakeaway':

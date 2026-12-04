@@ -60,7 +60,7 @@ This is a Make Your Case activity: students argue whether a claim is true.
 - resolution.verdict (TRUE, FALSE or CONDITIONAL) and resolution.why are the activity's answer about the claim as it is stated; they are meant to be correct. A claim that states its scope (all, every, always, never, there is) is TRUE when it holds across that whole scope and FALSE otherwise: one case that fails makes a claim about all cases FALSE, even though the relation inside it holds in some cases. CONDITIONAL is only for a claim that leaves its scope open, so that it holds in some cases and fails in others.
 - studentSteps tell students what to do; they make no claim.
 - examples are cases to bring in: prompt names the case; answer is the worked result and what it shows, meant to be correct.
-- arguments are positions a student might take. stance labels which side the text argues: SUPPORT argues the claim holds, CHALLENGE argues it does not, and the label is right when the text argues that side. A SUPPORT argument may be one the mathematics refutes, and is right when it is a plausible argument for the claim; a CHALLENGE argument is meant to be mathematically correct.
+- arguments are teacher-reference positions for evaluating the claim, with only the stances the mathematics warrants: a TRUE claim may have no CHALLENGE argument. stance labels which side the text argues: SUPPORT argues the claim holds, CHALLENGE argues it does not, and the label is right when the text argues that side. A SUPPORT argument for a claim the mathematics refutes is right when it explains why the claim seems plausible without presenting invalid reasoning as a valid justification; a CHALLENGE argument is meant to be mathematically correct.
 ${ACTIVITY_COMMON}`.trim(),
 };
 

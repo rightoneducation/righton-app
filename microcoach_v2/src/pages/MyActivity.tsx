@@ -57,6 +57,9 @@ function SavedActivityCard({
   const navigate = useNavigate();
   const toFlow = useSelectionPath();
   const template = activityTemplateCopy(activity.activityType, t);
+  // The doc's timing range ("10–15 min") when the pipeline stored one; older
+  // activities keep their exact minutes.
+  const durationLabel = activity.content?.durations.classRange ?? activity.durationLabel;
   const skillCode = misconception.skillContext?.focusSkill.code ?? null;
 
   return (
@@ -71,7 +74,7 @@ function SavedActivityCard({
               {t('activityFlow.changeActivity')}
             </ChangeActivityLink>
           </TemplateNameRow>
-          {activity.durationLabel && <DurationChip>{activity.durationLabel}</DurationChip>}
+          {durationLabel && <DurationChip>{durationLabel}</DurationChip>}
         </NameRow>
         <Typography variant="uploadLabel">{template.subtitle}</Typography>
       </TemplateHeading>
