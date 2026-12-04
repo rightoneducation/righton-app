@@ -76,6 +76,15 @@ const WorkLine = z.object({
 const ONLY_THE_MOVES_THAT_MATTER = 'Only the moves that matter: do not spend a line restating the problem.';
 
 /**
+ * Dec 3 doc, Worked Examples: Step Granularity and Reasoning Visibility. Generated
+ * Spot the Slip, My Favorite No and Math Detective work needs at least 3
+ * mathematically meaningful steps, 4-6 preferred, with no maximum. The floor is
+ * generation-only: activities stored before 2026-12-04 may have 2 lines.
+ */
+const STEP_GRANULARITY = 'At least 3 mathematically meaningful steps, 4-6 preferred, more when the mathematics needs them: separate distinct calculations and reasoning moves, never pad.';
+const minSteps = (mode) => (mode === 'stored' ? 2 : 3);
+
+/**
  * Math Detective: a teacher note beside each line (Design, qa2 MathDetectiveUpdates).
  * Generated with a kind on every line (NONE for a blank one), as Spot the Slip's
  * annotations are; stored as null on a blank line, with `isEvidence` derived from
@@ -211,7 +220,7 @@ function spotTheSlip({ examplesMin, examplesMax }, mode) {
     examples: z.array(z.object({
       ...problemFields(mode),
       slip: z.string().describe('Teacher view only: the slip in 3-6 words, e.g. "Flipped inequality when testing"'),
-      steps: z.array(exampleStepFor(mode)).min(3).describe(`The full worked solution. Annotate correct steps before the slip CORRECT, the FIRST invalid step ERROR, and the later steps (consequences of the slip) NONE. ${ONLY_THE_MOVES_THAT_MATTER}`),
+      steps: z.array(exampleStepFor(mode)).min(3).describe(`The full worked solution. Annotate correct steps before the slip CORRECT, the FIRST invalid step ERROR, and the later steps (consequences of the slip) NONE. ${STEP_GRANULARITY} ${ONLY_THE_MOVES_THAT_MATTER}`),
       finalOutcome: z.string().describe('Teacher view only: what the incorrect reasoning arrives at, one sentence'),
     })).min(examplesMin).max(examplesMax).describe('Each example is a DIFFERENT problem (different numbers or a different expression) showing the same need, so the teacher can choose among them — never the same problem repeated.'),
   });
@@ -222,7 +231,7 @@ function favoriteNo({ examplesMin, examplesMax }, mode) {
     type: z.literal('FAVORITE_NO'),
     examples: z.array(z.object({
       ...problemFields(mode),
-      work: z.array(WorkLine).min(2).describe(`The response, line by line. The error must sit inside partly sound reasoning: keep the sound lines marked CORRECT. ${ONLY_THE_MOVES_THAT_MATTER}`),
+      work: z.array(WorkLine).min(minSteps(mode)).describe(`The response, line by line. The error must sit inside partly sound reasoning: keep the sound lines marked CORRECT. ${STEP_GRANULARITY} ${ONLY_THE_MOVES_THAT_MATTER}`),
       notice: z.array(z.object({
         kind: z.enum(['PRESERVE', 'REVISE']),
         text: z.string(),
@@ -238,7 +247,7 @@ function mathDetective({ examplesMin, examplesMax }, mode) {
     issue: z.string().describe('One short plain sentence naming the underlying mathematical issue the examples share. Students see it: never the fix, a corrected value, or which line shows it.'),
     examples: z.array(z.object({
       ...problemFields(mode),
-      workSummary: z.array(detectiveWorkLineFor(mode)).min(2).describe(`The response in brief, in short, discrete lines as ONE student wrote them: one calculation or reasoning move per line. This is the evidence students investigate. ${ONLY_THE_MOVES_THAT_MATTER}`),
+      workSummary: z.array(detectiveWorkLineFor(mode)).min(minSteps(mode)).describe(`The response in brief, in short, discrete lines as ONE student wrote them: one calculation or reasoning move per line. This is the evidence students investigate. ${STEP_GRANULARITY} ${ONLY_THE_MOVES_THAT_MATTER}`),
       stages: z.array(z.object({
         kind: z.enum(['INVESTIGATE', 'EXPLAIN_EVIDENCE', 'REVISE_AND_CHECK']),
         ask: z.string().describe('Student-facing question for this stage. INVESTIGATE: a "how" question about how one named move is being carried out (e.g. "How is the right side being multiplied by 6?") — never "which line/step", "point to", "find where", or words saying something went wrong. REVISE_AND_CHECK: names the second, different case to test (e.g. "then test it on $2x+3=x+5$").'),
@@ -289,8 +298,8 @@ const makeYourCase = () => z.object({
   })).min(2).max(4),
   arguments: z.array(z.object({
     stance: z.enum(['SUPPORT', 'CHALLENGE']),
-    text: z.string().describe('A substantive mathematical argument — a counterexample, boundary condition, assumption or limitation for CHALLENGE — not a deliberately weak one'),
-  })).min(2).max(4).describe('Teacher reference: at least one supporting and one challenging argument'),
+    text: z.string().describe('A substantive mathematical argument, line of reasoning, example, counterexample or qualification — for CHALLENGE a counterexample, boundary condition, assumption or limitation — not a deliberately weak one'),
+  })).min(2).max(4).describe('Teacher reference for evaluating the claim, with the stances the mathematics warrants: never an indefensible argument against a true claim, and never invalid reasoning presented as support for a false one'),
 });
 
 const FACILITATE_BY_TYPE = {
@@ -538,7 +547,7 @@ export function activityPlanSchemaFor(contentType, bounds = {}, mode = 'generate
   if (mode === 'stored') {
     return z.object({
       whyThisActivity: why,
-      durations: z.object({ beforeClass: z.string(), facilitate: z.string(), discussion: z.string() }),
+      durations: z.object({ beforeClass: z.string(), facilitate: z.string(), discussion: z.string(), classRange: z.string().nullable().optional() }),
       beforeClass,
       howToRun,
       facilitate,
@@ -578,7 +587,26 @@ export function toStoredDurations(plan, discussionQuestions = null) {
     beforeClass: `${plan.beforeClassMinutes} min`,
     facilitate: `${steps} min`,
     discussion: `${longest} min`,
+    classRange: classTimeRange(steps + longest),
   };
+}
+
+/**
+ * The Dec 3 doc's supported timing ranges (Activity Timing), shown to teachers in
+ * place of an exact total (boss, 2026-12-04). Derived from the planned class
+ * minutes, so it always agrees with the steps; the ranges share their end points,
+ * so each bucket takes its upper end. Over the top range is null: that plan is
+ * already recorded as `over-time`, and no supported range describes it.
+ */
+export const CLASS_TIME_RANGES = [
+  { max: 5, label: '0–5 min' },
+  { max: 10, label: '5–10 min' },
+  { max: 15, label: '10–15 min' },
+];
+
+export function classTimeRange(totalMinutes) {
+  if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) return null;
+  return CLASS_TIME_RANGES.find((r) => totalMinutes <= r.max)?.label ?? null;
 }
 
 // ── Call 2: the closing discussion ────────────────────────────────────────────

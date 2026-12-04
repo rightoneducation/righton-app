@@ -42,6 +42,7 @@ export function formatForSelection(lib = library, { rightOnAvailable = false } =
   out.push('');
   out.push(p.primaryMoveOverArtifact);
   out.push('');
+  if (p.compareVsMakeYourCase) { out.push(p.compareVsMakeYourCase); out.push(''); }
   out.push(`Judge fit across: ${p.fitDimensions.join('; ')}.`);
   out.push('');
   out.push(`Top ${p.topTwo.count}: ${p.topTwo.preferDistinct} ${p.topTwo.sameTemplateAllowedWhen} ${p.topTwo.neverForVariety}`);
@@ -93,12 +94,20 @@ export function formatForInfill(t) {
     out.push('', 'Illustrative examples:');
     for (const ex of f.examples) {
       out.push(`  - ${ex.topic}${ex.claim ? ` — claim: "${ex.claim}"` : ''}: ${ex.summary}`);
+      if (ex.problem) out.push(`      Problem: ${ex.problem}`);
+      for (const st of ex.strategies ?? []) out.push(`      ${st.label}: ${st.steps.join(' → ')}`);
+      if (ex.facilitation?.length) out.push('      Teacher facilitation:');
       for (const q of ex.facilitation ?? []) {
         out.push(`      Ask: ${q.ask}`);
-        out.push(`      Expected: ${q.expected}`);
+        out.push(`      Notes: ${q.notes ?? q.expected}`);
         out.push(`      Why: ${q.why}`);
       }
-      if (ex.takeaway) out.push(`      Takeaway: ${ex.takeaway}`);
+      if (ex.closingQuestions?.length) out.push('      Closing discussion questions:');
+      for (const q of ex.closingQuestions ?? []) {
+        out.push(`      Ask: ${q.ask}`);
+        out.push(`      Notes: ${q.notes}`);
+      }
+      if (ex.takeaway) out.push(`      Mathematical takeaway: ${ex.takeaway}`);
     }
   }
   if (f.facilitation) {
@@ -127,11 +136,15 @@ export function formatForInfill(t) {
  * applies across templates. Each prompt asks for only the sections it needs, so
  * the activity prompt doesn't carry the closing-discussion rules and vice versa.
  *
- * Sections: purpose, timing, grouping, views, workedExamples, informationHierarchy,
- * evidenceAndInference, closingDiscussion, mathematicalTakeaway,
- * discussionQuestions, watchFor, accuracyCheck.
+ * Sections: purpose, principles, timing, grouping, views, workedExamples,
+ * stepGranularity, informationHierarchy, evidenceAndInference, closingDiscussion,
+ * mathematicalTakeaway, discussionQuestions, watchFor, accuracyCheck.
+ *
+ * `templateId` is needed by `principles` (only the principles the doc's matrix
+ * marks PRIMARY for that template are rendered, Drew 2026-12-04) and narrows
+ * `workedExamples` to that template's differentiation line.
  */
-export function formatDesignGuidance(sections, lib = library) {
+export function formatDesignGuidance(sections, { templateId = null, lib = library } = {}) {
   const g = lib.designGuidance ?? {};
   const out = [];
   const add = (heading, body) => { out.push('', `### ${heading}`, body); };
@@ -139,21 +152,50 @@ export function formatDesignGuidance(sections, lib = library) {
     switch (section) {
       case 'purpose':
         add('Design purpose', bullets(g.purpose)); break;
+      case 'principles': {
+        const p = g.principles;
+        const row = p?.matrix?.[templateId];
+        if (!row) throw new Error(`No principles matrix row for template "${templateId}"`);
+        const primary = p.items.filter((it) => row[String(it.id)] === 'PRIMARY');
+        add('Research-informed instructional principles', [
+          p.intro,
+          ...primary.map((it) => `${it.id}. ${it.title}: ${it.summary}\n${bullets(it.guidance)}`),
+          bullets(p.application, ''),
+        ].join('\n'));
+        break;
+      }
       case 'timing':
         add('Timing', g.timing); break;
       case 'grouping':
         add('Grouping', `${g.grouping.principle}\n${bullets(g.grouping.patterns)}`); break;
       case 'views':
         add('Teacher and Student views', `${g.views.principle}\n  - Student view: ${g.views.student}\n  - Teacher view: ${g.views.teacher}`); break;
-      case 'workedExamples':
-        add('How many examples', g.workedExamples.rule); break;
+      case 'workedExamples': {
+        const w = g.workedExamples;
+        const own = templateId ? w.byTemplate?.[templateId] : null;
+        add('Worked examples: quantity, differentiation, and teacher choice', [
+          w.rule,
+          bullets(w.generation),
+          'Ways the examples can differ meaningfully:',
+          bullets(w.dimensions),
+          w.dimensionsNote,
+          ...(own ? [own] : []),
+          w.quality,
+        ].join('\n'));
+        break;
+      }
+      case 'stepGranularity': {
+        const sg = g.stepGranularity;
+        add('Worked solutions: step granularity and reasoning visibility', [sg.rule, bullets(sg.counts), sg.application, bullets(sg.generation)].join('\n'));
+        break;
+      }
       case 'informationHierarchy':
         add('Why This Activity', g.informationHierarchy.whyThisActivity); break;
       case 'evidenceAndInference':
         add('Evidence and inference from multiple-choice responses', bullets(g.evidenceAndInference)); break;
       case 'closingDiscussion': {
         const c = g.closingDiscussion;
-        add('Closing Discussion', [c.purpose, c.components, c.instructionalNeed, bullets(c.relationship), c.order].join('\n'));
+        add('Closing Discussion', [c.purpose, c.components, c.instructionalNeed, bullets(c.relationship), c.facilitationRelationship, c.multipleExamples, c.order].filter(Boolean).join('\n'));
         break;
       }
       case 'mathematicalTakeaway':

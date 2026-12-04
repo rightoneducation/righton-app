@@ -190,7 +190,9 @@ export interface IActivityContent {
   schemaVersion: 2;
   /** Why MicroCoach picked this activity for this need; complements the description. */
   whyThisActivity: string;
-  durations: { beforeClass: string; facilitate: string; discussion: string };
+  /** classRange: the Dec 3 doc's timing range ('0–5 min' | '5–10 min' | '10–15 min'), derived
+   * from the planned minutes; null when over 15, absent on activities generated before 2026-12-04. */
+  durations: { beforeClass: string; facilitate: string; discussion: string; classRange?: string | null };
   beforeClass: { steps: string[]; groupingRationale: string };
   howToRun: IRunStep[];
   facilitate: IFacilitateContent;
