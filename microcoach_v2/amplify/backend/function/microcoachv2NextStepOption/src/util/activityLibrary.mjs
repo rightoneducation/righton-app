@@ -1,11 +1,11 @@
 /**
- * Activity library — loader and prompt renderers.
+ * Activity library — loader and prompt formatters.
  *
  * `activityLibrary.json` is the single tunable source of truth for the six activity
  * templates, transcribed from the Activity Library docs. Each template has a
  * `selection` block (what the selector prompt needs to choose a template) and an
  * `infill` block (what the later infill stage needs to fill the chosen template).
- * The two renderers below keep those concerns apart so neither prompt carries the
+ * The two formatters below keep those concerns apart so neither prompt carries the
  * other's text.
  */
 
@@ -22,14 +22,14 @@ export function templateById(id) {
 const bullets = (items, indent = '  ') => (items ?? []).map((x) => `${indent}- ${x}`).join('\n');
 
 /**
- * Render the selection principles and every template's selection block.
+ * Format the selection principles and every template's selection block for the prompt.
  * `rightOnAvailable` is true only when the caller supplied a RightOn! game catalog;
  * otherwise templates with `requiresCatalog` are listed as unavailable so the model
  * never selects them on fit alone.
  *
- * Deliberately not rendered, to keep the block small: `description` (restates
+ * Deliberately left out of the prompt, to keep the block small: `description` (restates
  * `selectWhen`) and `selection.guidance` (restates `bestFit`). Both stay in the JSON
- * for tuning and for the infill renderer. This output is static across sessions, so
+ * for tuning and for the infill formatter. This output is static across sessions, so
  * the caller should place it FIRST in the prompt, ahead of any session data, to get
  * exact-prefix prompt caching on it.
  */
@@ -71,7 +71,7 @@ export function formatForSelection(lib = library, { rightOnAvailable = false } =
   return out.join('\n');
 }
 
-/** Render one template's infill block for the activity-generation prompt. */
+/** Format one template's infill block for the activity-generation prompt. */
 export function formatForInfill(t) {
   if (!t) return '';
   const f = t.infill;
@@ -92,7 +92,8 @@ export function formatForInfill(t) {
   }
   if (f.examples?.length) {
     out.push('', 'Illustrative examples:');
-    for (const ex of f.examples) {
+    // `inPrompt: false` keeps a doc example in the library but out of the prompt.
+    for (const ex of f.examples.filter((e) => e.inPrompt !== false)) {
       out.push(`  - ${ex.topic}${ex.claim ? ` — claim: "${ex.claim}"` : ''}: ${ex.summary}`);
       if (ex.problem) out.push(`      Problem: ${ex.problem}`);
       for (const st of ex.strategies ?? []) out.push(`      ${st.label}: ${st.steps.join(' → ')}`);
@@ -132,7 +133,7 @@ export function formatForInfill(t) {
 }
 
 /**
- * Render sections of `designGuidance`, the Wave 2 doc's general guidance that
+ * Format sections of `designGuidance`, the Wave 2 doc's general guidance that
  * applies across templates. Each prompt asks for only the sections it needs, so
  * the activity prompt doesn't carry the closing-discussion rules and vice versa.
  *
@@ -160,7 +161,9 @@ export function formatDesignGuidance(sections, { templateId = null, lib = librar
         const primary = p.items.filter((it) => row[String(it.id)] === 'PRIMARY');
         add('Research-informed instructional principles', [
           p.intro,
-          ...primary.map((it) => `${it.id}. ${it.title}: ${it.summary}\n${bullets(it.guidance)}`),
+          // Title and summary only (2026-12-04, token cut); each principle's
+          // guidance bullets stay in the library.
+          ...primary.map((it) => `${it.id}. ${it.title}: ${it.summary}`),
           bullets(p.application, ''),
         ].join('\n'));
         break;
@@ -177,9 +180,8 @@ export function formatDesignGuidance(sections, { templateId = null, lib = librar
         add('Worked examples: quantity, differentiation, and teacher choice', [
           w.rule,
           bullets(w.generation),
-          'Ways the examples can differ meaningfully:',
-          bullets(w.dimensions),
-          w.dimensionsNote,
+          // The seven differentiation dimensions stay in the library; the
+          // template's own preference below says the same for this template.
           ...(own ? [own] : []),
           w.quality,
         ].join('\n'));

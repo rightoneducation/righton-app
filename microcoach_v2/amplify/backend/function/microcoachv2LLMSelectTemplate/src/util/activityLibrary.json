@@ -32,7 +32,7 @@
     "compareVsMakeYourCase": "When distinguishing between Compare the Thinking and Make Your Case, consider the role of alternative mathematical approaches. In Compare the Thinking, the approaches themselves are the primary objects of investigation and comparison. In Make Your Case, alternative approaches may serve as evidence supporting or challenging a mathematical claim. The former emphasizes mathematical comparison and flexibility; the latter emphasizes mathematical argumentation and justification."
   },
   "designGuidance": {
-    "source": "Dec 3 2026 Activity Templates doc — Research-Informed Instructional Principles, General Design Guidance, Closing Discussion, Activity Information Hierarchy and Assessment Context sections, transcribed. Tune here; the prompts render it through formatDesignGuidance().",
+    "source": "Dec 3 2026 Activity Templates doc — Research-Informed Instructional Principles, General Design Guidance, Closing Discussion, Activity Information Hierarchy and Assessment Context sections, transcribed. Tune here; formatDesignGuidance() puts it into the prompts.",
     "purpose": [
       "These activity templates should support teacher facilitation, not simply present mathematical content. MicroCoach should help a teacher turn evidence of student thinking into a productive mathematical conversation.",
       "The purpose of an activity is not merely to identify the misconception; it is to make student thinking visible and use that thinking as the starting point for further mathematical learning.",
@@ -87,7 +87,7 @@
       },
       "quality": "Meaningful differentiation is preferred, but never at the expense of mathematical accuracy, reasoning plausibility, instructional alignment, or accessibility. When the evidence supports only one particularly plausible reasoning pathway, illustrate that pathway in different mathematical situations; do not invent alternative pathways solely to create variety.",
       "departureNote": [
-        "2026-12-04: departs from the Dec 3 doc, which asks for three incorrect worked examples. Drew kept 2–3 (nextStepOption.examples in config.json); the rest of this guidance applies as written. Not rendered into prompts."
+        "2026-12-04: departs from the Dec 3 doc, which asks for three incorrect worked examples. Drew kept 2–3 (nextStepOption.examples in config.json); the rest of this guidance applies as written. Not included in the prompt."
       ]
     },
     "informationHierarchy": {
@@ -224,7 +224,7 @@
         "Do not pad the step count by repeating information, restating the problem, or fragmenting routine calculations.",
         "When using authentic student work, preserve the reasoning actually represented in the response rather than inventing intermediate steps."
       ],
-      "note": "The three-step minimum and the four-to-six preferred range are MicroCoach product quality standards rather than research-established thresholds (doc, Instructional Design Rationale). Not rendered."
+      "note": "The three-step minimum and the four-to-six preferred range are MicroCoach product quality standards rather than research-established thresholds (doc, Instructional Design Rationale). Not included in the prompt."
     },
     "principles": {
       "intro": "MicroCoach seeks to support both mathematical competence and mathematical agency: what students know and can do, and how they approach what they do not yet know. Apply these principles selectively, based on the identified instructional need, the available evidence of student thinking, the mathematical content, and the instructional purpose of the selected template.",
@@ -378,13 +378,13 @@
           "research": "Steuer et al. (2013); Metcalfe (2017); Barbieri & Miller-Cotto (2021); mathematical self-efficacy and growth mindset research (RightOn's Research Constructs & Measures; Artifact A)."
         }
       ],
-      "crossCutting": "Engagement, Curiosity, Motivation, and Value: across all templates, engage students through meaningful mathematical questions, opportunities for discovery, plausible and interesting reasoning, and experiences of making progress toward understanding. Engagement should support mathematical learning rather than serve as a substitute for it. Where appropriate, use unexpected results, contrasting approaches, accessible contexts, and opportunities to make and test predictions. (Skinner et al. 2009; Artifact A, Cross-Cutting Pathway H.) Stored, not rendered.",
+      "crossCutting": "Engagement, Curiosity, Motivation, and Value: across all templates, engage students through meaningful mathematical questions, opportunities for discovery, plausible and interesting reasoning, and experiences of making progress toward understanding. Engagement should support mathematical learning rather than serve as a substitute for it. Where appropriate, use unexpected results, contrasting approaches, accessible contexts, and opportunities to make and test predictions. (Skinner et al. 2009; Artifact A, Cross-Cutting Pathway H.) Stored, not included in the prompt.",
       "application": [
         "Not every activity needs to incorporate every instructional principle. Preserve the distinctive instructional purpose of the template and prioritize meaningful mathematical engagement over adding examples, strategies, or discussion questions.",
         "Apply the principles in ways appropriate to students' grade level, anticipated mathematical understanding, the available assessment evidence, and instructional time."
       ],
       "matrix": {
-        "note": "Instructional Principles by Activity (doc image, Alignment of Instructional Principles Across Activity Templates). PRIMARY = primary instructional emphasis, SUPPORTING = supporting emphasis. Intended design alignment, not an empirical rating of effectiveness; a guide, not a checklist. The activity prompt renders the PRIMARY principles of the chosen template (Drew, 2026-12-04).",
+        "note": "Instructional Principles by Activity (doc image, Alignment of Instructional Principles Across Activity Templates). PRIMARY = primary instructional emphasis, SUPPORTING = supporting emphasis. Intended design alignment, not an empirical rating of effectiveness; a guide, not a checklist. The activity prompt includes the PRIMARY principles of the chosen template (Drew, 2026-12-04).",
         "spot-the-slip": {
           "1": "PRIMARY",
           "2": "PRIMARY",
@@ -491,9 +491,9 @@
           "Do not construct a worked example the evidence does not support: it must arrive at a wrong answer students actually chose, through the reasoning the misconception describes, and every step before the breakdown must be valid."
         ],
         "departureNote": [
-          "2026-11-02: departs from the Activity Library doc. The doc's 'only a final-answer error' (less appropriate when) and 'do not manufacture intermediate steps not supported by the student response' read as excluding Spot the Slip whenever students submitted only an answer, which is all a multiple-choice MIU gives. Generation already builds evidence-grounded worked examples for this template, so selection now accepts a constructed worked example that leads to the chosen wrong answer; the evidence-grounding requirement is kept in the doNot. Not rendered into prompts.",
+          "2026-11-02: departs from the Activity Library doc. The doc's 'only a final-answer error' (less appropriate when) and 'do not manufacture intermediate steps not supported by the student response' read as excluding Spot the Slip whenever students submitted only an answer, which is all a multiple-choice MIU gives. Generation already builds evidence-grounded worked examples for this template, so selection now accepts a constructed worked example that leads to the chosen wrong answer; the evidence-grounding requirement is kept in the doNot. Not included in the prompt.",
           "2026-11-05: adds to the doc. The doc's 'generally a stronger fit for a localized procedural or reasoning breakdown' is kept; the added prioritizeWhen line keeps a conceptual label from settling selection by itself (review of v44, area 4).",
-          "2026-12-04: the Dec 3 doc now says what the 2026-11-02 departure did: a generated worked solution follows a plausible, evidence-grounded reasoning pathway with a discernible first point of breakdown, and only authentic student work must not gain invented steps. That departure is resolved; the prioritizeWhen/doNot lines it added stay. Not rendered into prompts."
+          "2026-12-04: the Dec 3 doc now says what the 2026-11-02 departure did: a generated worked solution follows a plausible, evidence-grounded reasoning pathway with a discernible first point of breakdown, and only authentic student work must not gain invented steps. That departure is resolved; the prioritizeWhen/doNot lines it added stay. Not included in the prompt."
         ]
       },
       "infill": {
@@ -1257,6 +1257,7 @@
             ]
           },
           {
+            "inPrompt": false,
             "topic": "Slope",
             "claim": "A line with a greater slope is always steeper.",
             "summary": "Students begin with positive slopes that support the claim, then consider a negative slope that challenges it, distinguishing the magnitude of slope (steepness) from its sign (direction).",
@@ -1294,6 +1295,7 @@
             ]
           },
           {
+            "inPrompt": false,
             "topic": "Dividing fractions",
             "claim": "Keep-Change-Flip is always the best way to divide two fractions.",
             "summary": "Students initially support the claim because Keep-Change-Flip is reliable, then examine cases where numerators and denominators divide directly, revealing that a procedure that always works is not necessarily the most efficient strategy.",
@@ -1403,7 +1405,8 @@
           "teacher": "May include the suggested arguments, anticipated reasoning, possible counterexamples or qualifications, facilitation guidance, and the mathematical takeaway."
         },
         "optionalExtension": "Structured debate: when the claim supports mathematically defensible positions or meaningful qualifications, and time and preparation allow, identify two teams in advance, one preparing a case supporting the claim and the other challenging or qualifying it, with generated arguments as starting points and the remaining students as an evaluating audience. Extension: students generate their own related claim, identify a counterexample or boundary condition, or revise the original claim to make it more mathematically precise.",
-        "groupingPatternNote": "The doc also allows individual → two groups → whole-class; Design's template uses individual → whole class."
+        "groupingPatternNote": "The doc also allows individual → two groups → whole-class; Design's template uses individual → whole class.",
+        "examplesNote": "All four are the doc's examples. Only the ones without \"inPrompt\": false go into the activity prompt (2026-12-04, token cut): the perimeter/area counterexample and the distribute-first valid-vs-necessary claim."
       }
     },
     {

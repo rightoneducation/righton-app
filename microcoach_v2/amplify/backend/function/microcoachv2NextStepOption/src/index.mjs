@@ -576,7 +576,7 @@ export const handler = async (event) => {
         ? await streamedCompletion(label, params, t0, progress)
         : await openai.chat.completions.create(params);
       const u = completion?.usage ?? {};
-      console.log(`${logTag} · ${label} end in ${secs(Date.now() - t0)} · finish ${completion?.choices?.[0]?.finish_reason ?? '?'} · tokens in ${u.prompt_tokens ?? '?'} out ${u.completion_tokens ?? '?'} (reasoning ${u.completion_tokens_details?.reasoning_tokens ?? '?'}) · content ${String(completion?.choices?.[0]?.message?.content ?? '').length} chars`);
+      console.log(`${logTag} · ${label} end in ${secs(Date.now() - t0)} · finish ${completion?.choices?.[0]?.finish_reason ?? '?'} · tokens in ${u.prompt_tokens ?? '?'} out ${u.completion_tokens ?? '?'} (reasoning ${u.completion_tokens_details?.reasoning_tokens ?? '?'}, cached in ${u.prompt_tokens_details?.cached_tokens ?? '?'}) · content ${String(completion?.choices?.[0]?.message?.content ?? '').length} chars`);
       return completion;
     } catch (err) {
       console.log(`${logTag} · ${label} failed after ${secs(Date.now() - t0)}: ${err?.message ?? err}`);
