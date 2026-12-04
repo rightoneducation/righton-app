@@ -208,13 +208,20 @@
         "4-6 steps: preferred range for most generated worked solutions.",
         "7 or more steps: appropriate when warranted by the mathematical content and instructional purpose. There is no fixed maximum: decide from the mathematics, instructional purpose, grade level, and available time."
       ],
-      "application": "The three-step minimum and the preferred four to six apply to generated incorrect worked examples for Spot the Slip, My Favorite No, and Math Detective. For Compare the Thinking and Make Your Case, the number of steps reflects the mathematics and the purpose: a mathematically complete strategy, argument, or counterexample may need fewer than three, and must not be expanded just to meet a count. In a strategy comparison, differences in the number and nature of the steps can themselves be worth discussing.",
+      "minimumAppliesTo": [
+        "spot-the-slip",
+        "my-favorite-no",
+        "math-detective"
+      ],
+      "application": {
+        "withMinimum": "Use at least three mathematically meaningful steps (one or two is not enough for step-by-step analysis), four to six preferred, and more when the mathematics warrants it; there is no fixed maximum. If an example cannot naturally support at least three mathematically meaningful steps, revise it or choose a more suitable problem that addresses the same instructional need.",
+        "withoutMinimum": "The number of steps reflects the mathematics and the purpose: a mathematically complete strategy, argument, or counterexample may need fewer than three, and must not be expanded just to meet a count. In a strategy comparison, differences in the number and nature of the steps can themselves be worth discussing."
+      },
       "generation": [
         "Separate distinct calculations, reasoning moves, mathematical decisions, or changes in representation when doing so helps students examine and explain the reasoning.",
         "Include enough intermediate reasoning for students to recognize what is mathematically sound, identify the evidence of a misconception or error, and examine the consequences of particular mathematical choices, as appropriate to the activity.",
         "Do not combine several meaningful reasoning moves into a single step when that obscures the thinking.",
         "Do not pad the step count by repeating information, restating the problem, or fragmenting routine calculations.",
-        "If an example cannot naturally support at least three mathematically meaningful steps, revise it or choose a more suitable problem that addresses the same instructional need.",
         "When using authentic student work, preserve the reasoning actually represented in the response rather than inventing intermediate steps."
       ],
       "note": "The three-step minimum and the four-to-six preferred range are MicroCoach product quality standards rather than research-established thresholds (doc, Instructional Design Rationale). Not rendered."

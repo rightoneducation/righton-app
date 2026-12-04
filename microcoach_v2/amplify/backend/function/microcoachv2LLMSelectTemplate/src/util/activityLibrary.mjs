@@ -141,7 +141,8 @@ export function formatForInfill(t) {
  * mathematicalTakeaway, discussionQuestions, watchFor, accuracyCheck.
  *
  * `templateId` is needed by `principles` (only the principles the doc's matrix
- * marks PRIMARY for that template are rendered, Drew 2026-12-04) and narrows
+ * marks PRIMARY for that template go into the prompt, Drew 2026-12-04) and by
+ * `stepGranularity` (the step rule for that template), and narrows
  * `workedExamples` to that template's differentiation line.
  */
 export function formatDesignGuidance(sections, { templateId = null, lib = library } = {}) {
@@ -185,8 +186,13 @@ export function formatDesignGuidance(sections, { templateId = null, lib = librar
         break;
       }
       case 'stepGranularity': {
+        // Only this template's step rule goes into the prompt; `counts` stays in the
+        // JSON as the doc's record, its numbers carried by application.withMinimum.
         const sg = g.stepGranularity;
-        add('Worked solutions: step granularity and reasoning visibility', [sg.rule, bullets(sg.counts), sg.application, bullets(sg.generation)].join('\n'));
+        if (!templateId) throw new Error('stepGranularity needs a templateId');
+        const hasMinimum = sg.minimumAppliesTo.includes(templateId);
+        const application = hasMinimum ? sg.application.withMinimum : sg.application.withoutMinimum;
+        add('Worked solutions: step granularity and reasoning visibility', [sg.rule, application, bullets(sg.generation)].join('\n'));
         break;
       }
       case 'informationHierarchy':
