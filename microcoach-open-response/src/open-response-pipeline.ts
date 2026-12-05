@@ -1,9 +1,22 @@
 import { getInputFiles } from './preprocessing/load-input-file';
+import { buildStaticAssessmentContext } from './preprocessing/buildStaticAssessmentContext';
 
 export const main = async (): Promise<void> => {
-    getInputFiles();
-    console.log( 'Eneojo' );
+    const {
+        questionPDF
+        , answerPDF
+        , studentResponsesPDF
+        , rubricPDF
+        , pedagogicalInformationPDF
+    } = await getInputFiles();
 
+    const dataReturned = await buildStaticAssessmentContext( {
+        questionPDF
+        , answerPDF
+        , studentResponsesPDF
+        , rubricPDF
+        , pedagogicalInformationPDF
+    } );
 
 };
 
