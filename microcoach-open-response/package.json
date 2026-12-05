@@ -1,0 +1,14 @@
+{
+  "name": "microcoach-open-response",
+  "version": "1.0.0",
+  "main": "dist/open-response-pipeline.js",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "scripts": {
+  "start": "tsx src/open-response-pipeline.ts"
+  }
+}
