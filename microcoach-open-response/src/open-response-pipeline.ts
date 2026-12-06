@@ -1,5 +1,7 @@
+import 'dotenv/config';
 import { getInputFiles } from './preprocessing/load-input-file';
 import { buildStaticAssessmentContext } from './preprocessing/buildStaticAssessmentContext';
+
 
 export const main = async (): Promise<void> => {
     const {
@@ -10,13 +12,12 @@ export const main = async (): Promise<void> => {
         , pedagogicalInformationPDF
     } = await getInputFiles();
 
-    const dataReturned = await buildStaticAssessmentContext( {
+    const staticContext = await buildStaticAssessmentContext( {
         questionPDF
         , answerPDF
-        , studentResponsesPDF
         , rubricPDF
         , pedagogicalInformationPDF
-    } );
+    }, 'mistral' );
 
 };
 
