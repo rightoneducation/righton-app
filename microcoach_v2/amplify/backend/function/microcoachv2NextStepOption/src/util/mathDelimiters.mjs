@@ -32,6 +32,19 @@ export function mapOutsideMath(text, fn) {
 }
 
 /**
+ * Applies `fn` to the body of each delimited math span, keeping its delimiters.
+ * The mirror of mapOutsideMath; the spans are found by the same DELIMITERS.
+ */
+export function mapInsideMath(text, fn) {
+  return text.replace(DELIMITERS, (span, display, bracket, paren, inline) => {
+    if (display != null) return `$$${fn(display)}$$`;
+    if (bracket != null) return `\\[${fn(bracket)}\\]`;
+    if (paren != null) return `\\(${fn(paren)}\\)`;
+    return `$${fn(inline)}$`;
+  });
+}
+
+/**
  * LaTeX spacing (\; \, \: \!) outside math shows as those characters: the app
  * renders only STRAY_COMMAND there (v68: "-6x+3y>12 \;=>\; y>2x+4"). Outside
  * math it only meant a space, so it becomes one.

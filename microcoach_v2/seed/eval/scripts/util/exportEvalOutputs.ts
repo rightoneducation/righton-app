@@ -46,7 +46,7 @@ function gitSha(): string {
  * fires (see its index.mjs). Collected into the manifest's `guardFires` so
  * /preview and the run report show how often generation leaned on them.
  */
-const GUARD_LABELS = new Set(['answerable-fallback', 'retry-incomplete-system', 'math-normalized', 'label-in-text', 'retry-takeaway-length', 'retry-output-cap', 'retry-placeholder', 'placeholder-left', 'final-check-flagged', 'final-check-skipped', 'case-text-cleaned', 'case-result-left', 'runaway-text-cut', 'math-text-unwrapped']);
+const GUARD_LABELS = new Set(['answerable-fallback', 'retry-incomplete-system', 'math-normalized', 'label-in-text', 'retry-takeaway-length', 'retry-output-cap', 'retry-placeholder', 'placeholder-left', 'final-check-flagged', 'final-check-skipped', 'case-text-cleaned', 'case-result-left', 'runaway-text-cut', 'math-text-unwrapped', 'math-paren-unescaped']);
 
 export interface GuardFire {
   call: string;

@@ -52,7 +52,7 @@ import { createHash } from 'node:crypto';
 import { loadSecret } from './util/loadsecrets.mjs';
 import { templateById, formatForInfill, formatDesignGuidance } from './util/activityLibrary.mjs';
 import { matchStandard } from './util/ccssCode.mjs';
-import { stripStraySpacing, tightenPaddedMath } from './util/mathDelimiters.mjs';
+import { stripStraySpacing, tightenPaddedMath, mapInsideMath } from './util/mathDelimiters.mjs';
 import {
   CONTENT_VERSION,
   EXAMPLE_TYPES,
@@ -203,7 +203,21 @@ function restoreLostEscapes(text) {
     .replace(/\$\$[^$]*\$\$|\$[^$]*\$/g, (span) => span.replace(/\n(?=[a-zA-Z])/g, '\\n'));
 }
 
-function sanitizeStrings(value) {
+/**
+ * A stray backslash before a parenthesis inside math: activity 219c486d (12-07)
+ * stored "$(-a)\div\(-b)=…$". In math mode \( and \) are commands KaTeX rejects,
+ * so the whole span showed as raw LaTeX. An odd run of backslashes before ( or )
+ * loses its last one; an even run is a line break (\\) and stays. A span with a
+ * text-mode command is left alone, because inside \text{…} a \( is valid math.
+ */
+const TEXT_MODE_COMMAND = /\\(?:text[a-zA-Z]*|emph|hbox|mbox|fbox|verb)(?![a-zA-Z])/;
+
+function repairParenEscapes(body) {
+  if (TEXT_MODE_COMMAND.test(body)) return body;
+  return body.replace(/(?<!\\)((?:\\\\)*)\\([()])/g, '$1$2');
+}
+
+function sanitizeStrings(value, onFix = () => {}) {
   if (typeof value === 'string') {
     // Two or more backslashes before a letter or a space are an over-escaped command,
     // which LaTeX reads as a line break rather than the command meant. Strings
@@ -212,11 +226,14 @@ function sanitizeStrings(value) {
     const cleaned = restoreLostEscapes(value).replace(CONTROL_CHARS, '')
       .replace(/\\+u([0-9a-fA-F]{4})(?![0-9a-fA-F])/g, (_, code) => String.fromCharCode(parseInt(code, 16)));
     const unescaped = /\\begin\{/.test(cleaned) ? cleaned : cleaned.replace(/\\{2,}(?=[a-zA-Z ])/g, '\\');
-    return tightenPaddedMath(stripStraySpacing(unescaped)).replace(/ {2,}/g, ' ').trim();
+    const tidied = tightenPaddedMath(stripStraySpacing(unescaped)).replace(/ {2,}/g, ' ').trim();
+    const repaired = mapInsideMath(tidied, repairParenEscapes);
+    if (repaired !== tidied) onFix({ before: tidied, after: repaired });
+    return repaired;
   }
-  if (Array.isArray(value)) return value.map(sanitizeStrings);
+  if (Array.isArray(value)) return value.map((v) => sanitizeStrings(v, onFix));
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sanitizeStrings(v)]));
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sanitizeStrings(v, onFix)]));
   }
   return value;
 }
@@ -874,7 +891,8 @@ ${JSON.stringify(examples.map(e => ({ problem: e.problem, prompt: e.prompt, slip
         ],
       });
       const raw = (completion.choices[0]?.message?.content ?? '[]').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
-      const parsed = sanitizeStrings(JSON.parse(raw));
+      const parsed = sanitizeStrings(JSON.parse(raw), (fix) =>
+        recordSubCall('math-paren-unescaped', null, null, { call: 'validate-worked-examples', ...fix }));
       if (!Array.isArray(parsed) || parsed.length !== examples.length) {
         recordSubCall('validate-worked-examples', VALIDATOR_MODEL, completion, {
           fellBack: true, reason: 'shape mismatch',
@@ -1058,7 +1076,8 @@ ${rows.map((r, i) => `- r${i} [${rowLabel(r.id)}]: ${JSON.stringify(r.text)}`).j
     const raw = completion.choices[0]?.message?.content;
     if (!raw) throw new Error(`${label}: empty completion content`);
     recordSubCall(label, model, completion, { fellBack: false });
-    return sanitizeStrings(schema.parse(JSON.parse(raw)));
+    return sanitizeStrings(schema.parse(JSON.parse(raw)), (fix) =>
+      recordSubCall('math-paren-unescaped', null, null, { call: label, ...fix }));
   };
 
   const RowVerdict = z.object({
