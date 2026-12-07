@@ -2,32 +2,26 @@ import { readFile } from 'node:fs/promises';
 import { InputFiles } from './load-input-file.types';
 import { resolve } from 'node:path';
 
-export const getInputFiles = async (): Promise<InputFiles> => {
+export const getInputFiles = async ( documentsDirectory: string ): Promise<InputFiles> => {
     // Lets keep some input files seperate for now.
     try {
-        const questionPDFPath = resolve( './documents/responses.pdf' );
-        const answerPDFPath = resolve( './documents/responses.pdf' );
-        const studentResponsesPDFPath = resolve( './documents/responses.pdf' );
-        const rubricPDFPath = resolve( './documents/responses.pdf' );
-        const pedagogicalInformationPDFPath = resolve( './documents/responses.pdf' );
-
         const [
             questionPDF
-            , answerPDF
+            , teacherAnswerKeyPDF
             , studentResponsesPDF
             , rubricPDF
             , pedagogicalInformationPDF
         ] = await Promise.all( [
-            readFile( questionPDFPath )
-            , readFile( answerPDFPath )
-            , readFile( studentResponsesPDFPath )
-            , readFile( rubricPDFPath )
-            , readFile( pedagogicalInformationPDFPath )
+            readFile( resolve( documentsDirectory, 'question.pdf' ) )
+            , readFile( resolve( documentsDirectory, 'teacher-answer-key.pdf' ) )
+            , readFile( resolve( documentsDirectory, 'student-responses.pdf' ) )
+            , readFile( resolve( documentsDirectory, 'rubric.pdf' ) )
+            , readFile( resolve( documentsDirectory, 'pedagogical-information.pdf' ) )
         ] );
 
         return {
             questionPDF
-            , answerPDF
+            , teacherAnswerKeyPDF
             , studentResponsesPDF
             , rubricPDF
             , pedagogicalInformationPDF

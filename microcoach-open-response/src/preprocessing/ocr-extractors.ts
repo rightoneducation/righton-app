@@ -3,7 +3,9 @@ import type { Mistral } from '@mistralai/mistralai';
 export const extractWithMistralOcr = async (
     pdf: Buffer
     , mistral: Mistral
+    , documentName = 'document'
 ): Promise<string> => {
+    console.log( 'Starting OCR:', documentName );
     const result = await mistral.ocr.process( {
         model: 'mistral-ocr-2512'
         , document: {
@@ -11,6 +13,8 @@ export const extractWithMistralOcr = async (
             , documentUrl: `data:application/pdf;base64,${ pdf.toString( 'base64' ) }`
         }
     } );
+
+    console.log( 'Finished OCR:', documentName, '- pages:', result.pages.length );
 
     return result.pages
         .map( ( page ) => page.markdown )

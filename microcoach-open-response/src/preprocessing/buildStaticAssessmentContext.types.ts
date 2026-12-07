@@ -2,15 +2,15 @@ export type OcrProvider = 'mistral' | 'mathpix' | 'open-source';
 
 export interface StaticContextPdfs{
     questionPDF: Buffer,
-    answerPDF: Buffer
+    teacherAnswerKeyPDF: Buffer
     rubricPDF?: Buffer,
     pedagogicalInformationPDF: Buffer
 
 }
 
 export interface StaticAssessmentContext {
-    question: string;
-    answerKey: string;
-    rubric: string | undefined;
-    pedagogicalInformation: string;
+    questionText: string;
+    teacherAnswerKeyText: string;
+    rubricText: string | undefined;
+    pedagogicalInformationText: string;
 }

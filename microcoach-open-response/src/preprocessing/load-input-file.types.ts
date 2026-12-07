@@ -1,6 +1,6 @@
 export interface InputFiles {
     questionPDF: Buffer,
-    answerPDF: Buffer
+    teacherAnswerKeyPDF: Buffer
     studentResponsesPDF: Buffer,
     rubricPDF?: Buffer,
 

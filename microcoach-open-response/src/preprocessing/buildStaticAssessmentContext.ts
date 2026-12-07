@@ -8,11 +8,13 @@ import { extractWithMistralOcr } from './ocr-extractors';
 
 export const buildStaticAssessmentContext = async ( {
     questionPDF
-    , answerPDF
+    , teacherAnswerKeyPDF
     , rubricPDF
     , pedagogicalInformationPDF
 }: StaticContextPdfs, provider: OcrProvider ): Promise<StaticAssessmentContext> => {
     try {
+        console.log( 'Selected OCR provider:', provider );
+
         switch ( provider ) {
             case 'mistral': {
                 const mistralApiKey = process.env.MISTRAL_API_KEY;
@@ -22,25 +24,31 @@ export const buildStaticAssessmentContext = async ( {
                 }
 
                 const mistral = new Mistral( { apiKey: mistralApiKey } );
+                console.log( 'Mistral client ready' );
+
+                if ( rubricPDF === undefined ) {
+                    console.log( 'No rubric supplied; skipping rubric extraction' );
+                }
+
                 const [
-                    question
-                    , answerKey
-                    , rubric
-                    , pedagogicalInformation
+                    questionText
+                    , teacherAnswerKeyText
+                    , rubricText
+                    , pedagogicalInformationText
                 ] = await Promise.all( [
-                    extractWithMistralOcr( questionPDF, mistral )
-                    , extractWithMistralOcr( answerPDF, mistral )
+                    extractWithMistralOcr( questionPDF, mistral, 'question' )
+                    , extractWithMistralOcr( teacherAnswerKeyPDF, mistral, 'teacher answer key' )
                     , rubricPDF === undefined
                         ? Promise.resolve( undefined )
-                        : extractWithMistralOcr( rubricPDF, mistral )
-                    , extractWithMistralOcr( pedagogicalInformationPDF, mistral )
+                        : extractWithMistralOcr( rubricPDF, mistral, 'rubric' )
+                    , extractWithMistralOcr( pedagogicalInformationPDF, mistral, 'pedagogical information' )
                 ] );
 
                 return {
-                    question
-                    , answerKey
-                    , rubric
-                    , pedagogicalInformation
+                    questionText
+                    , teacherAnswerKeyText
+                    , rubricText
+                    , pedagogicalInformationText
                 };
             }
 

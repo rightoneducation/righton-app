@@ -4,20 +4,44 @@ import { buildStaticAssessmentContext } from './preprocessing/buildStaticAssessm
 
 
 export const main = async (): Promise<void> => {
+    const documentsDirectory = './test-documents/topic-1-linear-equations';
+
+    console.log( 'Starting open-response pipeline' );
+    console.log( 'Loading PDFs from:', documentsDirectory );
+
     const {
         questionPDF
-        , answerPDF
+        , teacherAnswerKeyPDF
         , studentResponsesPDF
         , rubricPDF
         , pedagogicalInformationPDF
-    } = await getInputFiles();
+    } = await getInputFiles( documentsDirectory );
 
-    const staticContext = await buildStaticAssessmentContext( {
+    console.log( 'Input PDFs loaded' );
+    console.log( 'Building static assessment context' );
+
+    const {
+        questionText
+        , teacherAnswerKeyText
+        , rubricText
+        , pedagogicalInformationText
+    } = await buildStaticAssessmentContext( {
         questionPDF
-        , answerPDF
+        , teacherAnswerKeyPDF
         , rubricPDF
         , pedagogicalInformationPDF
     }, 'mistral' );
+
+    console.log( 'Static assessment context ready' );
+
+    console.log( 'Current pipeline stages complete' );
+    console.log( {
+        questionText
+        , teacherAnswerKeyText
+        , rubricText
+        , pedagogicalInformationText
+    } );
+
 
 };
 
