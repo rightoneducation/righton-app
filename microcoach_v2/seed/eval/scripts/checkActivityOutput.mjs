@@ -140,12 +140,14 @@ const RULES = [
     },
   },
   {
-    id: 'problem is math only',
+    // Words inside math (\text{…}) draw as one box that can't wrap and overflow
+    // the example tile (2026-12-07). Words outside math are expected: the
+    // generator's unwrapStoredProblemText moves \text{…} out of the math.
+    id: 'problem has no words in math',
     applies: (t) => EXAMPLE_TYPES.has(t),
     check: (c) => {
       for (const ex of c.facilitate.examples ?? []) {
-        const words = outsideMath(ex.problem).replace(/\band\b|[,.;:]/gi, ' ').trim();
-        if (words) return `"${ex.problem}"`;
+        if (mathSpans(ex.problem).some((m) => /\\text\s*\{[^}]*[A-Za-z]/.test(m))) return `"${ex.problem}"`;
       }
       return null;
     },

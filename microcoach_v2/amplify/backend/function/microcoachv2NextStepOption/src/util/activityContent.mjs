@@ -404,6 +404,101 @@ export function toStoredFacilitate(facilitate, onFallback = () => {}) {
 }
 
 /**
+ * Words the model wrote inside math with \text{…} (2026-12-07, a Math Detective
+ * problem built from an MIU question with setup text). KaTeX draws a $…$ span as
+ * one box that can't wrap, so the example tile overflowed. Each top-level
+ * \text{…} is moved out of the math where it stands, so the words keep their
+ * order. \text nested in another command (\frac{\text{cups}}{2}) and \textbf
+ * are left alone; a span with unbalanced braces is left as written.
+ */
+const MATH_SPAN = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
+// LaTeX spacing at the edge of a math piece only spaced it from the words.
+const EDGE_SPACING = /^(?:\s|\\(?:quad|qquad|[,;:! ]))+|(?:\s|\\(?:quad|qquad|[,;:! ]))+$/g;
+
+function splitTextOutOfMath(body) {
+  const parts = [];
+  let math = '';
+  let depth = 0;
+  let i = 0;
+  while (i < body.length) {
+    const ch = body[i];
+    if (ch === '\\') {
+      const text = depth === 0 && /^\\text(?![a-zA-Z])\s*\{/.exec(body.slice(i));
+      if (text) {
+        let close = i + text[0].length;
+        for (let open = 1; close < body.length; close += 1) {
+          if (body[close] === '\\') { close += 1; continue; }
+          if (body[close] === '{') open += 1;
+          if (body[close] === '}' && --open === 0) break;
+        }
+        if (close >= body.length) return null;
+        parts.push({ math }, { text: body.slice(i + text[0].length, close) });
+        math = '';
+        i = close + 1;
+        continue;
+      }
+      math += body.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+    if (ch === '{') depth += 1;
+    if (ch === '}') depth -= 1;
+    math += ch;
+    i += 1;
+  }
+  parts.push({ math });
+  return parts;
+}
+
+function joinParts(parts) {
+  let out = '';
+  parts.forEach((part) => {
+    const piece = part.text ?? part.math.replace(EDGE_SPACING, '');
+    if (!piece.trim()) {
+      if (part.text != null && piece) out += ' ';
+      return;
+    }
+    const isMath = part.text == null;
+    const chunk = isMath ? `$${piece}$` : piece;
+    // A space between a math piece and a word, unless one is already there or
+    // punctuation sits against the math.
+    const needsSpace = out && !/\s$/.test(out) && !/^\s/.test(chunk)
+      && (isMath ? !/[(\[]$/.test(out) : !/^[,.;:!?)\]]/.test(chunk));
+    out += (needsSpace ? ' ' : '') + chunk;
+  });
+  return out.replace(/ {2,}/g, ' ').trim();
+}
+
+export function unwrapTextInMath(text) {
+  return String(text).replace(MATH_SPAN, (span, display, inline) => {
+    const body = display ?? inline;
+    if (!/\\text(?![a-zA-Z])/.test(body)) return span;
+    const parts = splitTextOutOfMath(body);
+    if (!parts || !parts.some((p) => p.text != null)) return span;
+    return joinParts(parts);
+  });
+}
+
+/** unwrapTextInMath on the stored problem fields. `onFix` is told each change. */
+export function unwrapStoredProblemText(facilitate, onFix = () => {}) {
+  const fix = (target, key, where) => {
+    if (typeof target?.[key] !== 'string') return;
+    const after = unwrapTextInMath(target[key]);
+    if (after === target[key]) return;
+    onFix({ field: where, before: target[key], after });
+    target[key] = after;
+  };
+  if (facilitate?.type === 'COMPARE_THE_THINKING') fix(facilitate, 'problem', 'problem');
+  if (EXAMPLE_TYPES.includes(facilitate?.type)) {
+    (facilitate.examples ?? []).forEach((example, i) => {
+      fix(example, 'problem', `examples[${i}].problem`);
+      fix(example, 'prompt', `examples[${i}].prompt`);
+    });
+  }
+  return facilitate;
+}
+
+/**
  * Shapes the math schema can't rule out, put right after generation:
  *   - a whole system written as one \begin{cases}/aligned/array expression is
  *     split into one expression per row, and every other item is discarded;

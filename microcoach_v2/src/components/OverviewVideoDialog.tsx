@@ -33,7 +33,7 @@ export default function OverviewVideoDialog({ open, onClose }: OverviewVideoDial
       onClose={onClose}
       aria-labelledby="overview-video-title"
       slotProps={{
-        backdrop: { sx: { bgcolor: 'designSystem.background.scrim' } },
+        backdrop: { sx: { bgcolor: 'rgba(0,0,0,0)' } },
       }}
     >
       <SheetCloseButton aria-label={t('common.closeOverview')} onClick={onClose}>
