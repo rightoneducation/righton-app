@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { getInputFiles } from './preprocessing/load-input-file';
 import { buildStaticAssessmentContext } from './preprocessing/buildStaticAssessmentContext';
+import { warmAssessmentCache } from './analysis/warm-assessment-cache';
 
 
 export const main = async (): Promise<void> => {
@@ -32,13 +33,23 @@ export const main = async (): Promise<void> => {
         , pedagogicalInformationPDF
     }, 'mistral' );
 
-    console.log( 'Static assessment context ready' );
+    console.log( 'Static assessment context loaded' );
 
-    console.log( 'Current pipeline stages complete' );
     console.log( {
         questionText
         , teacherAnswerKeyText
         , rubricText
+        , pedagogicalInformationText
+    } );
+
+    const warmResult = await warmAssessmentCache( {
+        questionPDF
+        , questionText
+        , teacherAnswerKeyPDF
+        , teacherAnswerKeyText
+        , rubricPDF
+        , rubricText
+        , pedagogicalInformationPDF
         , pedagogicalInformationText
     } );
 
