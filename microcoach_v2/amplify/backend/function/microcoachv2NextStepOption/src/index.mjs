@@ -62,6 +62,7 @@ import {
   toStoredDurations,
   toStoredDiscussion,
   toStoredFacilitate,
+  unwrapStoredProblemText,
   incompleteSystems,
   selfCorrectingStrategies,
   normalizeGeneratedMath,
@@ -1191,6 +1192,8 @@ ${rows.map((r, i) => `- r${i} [${rowLabel(r.id)}]: ${JSON.stringify(r.text)}`).j
         misconception.ccssStandard,
       );
     }
+    // After the Spot the Slip reviewer, which can rewrite problem and prompt.
+    unwrapStoredProblemText(activity.facilitate, (fix) => recordSubCall('math-text-unwrapped', null, null, fix));
     renumberSteps(activity.facilitate);
 
     // Replay harness only (seed/eval/scripts/replayActivity.mjs): stop once the
