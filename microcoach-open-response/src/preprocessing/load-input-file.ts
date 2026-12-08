@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { InputFiles } from './load-input-file.types';
+import { InputFiles } from '../types/load-input-file.types';
 import { resolve } from 'node:path';
 
 export const getInputFiles = async ( documentsDirectory: string ): Promise<InputFiles> => {

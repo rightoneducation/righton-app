@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { getInputFiles } from './preprocessing/load-input-file';
 import { buildStaticAssessmentContext } from './preprocessing/buildStaticAssessmentContext';
-import { warmAssessmentCache } from './analysis/warm-assessment-cache';
+import { warmAssessmentCache } from './individual-analysis/warm-assessment-cache';
 
 
 export const main = async (): Promise<void> => {

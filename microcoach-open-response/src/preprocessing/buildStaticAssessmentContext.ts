@@ -2,7 +2,7 @@ import type {
     OcrProvider
     , StaticAssessmentContext
     , StaticContextPdfs
-} from './buildStaticAssessmentContext.types';
+} from '../types/buildStaticAssessmentContext.types';
 import { Mistral } from '@mistralai/mistralai';
 import { extractWithMistralOcr } from './ocr-extractors';
 
@@ -25,10 +25,6 @@ export const buildStaticAssessmentContext = async ( {
 
                 const mistral = new Mistral( { apiKey: mistralApiKey } );
                 console.log( 'Mistral client ready' );
-
-                if ( rubricPDF === undefined ) {
-                    console.log( 'No rubric supplied; skipping rubric extraction' );
-                }
 
                 const [
                     questionText
