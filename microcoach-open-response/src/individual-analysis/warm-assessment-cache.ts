@@ -1,4 +1,4 @@
-import { createAnalysisClient } from '../llm/openai-client';
+import { createAnalysisClient } from '../clients/openai-client';
 import { buildSharedAssessmentRequest } from './assessment-prompt';
 import type { AssessmentCacheInput, AssessmentCacheWarmResult } from '../types/warm-assessment-cache.types';
 

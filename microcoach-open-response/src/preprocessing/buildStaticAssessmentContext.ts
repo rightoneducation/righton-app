@@ -3,7 +3,7 @@ import type {
     , StaticAssessmentContext
     , StaticContextPdfs
 } from '../types/buildStaticAssessmentContext.types';
-import { Mistral } from '@mistralai/mistralai';
+import type { Mistral } from '@mistralai/mistralai';
 import { extractWithMistralOcr } from './ocr-extractors';
 
 export const buildStaticAssessmentContext = async ( {
@@ -11,20 +11,15 @@ export const buildStaticAssessmentContext = async ( {
     , teacherAnswerKeyPDF
     , rubricPDF
     , pedagogicalInformationPDF
-}: StaticContextPdfs, provider: OcrProvider ): Promise<StaticAssessmentContext> => {
+}: StaticContextPdfs, provider: OcrProvider, mistral?: Mistral ): Promise<StaticAssessmentContext> => {
     try {
         console.log( 'Selected OCR provider:', provider );
 
         switch ( provider ) {
             case 'mistral': {
-                const mistralApiKey = process.env.MISTRAL_API_KEY;
-
-                if ( !mistralApiKey ) {
-                    throw new Error( 'MISTRAL_API_KEY is required.' );
+                if ( !mistral ) {
+                    throw new Error( 'A Mistral client is required for the mistral provider.' );
                 }
-
-                const mistral = new Mistral( { apiKey: mistralApiKey } );
-                console.log( 'Mistral client ready' );
 
                 const [
                     questionText

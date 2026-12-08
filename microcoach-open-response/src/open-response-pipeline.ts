@@ -1,7 +1,9 @@
 import 'dotenv/config';
+import { createMistralClient } from './clients/mistral-client';
 import { getInputFiles } from './preprocessing/load-input-file';
 import { buildStaticAssessmentContext } from './preprocessing/buildStaticAssessmentContext';
 import { warmAssessmentCache } from './individual-analysis/warm-assessment-cache';
+import { analyzeStudentResponses } from './individual-analysis/analyze-student-response';
 
 
 export const main = async (): Promise<void> => {
@@ -19,6 +21,8 @@ export const main = async (): Promise<void> => {
     } = await getInputFiles( documentsDirectory );
 
     console.log( 'Input PDFs loaded' );
+    const mistral = createMistralClient();
+    console.log( 'Mistral client ready' );
     console.log( 'Building static assessment context' );
 
     const {
@@ -31,7 +35,7 @@ export const main = async (): Promise<void> => {
         , teacherAnswerKeyPDF
         , rubricPDF
         , pedagogicalInformationPDF
-    }, 'mistral' );
+    }, 'mistral', mistral );
 
     console.log( 'Static assessment context loaded' );
 
@@ -53,7 +57,17 @@ export const main = async (): Promise<void> => {
         , pedagogicalInformationText
     } );
 
+    if ( warmResult.acknowledgement !== 'READY' ) {
+        throw new Error( 'Assessment cache warm-up failed.' );
+    }
 
+    const studentsIndividualAnalysis
+        = await analyzeStudentResponses( warmResult.sharedRequest, studentResponsesPDF, mistral );
+
+    console.log( studentsIndividualAnalysis.individualStudentAnalyses );
+    console.log( studentsIndividualAnalysis.failedPages );
+
+// output schema and improve speed
 };
 
 
