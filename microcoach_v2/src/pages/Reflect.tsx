@@ -29,7 +29,6 @@ import {
   ReflectionResults,
   ReflectResultsSection,
   ReflectionTrendValue,
-  ScoreChange,
   ScoreGroup,
   ScoreRow,
   ScoreValues,
@@ -95,12 +94,6 @@ export default function Reflect({ screenSize, sessions, plan }: ReflectProps) {
                   activity.averagePercentCorrectAfter -
                   activity.averagePercentCorrectBefore;
                 const trend = getReflectionTrend(percentagePointChange);
-                const averageQuestionChange =
-                  activity.averageQuestionsCorrectAfter -
-                  activity.averageQuestionsCorrectBefore;
-                const formattedQuestionChange = `${
-                  averageQuestionChange > 0 ? '+' : ''
-                }${averageQuestionChange.toFixed(1)}`;
 
                 return (
                   <ReflectionCard
@@ -160,13 +153,6 @@ export default function Reflect({ screenSize, sessions, plan }: ReflectProps) {
                                 })}
                               </ReflectionTrendValue>
                             </ScoreValues>
-                            <ScoreChange trend={trend}>
-                              {trend === 'unchanged'
-                                ? t('reflect.noChange')
-                                : t('reflect.averageQuestionsGain', {
-                                  change: formattedQuestionChange,
-                                })}
-                            </ScoreChange>
                           </ScoreRow>
                         </ScoreGroup>
                       </ReflectionInset>

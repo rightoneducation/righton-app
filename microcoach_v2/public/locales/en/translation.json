@@ -478,7 +478,6 @@
     "improvementSummary": "{{improvement}} percentage-point improvement, with {{students}} students showing improvement.",
     "percentCorrect": "{{percent}}%",
     "percentagePointGain": "+{{improvement}} percentage points",
-    "averageQuestionsGain": "{{change}} questions correct on average",
     "noChange": "No change"
   },
   "activityList": {

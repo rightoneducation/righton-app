@@ -152,34 +152,10 @@ function trendColor(theme: Theme, trend: ReflectionTrend) {
   return theme.palette.designSystem.surface.atlanticNavy;
 }
 
-function trendBackground(theme: Theme, trend: ReflectionTrend) {
-  if (trend === 'improved') {
-    return theme.palette.designSystem.status.reflectionImprovementTint;
-  }
-  if (trend === 'declined') {
-    return theme.palette.designSystem.status.reflectionDeclineTint;
-  }
-  return theme.palette.designSystem.surface.skyBlue;
-}
-
 export const ReflectionTrendValue = styled(Typography, {
   shouldForwardProp: noTrend,
 })<TrendProps>(({ theme, trend }) => ({
   color: trendColor(theme, trend),
-}));
-
-export const ScoreChange = styled(Box, {
-  shouldForwardProp: noTrend,
-})<TrendProps>(({ theme, trend }) => ({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: `${theme.sizing.space1}px`,
-  padding: `${theme.sizing.space0}px ${theme.sizing.space1}px`,
-  borderRadius: `${theme.sizing.space0}px`,
-  backgroundColor: trendBackground(theme, trend),
-  color: theme.palette.designSystem.surface.atlanticNavy,
-  ...theme.typography.headingLg,
 }));
 
 export const ReflectDetailsButton = styled(Button)(({ theme }) => ({

@@ -153,13 +153,6 @@ export default function ReflectSkeleton({ screenSize }: ScreenSizeProps) {
                               height={58}
                             />
                           </ScoreValues>
-                          <Skeleton
-                            animation="wave"
-                            variant="rounded"
-                            width={isLarge ? 330 : 250}
-                            height={42}
-                            sx={{ borderRadius: `${theme.sizing.space0}px` }}
-                          />
                         </ScoreRow>
                       </ScoreGroup>
                     </ReflectionInset>
