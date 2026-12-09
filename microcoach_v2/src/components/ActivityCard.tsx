@@ -5,6 +5,7 @@ import { IMicroCoachActivity } from '../api/Models/IMicroCoachActivity';
 import { ScreenSize } from '../lib/MicroCoachModels';
 import MathTypography from './MathTypography';
 import { activityTemplateCopy } from '../lib/activityTemplates';
+import activityTimeRange from '../lib/activityTimeRange';
 import { GroupingSequenceChips } from './GroupingChips';
 import {
   ActivityCardSurface,
@@ -46,9 +47,7 @@ export default function ActivityCard({
   const { t } = useTranslation();
   const template = activityTemplateCopy(activity.activityType, t);
   const { content } = activity;
-  // The doc's timing range ("10–15 min") when the pipeline stored one; older
-  // activities keep their exact minutes.
-  const durationLabel = content?.durations.classRange ?? activity.durationLabel;
+  const durationLabel = activityTimeRange(content);
   // Side by side at LARGE: the card shares its rows with its neighbours.
   const isAligned = screenSize === ScreenSize.LARGE;
 

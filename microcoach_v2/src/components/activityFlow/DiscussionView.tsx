@@ -12,7 +12,6 @@ import {
   IWatchFor,
 } from '../../lib/ActivityContentModels';
 import { ScreenSize } from '../../lib/MicroCoachModels';
-import { DurationChip } from '../../lib/styledcomponents/ChooseActivityStyledComponents';
 import {
   AnswerCell,
   FlowCard,
@@ -156,7 +155,6 @@ export default function DiscussionView({ content, screenSize }: DiscussionViewPr
               {t('activityFlow.discussion.subtitle')}
             </Typography>
           </FlowCardTitle>
-          <DurationChip>{content.durations.discussion}</DurationChip>
         </FlowCardHeader>
 
         {/* Across: all questions, one rule, then all answers. Stacked: each

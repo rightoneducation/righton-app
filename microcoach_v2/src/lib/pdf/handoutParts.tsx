@@ -13,6 +13,7 @@ import { GroupingKind, IActivityContent } from '../ActivityContentModels';
 import { WorkStatus } from '../PipelineModels';
 import { IActivityTemplateCopy } from '../activityTemplates';
 import { Translate } from '../activityMarks';
+import activityTimeRange from '../activityTimeRange';
 import mathText from '../mathText';
 import { pdfColors, pdfStyles } from './pdfTheme';
 import handoutBookIcon from '../../images/handoutBookIcon.png';
@@ -305,6 +306,7 @@ export function HowToRun({
   t: Translate;
   compact?: boolean;
 }) {
+  const timeRange = activityTimeRange(content);
   const half = Math.ceil(content.howToRun.length / 2);
   const columns = [
     content.howToRun.slice(0, half),
@@ -335,7 +337,7 @@ export function HowToRun({
             {t('activityFlow.facilitate.subtitle')}
           </Text>
         </View>
-        <Text style={styles.duration}>{content.durations.facilitate}</Text>
+        {timeRange && <Text style={styles.duration}>{timeRange}</Text>}
       </View>
       <View
         style={[styles.runColumns, compact ? { gap: 24, marginTop: 10 } : {}]}
