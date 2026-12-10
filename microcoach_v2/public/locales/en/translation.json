@@ -56,7 +56,7 @@
   },
   "misconceptionModal": {
     "close": "Close",
-    "chooseActivity": "Choose activity",
+    "nextSelectActivity": "Next: Select activity",
     "noStudentWork": "Student responses for this misconception aren't available yet.",
     "noSkillContext": "Related skills for this misconception aren't available yet.",
     "title": "Misconception Details",

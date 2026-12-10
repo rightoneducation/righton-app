@@ -56,7 +56,7 @@
   },
   "misconceptionModal": {
     "close": "Cerrar",
-    "chooseActivity": "Elegir actividad",
+    "nextSelectActivity": "Siguiente: Seleccionar actividad",
     "noStudentWork": "Las respuestas de los estudiantes para este concepto erróneo aún no están disponibles.",
     "noSkillContext": "Las destrezas relacionadas con este concepto erróneo aún no están disponibles.",
     "title": "Detalles del concepto erróneo",

@@ -4,6 +4,7 @@ import { useTheme } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AppModal from './AppModal';
 import { IMicroCoachMisconception } from '../api/Models/IMicroCoachMisconception';
 import { IQuestionStat } from '../api/Models/IMicroCoachSession';
@@ -160,9 +161,10 @@ function DetailContent({
         <ModalFooter>
           <ModalCtaButton
             disableElevation
+            endIcon={<ArrowForwardIcon />}
             onClick={() => onChooseActivity(misconception.id)}
           >
-            {t('misconceptionModal.chooseActivity')}
+            {t('misconceptionModal.nextSelectActivity')}
           </ModalCtaButton>
         </ModalFooter>
       </ModalBody>
