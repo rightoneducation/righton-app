@@ -101,6 +101,9 @@ function FileSlotCard({
 
   return (
     <UploadCard
+      // Side by side the row stretches both cards to the taller one; pinning
+      // the body to the bottom lines both up when one title wraps (QA #2979).
+      style={{ justifyContent: 'space-between' }}
       onDragOver={(event) => {
         event.preventDefault();
         setIsDragOver(true);
