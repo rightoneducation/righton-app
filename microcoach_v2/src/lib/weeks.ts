@@ -1,4 +1,5 @@
 import { Translate } from './activityMarks';
+import SCHOOL_WEEK_MONDAYS from './schoolWeekList';
 
 // Calendar weeks for the upload's Week field. A week is identified by its
 // Monday as a local `YYYY-MM-DD` string.
@@ -29,20 +30,13 @@ export function startOfWeek(date: Date): Date {
   return monday;
 }
 
-// The school year's numbered weeks, as the dashboard and upload label them:
-// Week 1 is the week of Aug 24 2026, Week 18 the week of Dec 21 (the last of
-// 2026). Extend these when the calendar runs past the end of the year.
+// Week numbers still count from the school year's Week 1, the week of Aug 24
+// 2026, so Home's "Week N" labels keep their numbering.
 const SCHOOL_YEAR_START = '2026-08-24';
-const SCHOOL_WEEK_COUNT = 18;
 
-/** Every school week's Monday, Week 1 first. */
+/** The weeks teachers can pick (configured in schoolWeekList), earliest first. */
 export function schoolWeeks(): string[] {
-  const first = fromKey(SCHOOL_YEAR_START);
-  return Array.from({ length: SCHOOL_WEEK_COUNT }, (unused, i) => {
-    const monday = new Date(first);
-    monday.setDate(first.getDate() + 7 * i);
-    return toKey(monday);
-  });
+  return [...SCHOOL_WEEK_MONDAYS];
 }
 
 /** 1-based. Days are counted rather than ms divided, so DST cannot skew it. */
@@ -57,11 +51,24 @@ export function schoolWeekNumber(key: string): number {
   return Math.floor(days / 7) + 1;
 }
 
-/** The school week containing `now`, clamped to Week 1 / the last week. */
+/**
+ * The listed week containing `now`, else null. The upload preselects it, and
+ * shows "Select a week" when there is none.
+ */
+export function listedWeekOf(now: Date = new Date()): string | null {
+  const monday = toKey(startOfWeek(now));
+  return schoolWeeks().includes(monday) ? monday : null;
+}
+
+/**
+ * Home's week: the listed week containing `now`; between listed weeks, the
+ * latest one before it; before the first, the first. Keys are `YYYY-MM-DD`, so
+ * they compare as strings.
+ */
 export function currentSchoolWeek(now: Date = new Date()): string {
   const weeks = schoolWeeks();
-  const index = schoolWeekNumber(toKey(startOfWeek(now))) - 1;
-  return weeks[Math.min(Math.max(index, 0), weeks.length - 1)];
+  const monday = toKey(startOfWeek(now));
+  return weeks.filter((week) => week <= monday).pop() ?? weeks[0];
 }
 
 /** Monday to Friday: "Oct 19-23", or "Sep 28 - Oct 2" across a month. */

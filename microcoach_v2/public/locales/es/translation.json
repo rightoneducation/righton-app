@@ -360,7 +360,7 @@
     "classPlaceholder": "Selecciona una clase",
     "noClasses": "Aún no hay clases",
     "week": "Semana",
-    "weekPlaceholder": "Selecciona la semana",
+    "weekPlaceholder": "Selecciona una semana",
     "weekOption": "Semana {{number}}: {{range}}",
     "uploadTitle": "Paso 2: Sube los archivos",
     "uploadSubtitle": "Sube ambos archivos para continuar",

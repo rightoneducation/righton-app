@@ -46,7 +46,7 @@ import {
   hasChosenActivity,
   stepCta,
 } from '../lib/flowProgress';
-import { currentSchoolWeek, formatSchoolWeek, schoolWeeks } from '../lib/weeks';
+import { currentSchoolWeek, formatWeekRange, schoolWeeks } from '../lib/weeks';
 import { withSelection } from '../lib/selectionParams';
 
 // Chips shown inline before the rest fold into "More".
@@ -322,7 +322,8 @@ export default function Dashboard({
                       >
                         {schoolWeeks().map((week) => (
                           <MenuItem key={week} value={week}>
-                            {formatSchoolWeek(week, t, i18n.language)}
+                            {/* Date ranges only, as in the upload (QA #2977). */}
+                            {formatWeekRange(week, i18n.language)}
                           </MenuItem>
                         ))}
                       </WeekSelect>
