@@ -10,6 +10,7 @@ import {
   MicroCoachDataStatus,
 } from './MicroCoachModels';
 import {
+  classroomList,
   combinedLoad,
   pastActivities,
   selectedClassId,
@@ -89,8 +90,26 @@ const twoClasses = {
   ]),
 };
 
+describe('classroomList', () => {
+  it('lists classes A-Z by name, not in the order they were added', () => {
+    const named = (id: string, name: string, createdAt: string) => ({
+      ...classroom(id, createdAt),
+      name,
+    });
+    const list = classroomList({
+      classrooms: byId([
+        named('j', 'Justice', '2026-09-01T00:00:00.000Z'),
+        named('h', 'Hope', '2026-09-02T00:00:00.000Z'),
+        named('d', 'Destiny', '2026-09-03T00:00:00.000Z'),
+        named('y', 'Joy', '2026-09-04T00:00:00.000Z'),
+      ]),
+    });
+    expect(list.map((c) => c.name)).toEqual(['Destiny', 'Hope', 'Joy', 'Justice']);
+  });
+});
+
 describe('selection', () => {
-  it('falls back to the first class added when none is selected', () => {
+  it('falls back to the first class A-Z when none is selected', () => {
     expect(selectedClassId(state(twoClasses))).toBe('c1');
   });
 

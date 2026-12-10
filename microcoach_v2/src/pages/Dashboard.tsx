@@ -66,8 +66,8 @@ export default function Dashboard({
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { userProfile } = useMicroCoachDataState();
-  // A-Z here only; the shared list stays in creation order (dev QA 2026-10-29).
-  const classList = [...classrooms.classrooms].sort((a, b) => a.name.localeCompare(b.name));
+  // A-Z, as the shared list now is (QA #2978).
+  const classList = classrooms.classrooms;
   const selectedClassId = classrooms.selectedClassroomId ?? '';
   const selectClass = classrooms.selectClassroom;
 
