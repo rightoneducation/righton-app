@@ -84,11 +84,15 @@ export function parseResults(buffer) {
   });
   if (!columns.length) throw new Error('parseResults: no question has an answer key');
 
+  // The printed headers count each confidence item too (questions 1, 3, 5...), so
+  // the questions are numbered 1..n in order (QA #2983). docxQuestion keeps the
+  // printed number: the document numbers them the same way, and checkAgreement
+  // and the re-score email match on it.
   const printedNumber = (col) => parseInt(String(header[col]).trim(), 10);
-  const questions = columns.map(({ col, key }) => {
+  const questions = columns.map(({ col, key }, i) => {
     const pct = parseFloat(String(percents[col] ?? ''));
     return {
-      questionNumber: printedNumber(col),
+      questionNumber: i + 1,
       docxQuestion: printedNumber(col),
       correctAnswer: key,
       classPercentCorrect: Number.isNaN(pct) ? 0 : pct,
@@ -101,7 +105,7 @@ export function parseResults(buffer) {
     if (!ref) return;
     const studentRef = parseInt(ref[1], 10);
 
-    const questionResponses = columns.map(({ col, confidenceCol, key }) => {
+    const questionResponses = columns.map(({ col, confidenceCol, key }, i) => {
       const cell = sheet[XLSX.utils.encode_cell({ r, c: col })];
       const letter = String(cell?.v ?? '').trim().toUpperCase();
       const fill = fillOf(cell);
@@ -110,7 +114,7 @@ export function parseResults(buffer) {
       }
       const isCorrect = fill === GREEN;
       return {
-        questionNumber: printedNumber(col),
+        questionNumber: i + 1,
         // A correct answer's letter is hidden; a red empty cell is a skipped question.
         response: isCorrect ? key : letter || null,
         isCorrect,

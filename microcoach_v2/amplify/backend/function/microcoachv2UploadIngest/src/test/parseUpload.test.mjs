@@ -26,9 +26,10 @@ test('Monday results: students, fills, confidence', { skip }, () => {
   assert.match(r.section, /Gambatte/);
   assert.equal(r.students.length, 28);
   assert.deepEqual(r.questions.map((q) => q.docxQuestion), [1, 3, 5, 7, 9, 11]);
-  // Numbered as printed, on the questions and on every student's answers.
-  assert.deepEqual(r.questions.map((q) => q.questionNumber), [1, 3, 5, 7, 9, 11]);
-  assert.deepEqual(r.students[0].questionResponses.map((q) => q.questionNumber), [1, 3, 5, 7, 9, 11]);
+  // Numbered 1..n, skipping the confidence items, on the questions and on every
+  // student's answers; docxQuestion keeps the printed number.
+  assert.deepEqual(r.questions.map((q) => q.questionNumber), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(r.students[0].questionResponses.map((q) => q.questionNumber), [1, 2, 3, 4, 5, 6]);
 
   // Green counts reproduce the report's own class percentages.
   r.questions.forEach((q, i) => {
@@ -137,7 +138,7 @@ test('Reflect with the same responses and key shows no change', { skip }, async 
   assert.equal(Math.round(average(afterScores.map((s) => s.questionsCorrectAfter)) * 10) / 10, 4);
 
   const q3 = result.questionResults[1];
-  assert.equal(q3.questionNumber, 3);
+  assert.equal(q3.questionNumber, 2);
   assert.equal(q3.percentCorrectBefore, 46.4);
   assert.equal(q3.percentCorrectAfter, 46.4);
   assert.match(q3.beforeQuestionText, /0\.125/);
@@ -162,6 +163,29 @@ test('Reflect refuses assessments it cannot compare', () => {
   }), /student responses/);
 });
 
+test('Reflect pairs on the paper number, so an MIU 1 numbered as printed still compares', () => {
+  // MIU 1 ingested when questions took their printed number (1, 3); MIU 2 numbered 1, 2.
+  const question = (questionNumber, docxQuestion) => ({
+    questionNumber,
+    docxQuestion,
+    questionText: `paper Q${docxQuestion}`,
+    answerChoices: [{ letter: 'A', content: 'a', isCorrect: true }],
+  });
+  const answered = (numbers) => [{
+    id: 'r1',
+    questionResponses: numbers.map((questionNumber) => ({ questionNumber, response: 'A', isCorrect: true })),
+  }];
+  const [result] = buildReflectionResults({
+    target: { misconceptionId: 'm' },
+    before: { assessment: { questions: [question(1, 1), question(3, 3)] }, responses: answered([1, 3]) },
+    after: { assessment: { questions: [question(1, 1), question(2, 3)] }, responses: answered([1, 2]) },
+  });
+  assert.deepEqual(result.questionResults.map((q) => q.questionNumber), [1, 2]);
+  assert.deepEqual(result.questionResults.map((q) => q.percentCorrectBefore), [100, 100]);
+  assert.deepEqual(result.questionResults.map((q) => q.percentCorrectAfter), [100, 100]);
+  assert.equal(result.questionResults[1].beforeQuestionText, 'paper Q3');
+});
+
 test('rows for Monday: ids from the upload, stats from the responses', { skip }, async () => {
   const results = parseResults(read(XLSX));
   const doc = await parseMiuDoc(read(DOCX), results.assessmentToken);
@@ -169,8 +193,9 @@ test('rows for Monday: ids from the upload, stats from the responses', { skip },
   const { assessment, responses, sessionFields } = buildRows(upload, results, doc, 'now');
 
   assert.equal(assessment.id, 'u1');
-  assert.equal(assessment.questions[2].questionNumber, 5);
-  assert.deepEqual(sessionFields.questionStats.map((q) => q.questionNumber), [1, 3, 5, 7, 9, 11]);
+  assert.equal(assessment.questions[2].questionNumber, 3);
+  assert.equal(assessment.questions[2].docxQuestion, 5);
+  assert.deepEqual(sessionFields.questionStats.map((q) => q.questionNumber), [1, 2, 3, 4, 5, 6]);
   assert.equal(responses.length, 28);
   assert.equal(new Set(responses.map((r) => r.id)).size, 28);
   assert.equal(sessionFields.ppqAssessmentId, 'u1');

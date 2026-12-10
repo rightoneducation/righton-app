@@ -60,10 +60,14 @@ export function buildReflectionResults({ target, before, after }) {
   if (!before.responses.length || !after.responses.length) {
     throw new Error('Reflect needs student responses on both assessments');
   }
-  const afterByNumber = new Map(after.assessment.questions.map((q) => [q.questionNumber, q]));
-  const beforeQuestions = [...before.assessment.questions].sort((a, b) => a.questionNumber - b.questionNumber);
+  // Paired on the printed (paper) number, which both uploads keep however
+  // questionNumber is assigned: an MIU 1 ingested while questions took their
+  // printed number still pairs with an MIU 2 numbered 1..n (QA #2983).
+  const paperNumber = (q) => q.docxQuestion ?? q.questionNumber;
+  const afterByNumber = new Map(after.assessment.questions.map((q) => [paperNumber(q), q]));
+  const beforeQuestions = [...before.assessment.questions].sort((a, b) => paperNumber(a) - paperNumber(b));
   if (beforeQuestions.length !== afterByNumber.size
-    || beforeQuestions.some((q) => !afterByNumber.has(q.questionNumber))) {
+    || beforeQuestions.some((q) => !afterByNumber.has(paperNumber(q)))) {
     throw new Error('MIU 1 and MIU 2 have different questions, so they cannot be compared');
   }
 
@@ -87,9 +91,10 @@ export function buildReflectionResults({ target, before, after }) {
       ...studentScores(afterRows, 'questionsCorrectAfter'),
     ],
     questionResults: beforeQuestions.map((b) => {
-      const a = afterByNumber.get(b.questionNumber);
+      const a = afterByNumber.get(paperNumber(b));
       return {
-        questionNumber: b.questionNumber,
+        // MIU 2's number: the latest upload's numbering is the one Reflect shows.
+        questionNumber: a.questionNumber,
         questionText: b.questionText,
         beforeQuestionText: b.questionText ?? null,
         afterQuestionText: a.questionText ?? null,
