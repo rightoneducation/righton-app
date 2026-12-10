@@ -247,6 +247,28 @@ export const continueTooltipSx = {
   arrow: { sx: { color: 'designSystem.surface.black' } },
 };
 
+// The Need help button's hover: steel blue with white copy. Figma (HOVER STATE):
+// a 228x52 rx 12 bubble, Rubik 14 on 18 lines, centred, wrapping to two lines
+// after "walkthrough"; its shadow is the frame's two drop shadows.
+export const helpTooltipSx = {
+  tooltip: {
+    sx: {
+      bgcolor: 'designSystem.surface.steelBlue',
+      color: 'designSystem.surface.white',
+      typography: 'rubikBody',
+      fontSize: '14px',
+      lineHeight: '18px',
+      textAlign: 'center',
+      maxWidth: 228,
+      borderRadius: '12px',
+      px: 2,
+      py: 1,
+      boxShadow: '0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15)',
+    },
+  },
+  arrow: { sx: { color: 'designSystem.surface.steelBlue' } },
+};
+
 /** The × that removes a picked file (Figma: a grey circled cross). */
 export const RemoveFileButton = styled(IconButton)(({ theme }) => ({
   padding: theme.sizing.space0,

@@ -10,6 +10,7 @@
   },
   "common": {
     "needHelp": "Need help",
+    "needHelpTooltip": "Watch a quick walkthrough before you upload",
     "overviewTitle": "Overview of MicroCoach",
     "closeOverview": "Close"
   },
