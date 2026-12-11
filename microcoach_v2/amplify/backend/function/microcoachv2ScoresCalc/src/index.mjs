@@ -33,7 +33,10 @@ import { matchByTitle } from './util/matchByTitle.mjs';
 // nodejs20 (Lambda) and 22 (local), which disagree on the import-attribute keyword.
 const rubric = JSON.parse(readFileSync(new URL('./misconceptionRubric.json', import.meta.url), 'utf8'));
 
-const MODEL = rubric.llm?.model ?? 'gpt-5-mini';
+const MODEL = rubric.llm?.model ?? 'gpt-5.4-mini';
+// gpt-5.4-mini's default reasoning effort is none, where gpt-5-mini reasoned by
+// default, so it is set on every call (2026-12-11: gpt-5-mini shut down).
+const REASONING_EFFORT = rubric.llm?.reasoningEffort ?? 'medium';
 const DEPTH_SAMPLES = Math.max(1, rubric.llm?.depthSamples ?? 1);
 // Depth calls this many levels apart or more are flagged (rubric llm.disagreementSpread).
 const DISAGREEMENT_SPREAD = rubric.llm?.disagreementSpread ?? 2;
@@ -186,6 +189,7 @@ export const handler = async (event) => {
     const judgeOnce = async () => {
       const completion = await openai.chat.completions.create({
         model: MODEL,
+        reasoning_effort: REASONING_EFFORT,
         store: false,
         messages: [
           { role: 'system', content: 'You are an expert K-12 math instructional coach. Output exclusively valid JSON.' },

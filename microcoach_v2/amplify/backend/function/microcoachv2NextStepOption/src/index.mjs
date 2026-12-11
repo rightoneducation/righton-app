@@ -88,7 +88,10 @@ const vco = nso.validator ?? {};
 const cdo = nso.closingDiscussion ?? {};
 const ws  = config?.writingStyle ?? {};
 const MODEL                          = nso.model ?? 'gpt-4o';
-const VALIDATOR_MODEL                = vco.model ?? 'gpt-5-mini';
+const VALIDATOR_MODEL                = vco.model ?? 'gpt-5.4-mini';
+// gpt-5.4-mini's default reasoning effort is none, where gpt-5-mini reasoned by
+// default, so it is set on every call (2026-12-11: gpt-5-mini shut down).
+const REASONING_EFFORT               = nso.reasoningEffort ?? 'medium';
 const VALIDATOR_SYSTEM_PROMPT        = vco.systemPrompt ?? 'You are a math accuracy reviewer. Output only valid JSON.';
 const DISCUSSION_MODEL        = cdo.model ?? MODEL;
 const REVIEW_MODEL            = cdo.reviewModel ?? VALIDATOR_MODEL;
@@ -574,7 +577,7 @@ export const handler = async (event) => {
     return { choices: [{ message: { content }, finish_reason: finishReason }], usage };
   };
   const timedCompletion = async (label, callParams) => {
-    const params = { ...callParams, store: false, max_completion_tokens: MAX_COMPLETION_TOKENS };
+    const params = { ...callParams, reasoning_effort: REASONING_EFFORT, store: false, max_completion_tokens: MAX_COMPLETION_TOKENS };
     const t0 = Date.now();
     const debugStream = input.debugStream === true;
     const progress = {

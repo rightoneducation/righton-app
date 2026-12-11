@@ -13,7 +13,7 @@
   },
   "nextStepOption": {
     "description": "microcoachNextStepOption — generates one classroom activity per format per misconception",
-    "model": "gpt-5-mini",
+    "model": "gpt-5.4-mini",
     "formatsToGenerate": [
       "small_group",
       "whole_class"

@@ -55,7 +55,10 @@ import {
 
 const config = JSON.parse(readFileSync(new URL('./util/config.json', import.meta.url), 'utf8'));
 const fmc = config.finalMathCorrect ?? {};
-const MODEL = fmc.model ?? 'gpt-5-mini';
+const MODEL = fmc.model ?? 'gpt-5.4-mini';
+// gpt-5.4-mini's default reasoning effort is none, where gpt-5-mini reasoned by
+// default, so it is set on every call (2026-12-11: gpt-5-mini shut down).
+const REASONING_EFFORT = fmc.reasoningEffort ?? 'medium';
 const SYSTEM_PROMPT = fmc.systemPrompt ?? 'You are a K-12 mathematics editor. Output only valid JSON.';
 
 const { env } = process;
@@ -271,6 +274,7 @@ async function structuredCall(label, prompt, schema, name) {
   const client = await openai();
   const completion = await client.chat.completions.create({
     model: MODEL,
+    reasoning_effort: REASONING_EFFORT,
     store: false,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },

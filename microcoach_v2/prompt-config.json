@@ -8,7 +8,7 @@
   },
   "analysis": {
     "description": "microcoachLLMAnalysis — identifies misconceptions from PPQ assessment data",
-    "model": "gpt-5-mini",
+    "model": "gpt-5.4-mini",
     "keyFindingsCount": {
       "min": 3,
       "max": 5
@@ -63,7 +63,7 @@
   },
   "nextStepOption": {
     "description": "microcoachv2NextStepOption — fills one selected Wave 2 activity template: the activity (why, before class, how to run it, the template artifact), then its closing discussion, then an accuracy review of that discussion",
-    "model": "gpt-5-mini",
+    "model": "gpt-5.4-mini",
     "maxDurationMinutes": 15,
     "targetDurationMinutes": 12,
     "activitySteps": {
@@ -85,15 +85,15 @@
       "discussion": "3-5 min"
     },
     "closingDiscussion": {
-      "model": "gpt-5-mini",
-      "reviewModel": "gpt-5-mini",
+      "model": "gpt-5.4-mini",
+      "reviewModel": "gpt-5.4-mini",
       "questionCount": 3,
       "watchFors": {
         "min": 1,
         "max": 3
       },
       "note": "Written by its own call from the instructional need and the finished artifact, takeaway first (the doc's need → takeaway → questions + Watch for order), then reviewed by reviewModel against the doc's accuracy and coherence check. The guidance text itself lives in activityLibrary.json designGuidance.",
-      "reviewModelNote": "gpt-5-mini, not the o3-mini the problem validators use: on 2026-10-08 o3-mini passed a discussion answer claiming that multiplying only one side of an equation can preserve equality. Switched with the user's approval."
+      "reviewModelNote": "gpt-5.4-mini since 2026-12-11 (user-approved; OpenAI shut down gpt-5-mini that day, reasoningEffort medium). Before that gpt-5-mini, not the o3-mini the problem validators use: on 2026-10-08 o3-mini passed a discussion answer claiming that multiplying only one side of an equation can preserve equality. Switched with the user's approval."
     },
     "allowedDurationBuckets": [
       {
@@ -200,7 +200,7 @@
   },
   "genMisconception": {
     "description": "microcoachv2LLMGenMisconception — generates the per-distractor 'mistake this option captures' text when the PPQ source document has no Distractors column. Consumed by microcoachv2LLMAnalysis via answerChoices[].text.",
-    "model": "gpt-5-mini",
+    "model": "gpt-5.4-mini",
     "maxWordsPerText": 25,
     "styleExamples": [
       "Chose graph with slope of -6 (did not convert to slope-intercept)",
@@ -212,7 +212,7 @@
   },
   "genInstrNeed": {
     "description": "microcoachv2LLMGenInstrNeed — Wave 2 intermediate step: from a prioritized misconception + student evidence, states what students most need to understand, examine, or do next mathematically. Internal reasoning step that will drive template selection; surfaced in /preview only for now.",
-    "model": "gpt-5-mini",
+    "model": "gpt-5.4-mini",
     "maxSentences": 3,
     "needKinds": [
       "locating and understanding the first point where valid reasoning breaks down",

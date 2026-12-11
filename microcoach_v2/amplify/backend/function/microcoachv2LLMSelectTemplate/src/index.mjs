@@ -48,7 +48,10 @@ import config from './util/config.json' assert { type: 'json' };
 import { streamedCompletion } from './util/debugStream.mjs';
 
 const sc = config?.selectTemplate ?? {};
-const MODEL = sc.model ?? 'gpt-5-mini';
+const MODEL = sc.model ?? 'gpt-5.4-mini';
+// gpt-5.4-mini's default reasoning effort is none, where gpt-5-mini reasoned by
+// default, so it is set on every call (2026-12-11: gpt-5-mini shut down).
+const REASONING_EFFORT = sc.reasoningEffort ?? 'medium';
 const TOP_N = 2; // the maximum, not a quota — fewer is a valid answer
 const FIT = sc.instructionalFit ?? {};
 const FIT_THRESHOLD = FIT.threshold ?? 2;
@@ -319,6 +322,7 @@ export const handler = async (event) => {
 
     const params = {
       model: MODEL,
+      reasoning_effort: REASONING_EFFORT,
       store: false,
       messages: [
         { role: 'system', content: 'You are an expert K-12 math instructional coach. Output exclusively valid JSON.' },

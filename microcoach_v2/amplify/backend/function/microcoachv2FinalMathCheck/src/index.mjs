@@ -56,7 +56,7 @@ import { summarize, describeError, parseOutput, checkItems } from './util/result
 
 const config = JSON.parse(readFileSync(new URL('./util/config.json', import.meta.url), 'utf8'));
 const fmc = config.finalMathCheck ?? {};
-const MODEL = fmc.model ?? 'gpt-5-mini';
+const MODEL = fmc.model ?? 'gpt-5.4-mini';
 // Without this the model answers with no reasoning at all (0 reasoning tokens on the 2026-11-16 run).
 const REASONING_EFFORT = fmc.reasoningEffort ?? 'medium';
 const SYSTEM_PROMPT = fmc.systemPrompt ?? 'You are a K-12 math accuracy reviewer. Output only valid JSON.';
