@@ -174,7 +174,8 @@
     }
   },
   "llm": {
-    "model": "gpt-5-mini",
+    "model": "gpt-5.4-mini",
+    "reasoningEffort": "medium",
     "depthSamples": 3,
     "disagreementSpread": 2,
     "disagreementSpreadNote": "Added 2026-11-02. When the depth calls for one misconception span this many levels or more (e.g. 1, 0, 3), it is flagged as a depth disagreement and every call's justification is kept, so the split can be read rather than only resolved by the middle value. Recorded, not scored: the ranking still uses the middle value.",

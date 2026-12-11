@@ -104,6 +104,7 @@ const PATTERN_BACKDROP_SCREENS = new Set<ScreenType>([
   ScreenType.MY_ACTIVITY,
   ScreenType.UPLOAD_MIU,
   ScreenType.UPLOAD_REASSESS,
+  ScreenType.REFLECT,
   // Login and the sign-up wizard (every /signup step is ScreenType.SIGNUP).
   ScreenType.LOGIN,
   ScreenType.PASSWORDRESET,

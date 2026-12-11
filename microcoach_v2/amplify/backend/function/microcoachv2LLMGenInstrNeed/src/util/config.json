@@ -9,7 +9,8 @@
   "genInstrNeed": {
     "description": "microcoachv2LLMGenInstrNeed — for each misconception from microcoachv2LLMGenMisconception (scored and ranked by microcoachv2ScoresCalc), states the instructional need (what students most need to understand, examine, or do next mathematically) and the rationale built from the classroom evidence. Internal reasoning step that drives template selection; not teacher-facing.",
     "canonical": "The need definition, mightInclude list and worked example mirror microcoachv2ScoresCalc/src/activityRubric.json → instructionalNeed (Wave 2 doc §3b). That file is canonical; keep this block in sync.",
-    "model": "gpt-5-mini",
+    "model": "gpt-5.4-mini",
+    "reasoningEffort": "medium",
     "maxSentences": 3,
     "mightInclude": [
       "locating and understanding the first point where valid reasoning breaks down",

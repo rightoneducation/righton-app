@@ -11,7 +11,7 @@ import {
   HandoutHeader,
   HandoutProps,
   HowToRun,
-  Mark,
+  TextWithMark,
   m,
 } from '../handoutParts';
 
@@ -68,6 +68,7 @@ const s = {
   },
   chip: {
     alignSelf: 'flex-start' as const,
+    flexShrink: 0,
     fontSize: 5,
     backgroundColor: '#F4F5F7',
     borderWidth: 0.5,
@@ -76,7 +77,7 @@ const s = {
     paddingVertical: 2,
     paddingHorizontal: 3,
   },
-  workText: { flex: 1, fontSize: 5.2, lineHeight: 1.3 },
+  workText: { fontSize: 5.2, lineHeight: 1.3 },
   note: {
     flex: 1,
     borderWidth: 0.6,
@@ -87,6 +88,21 @@ const s = {
   },
   noteText: { fontSize: 4.6, lineHeight: 1.3 },
   evidence: { backgroundColor: pdfColors.sky, borderColor: pdfColors.accent },
+  stages: { marginBottom: 8 },
+  stagesHeading: { fontSize: 8.2, marginTop: 2, marginBottom: 5 },
+  stageAnswer: {
+    backgroundColor: pdfColors.sky,
+    borderRadius: 3,
+    padding: 3,
+    marginTop: 3,
+  },
+  writeSpace: {
+    minHeight: 44,
+    borderWidth: 0.6,
+    borderColor: '#DFE3F0',
+    borderRadius: 3,
+    marginTop: 4,
+  },
 };
 
 function Instructions({
@@ -185,20 +201,22 @@ function Example({
               <Text style={[s.chip, isTeacher ? {} : { fontSize: 5.8 }]}>
                 {t('activityDetail.stepNumber', { number: index + 1 })}
               </Text>
-              <Text
+              <TextWithMark
                 style={[
                   s.workText,
                   isTeacher ? {} : { fontSize: 6 },
                   evidence ? { fontWeight: 700 } : {},
                 ]}
+                mark={
+                  isTeacher &&
+                  !hasNotes &&
+                  (line.status === 'CORRECT' || line.status === 'INCORRECT')
+                    ? line.status
+                    : null
+                }
               >
                 {m(isTeacher ? line.text : studentWorkText(line.text))}
-              </Text>
-              {isTeacher &&
-                !hasNotes &&
-                (line.status === 'CORRECT' || line.status === 'INCORRECT') && (
-                  <Mark kind={line.status} />
-                )}
+              </TextWithMark>
             </View>
             <View
               style={[
@@ -238,6 +256,59 @@ function Example({
   );
 }
 
+// The investigation stages under each example, as on the Facilitate screen
+// (FacilitatePanels MathDetectivePanel): the teacher copy adds each potential
+// answer, the student copy leaves room to write.
+function Stages({
+  example,
+  isTeacher,
+  t,
+}: {
+  example: IMathDetectiveExample;
+  isTeacher: boolean;
+  t: HandoutProps['t'];
+}) {
+  if (example.stages.length === 0) return null;
+  const copy = 'activityFlow.facilitate.detective';
+  return (
+    <View style={[s.stages, isTeacher ? {} : { paddingHorizontal: 8 }]}>
+      <Text
+        style={[s.stagesHeading, isTeacher ? {} : { fontSize: 10 }]}
+        minPresenceAhead={60}
+      >
+        <Text style={{ fontWeight: 600 }}>
+          {t(
+            `${copy}.${isTeacher ? 'stagesTitleTeacher' : 'stagesTitleStudent'}`,
+          )}{' '}
+        </Text>
+        {t(
+          `${copy}.${isTeacher ? 'stagesSubtitleTeacher' : 'stagesSubtitleStudent'}`,
+        )}
+      </Text>
+      {example.stages.map((stage) => (
+        <View key={stage.kind} style={s.instruction} wrap={false}>
+          <Text style={s.instructionTitle}>
+            {t(`activityFlow.facilitate.stage.${stage.kind}`)}
+          </Text>
+          <Text style={[s.body, isTeacher ? {} : { fontSize: 8 }]}>
+            {m(stage.ask)}
+          </Text>
+          {isTeacher ? (
+            <View style={s.stageAnswer}>
+              <Text style={[s.body, { fontWeight: 600 }]}>
+                {t(`${copy}.potentialAnswer`)}
+              </Text>
+              <Text style={s.body}>{m(stage.answer)}</Text>
+            </View>
+          ) : (
+            <View style={s.writeSpace} />
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export default function MathDetectiveHandout({
   content,
   template,
@@ -271,13 +342,15 @@ export default function MathDetectiveHandout({
           </Text>
         )}
         {facilitate.examples.map((example, index) => (
-          <Example
-            key={example.prompt}
-            example={example}
-            number={index + 1}
-            isTeacher={isTeacher}
-            t={t}
-          />
+          <React.Fragment key={example.prompt}>
+            <Example
+              example={example}
+              number={index + 1}
+              isTeacher={isTeacher}
+              t={t}
+            />
+            <Stages example={example} isTeacher={isTeacher} t={t} />
+          </React.Fragment>
         ))}
       </Page>
     </Document>

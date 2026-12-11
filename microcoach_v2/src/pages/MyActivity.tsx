@@ -11,6 +11,7 @@ import { IMicroCoachActivity } from '../api/Models/IMicroCoachActivity';
 import { IMicroCoachMisconception } from '../api/Models/IMicroCoachMisconception';
 import { MicroCoachDataStatus } from '../lib/MicroCoachModels';
 import { activityTemplateCopy } from '../lib/activityTemplates';
+import activityTimeRange from '../lib/activityTimeRange';
 import {
   CardAction,
   DurationChip,
@@ -57,9 +58,7 @@ function SavedActivityCard({
   const navigate = useNavigate();
   const toFlow = useSelectionPath();
   const template = activityTemplateCopy(activity.activityType, t);
-  // The doc's timing range ("10–15 min") when the pipeline stored one; older
-  // activities keep their exact minutes.
-  const durationLabel = activity.content?.durations.classRange ?? activity.durationLabel;
+  const durationLabel = activityTimeRange(activity.content);
   const skillCode = misconception.skillContext?.focusSkill.code ?? null;
 
   return (

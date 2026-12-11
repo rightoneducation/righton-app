@@ -21,7 +21,7 @@ import {
   UploadStepProps,
   isFileReady,
 } from '../lib/UploadModels';
-import { formatSchoolWeek, schoolWeeks } from '../lib/weeks';
+import { formatWeekRange, schoolWeeks } from '../lib/weeks';
 import { PromptIconTile } from '../lib/styledcomponents/ActivityDetailStyledComponents';
 import { SignUpCta } from '../lib/styledcomponents/SignUpStyledComponents';
 import {
@@ -101,6 +101,9 @@ function FileSlotCard({
 
   return (
     <UploadCard
+      // Side by side the row stretches both cards to the taller one; pinning
+      // the body to the bottom lines both up when one title wraps (QA #2979).
+      style={{ justifyContent: 'space-between' }}
       onDragOver={(event) => {
         event.preventDefault();
         setIsDragOver(true);
@@ -341,15 +344,17 @@ export default function UploadMiu({
                     value={upload.weekStart}
                     displayEmpty
                     onChange={(event) => actions.setWeek(event.target.value)}
+                    // Date ranges only: pilot weeks don't match schools' own
+                    // week numbers (QA #2977).
                     renderValue={(value) =>
                       value
-                        ? formatSchoolWeek(value, t, i18n.language, 'upload.weekOption')
+                        ? formatWeekRange(value, i18n.language)
                         : t('upload.weekPlaceholder')
                     }
                   >
                     {schoolWeeks().map((week) => (
                       <MenuItem key={week} value={week}>
-                        {formatSchoolWeek(week, t, i18n.language, 'upload.weekOption')}
+                        {formatWeekRange(week, i18n.language)}
                       </MenuItem>
                     ))}
                   </SetupSelect>

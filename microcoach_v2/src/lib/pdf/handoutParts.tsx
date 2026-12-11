@@ -13,6 +13,7 @@ import { GroupingKind, IActivityContent } from '../ActivityContentModels';
 import { WorkStatus } from '../PipelineModels';
 import { IActivityTemplateCopy } from '../activityTemplates';
 import { Translate } from '../activityMarks';
+import activityTimeRange from '../activityTimeRange';
 import mathText from '../mathText';
 import { pdfColors, pdfStyles } from './pdfTheme';
 import handoutBookIcon from '../../images/handoutBookIcon.png';
@@ -305,6 +306,7 @@ export function HowToRun({
   t: Translate;
   compact?: boolean;
 }) {
+  const timeRange = activityTimeRange(content);
   const half = Math.ceil(content.howToRun.length / 2);
   const columns = [
     content.howToRun.slice(0, half),
@@ -335,7 +337,7 @@ export function HowToRun({
             {t('activityFlow.facilitate.subtitle')}
           </Text>
         </View>
-        <Text style={styles.duration}>{content.durations.facilitate}</Text>
+        {timeRange && <Text style={styles.duration}>{timeRange}</Text>}
       </View>
       <View
         style={[styles.runColumns, compact ? { gap: 24, marginTop: 10 } : {}]}
@@ -630,24 +632,76 @@ const MARK = 10;
 /** A check or a cross after a step. */
 export function Mark({ kind }: { kind: 'CORRECT' | 'INCORRECT' }) {
   const stroke = kind === 'CORRECT' ? pdfColors.success : pdfColors.errorStroke;
+  // flexShrink 0: squeezed, the box would shrink while the icon still draws
+  // at full size, over the text beside it (#2987).
   return (
-    <Svg width={MARK} height={MARK} viewBox="0 0 10 10">
-      {kind === 'CORRECT' ? (
-        <Path
-          d="M2 5.2 L4.2 7.4 L8 2.8"
-          stroke={stroke}
-          strokeWidth={1.4}
-          fill="none"
-        />
-      ) : (
-        <Path
-          d="M2.5 2.5 L7.5 7.5 M7.5 2.5 L2.5 7.5"
-          stroke={stroke}
-          strokeWidth={1.4}
-          fill="none"
-        />
+    <View style={{ flexShrink: 0, marginLeft: 3 }}>
+      <Svg width={MARK} height={MARK} viewBox="0 0 10 10">
+        {kind === 'CORRECT' ? (
+          <Path
+            d="M2 5.2 L4.2 7.4 L8 2.8"
+            stroke={stroke}
+            strokeWidth={1.4}
+            fill="none"
+          />
+        ) : (
+          <Path
+            d="M2.5 2.5 L7.5 7.5 M7.5 2.5 L2.5 7.5"
+            stroke={stroke}
+            strokeWidth={1.4}
+            fill="none"
+          />
+        )}
+      </Svg>
+    </View>
+  );
+}
+
+// The X's slot: its 10pt plus Mark's 3pt gap from the text.
+const MARK_SLOT = MARK + 3;
+
+// A View's style (one or a list), which a Text also takes.
+type PdfStyle = NonNullable<React.ComponentProps<typeof View>['style']>;
+
+/**
+ * A step's text with its check or cross straight after it (#2987). react-pdf
+ * wraps shrinking text at the wrong width, so the text sits in a fixed-width
+ * box that keeps a slot for the mark: short text ends with the mark beside it,
+ * long text wraps before the slot instead of running under the mark or out of
+ * the row. Without a mark it is the text alone, filling the row.
+ */
+export function TextWithMark({
+  style,
+  mark,
+  children,
+}: {
+  style: PdfStyle;
+  mark: 'CORRECT' | 'INCORRECT' | null;
+  children: React.ReactNode;
+}) {
+  return (
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingRight: mark ? MARK_SLOT : 0,
+      }}
+    >
+      <Text
+        style={[
+          ...(Array.isArray(style) ? style : [style]),
+          { flexShrink: 1, maxWidth: '100%' },
+        ]}
+      >
+        {children}
+      </Text>
+      {mark && (
+        <View style={{ marginRight: -MARK_SLOT }}>
+          <Mark kind={mark} />
+        </View>
       )}
-    </Svg>
+    </View>
   );
 }
 

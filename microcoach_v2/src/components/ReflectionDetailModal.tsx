@@ -2,8 +2,10 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { alpha, useTheme } from '@mui/material/styles';
 import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import AppModal from './AppModal';
@@ -11,6 +13,8 @@ import MathTypography from './MathTypography';
 import type { IMicroCoachReflectionAnswerResult } from '../api/Models/IMicroCoachSession';
 import { IImplementedActivity } from '../lib/PipelineModels';
 import { ScreenSize } from '../lib/MicroCoachModels';
+import { ccssDomainName } from '../lib/ccssDomains';
+import { continueTooltipSx } from '../lib/styledcomponents/UploadStyledComponents';
 import {
   AnswerDistribution,
   AnswerResponse,
@@ -62,6 +66,9 @@ interface ResponseRowProps {
   answers: IMicroCoachReflectionAnswerResult[];
   screenSize: ScreenSize;
 }
+
+// Long enough to read a domain name after a tap (as on Related Skills).
+const TOOLTIP_TOUCH_HOLD_MS = 3000;
 
 function ResponseRow({
   label,
@@ -342,9 +349,43 @@ export default function ReflectionDetailModal({
                         <AssessmentQuestionRow>
                           {Array.from(new Set([question.beforeStandard, question.afterStandard]))
                             .filter((standard): standard is string => !!standard)
-                            .map((standard) => (
-                              <ReflectSkillCodeChip key={standard}>{standard}</ReflectSkillCodeChip>
-                            ))}
+                            .map((standard) => {
+                              // The ⓘ names the code's domain on hover or tap, as
+                              // on Related Skills (QA #2982). Inline style: the
+                              // chip is shared with the Reflect cards.
+                              const domain = ccssDomainName(standard);
+                              return (
+                                <ReflectSkillCodeChip
+                                  key={standard}
+                                  style={
+                                    domain
+                                      ? { display: 'inline-flex', alignItems: 'center', paddingLeft: 0 }
+                                      : undefined
+                                  }
+                                >
+                                  {domain && (
+                                    <Tooltip
+                                      title={domain}
+                                      placement="bottom"
+                                      arrow
+                                      enterTouchDelay={0}
+                                      leaveTouchDelay={TOOLTIP_TOUCH_HOLD_MS}
+                                      slotProps={continueTooltipSx}
+                                    >
+                                      <IconButton
+                                        size="small"
+                                        aria-label={t('misconceptionModal.domainTooltipLabel', { code: standard })}
+                                        // Hover/focus shows the tooltip; there is nothing to click.
+                                        sx={{ color: 'inherit', cursor: 'default' }}
+                                      >
+                                        <InfoOutlinedIcon sx={{ fontSize: 16 }} />
+                                      </IconButton>
+                                    </Tooltip>
+                                  )}
+                                  {standard}
+                                </ReflectSkillCodeChip>
+                              );
+                            })}
                         </AssessmentQuestionRow>
                       )}
                       <AssessmentResponseList>

@@ -88,7 +88,10 @@ const vco = nso.validator ?? {};
 const cdo = nso.closingDiscussion ?? {};
 const ws  = config?.writingStyle ?? {};
 const MODEL                          = nso.model ?? 'gpt-4o';
-const VALIDATOR_MODEL                = vco.model ?? 'gpt-5-mini';
+const VALIDATOR_MODEL                = vco.model ?? 'gpt-5.4-mini';
+// gpt-5.4-mini's default reasoning effort is none, where gpt-5-mini reasoned by
+// default, so it is set on every call (2026-12-11: gpt-5-mini shut down).
+const REASONING_EFFORT               = nso.reasoningEffort ?? 'medium';
 const VALIDATOR_SYSTEM_PROMPT        = vco.systemPrompt ?? 'You are a math accuracy reviewer. Output only valid JSON.';
 const DISCUSSION_MODEL        = cdo.model ?? MODEL;
 const REVIEW_MODEL            = cdo.reviewModel ?? VALIDATOR_MODEL;
@@ -267,7 +270,7 @@ const parseMaybe = (raw, fallback) => {
 // ── Prompt pieces ─────────────────────────────────────────────────────────────
 
 const MATH_FORMATTING = `## Math formatting
-Use LaTeX for every mathematical expression: $...$ inline, $$...$$ for a standalone equation. Never use Unicode math symbols (≤ ≥ ≠ × ÷ √ π ½ ²) anywhere, inside the delimiters included, never a \\u escape such as \\u2265, and never caret/underscore notation outside the delimiters. Fractions are $\\frac{a}{b}$, inequalities $\\leq$ / $\\geq$ / $\\neq$, multiplication $\\times$. Every $...$ holds the math it stands for: never leave one empty, e.g. "$>$ versus $\\geq$", not "$>$ versus $$". Write each command with ONE backslash: never \\\\ (a line break) or \\  (a forced space), and never a placeholder symbol such as \\square or \\Box — write the real symbol or words instead. Never \\textgreater or \\textless: write $>$ and $<$. Keep a whole expression inside one pair of delimiters, never split around punctuation: $(x, y)$, not $($x$, $y$)$. Plain prose stays plain English — only the math goes inside delimiters. When words name a side of one line, say above or below (for a non-vertical line), or name the inequality or a test point. Never use right, left or diagonal words such as upper-left for the side of one line.`;
+Use LaTeX for every mathematical expression: $...$ inline, $$...$$ for a standalone equation. Never use Unicode math symbols (≤ ≥ ≠ × ÷ √ π ½ ²) anywhere, inside the delimiters included, never a \\u escape such as \\u2265, and never caret/underscore notation outside the delimiters. Fractions are $\\frac{a}{b}$, inequalities $\\leq$ / $\\geq$ / $\\neq$, multiplication $\\times$. Every $...$ holds the math it stands for: never leave one empty, e.g. "$>$ versus $\\geq$", not "$>$ versus $$". Write each command with ONE backslash: never \\\\ (a line break) or \\  (a forced space), and never a placeholder symbol such as \\square or \\Box — write the real symbol or words instead. Never \\textgreater or \\textless: write $>$ and $<$. Keep a whole expression inside one pair of delimiters, never split around punctuation: $(x, y)$, not $($x$, $y$)$. Plain prose stays plain English — only the math goes inside delimiters. When words name a side of one line, say above or below (for a non-vertical line), or name the inequality or a test point. Never use right, left or diagonal words such as upper-left for the side of one line. Write a range of numbers in plain text with an en dash and no spaces: "3–4 students", "10–15 minutes" — never two numbers side by side with only a space between them, such as "3 4 students".`;
 
 function renderNeed(misconception) {
   const need = misconception.instructionalNeed;
@@ -574,7 +577,7 @@ export const handler = async (event) => {
     return { choices: [{ message: { content }, finish_reason: finishReason }], usage };
   };
   const timedCompletion = async (label, callParams) => {
-    const params = { ...callParams, store: false, max_completion_tokens: MAX_COMPLETION_TOKENS };
+    const params = { ...callParams, reasoning_effort: REASONING_EFFORT, store: false, max_completion_tokens: MAX_COMPLETION_TOKENS };
     const t0 = Date.now();
     const debugStream = input.debugStream === true;
     const progress = {

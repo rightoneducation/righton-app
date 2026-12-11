@@ -8,7 +8,8 @@
   },
   "genMisconception": {
     "description": "microcoachv2LLMGenMisconception — extracts the misconceptions behind a PPQ's wrong answer options from the question stems, option content and response counts. New documents carry no Distractors column, so this mapping is generated rather than read. Output is recorded for review; not yet consumed downstream.",
-    "model": "gpt-5-mini",
+    "model": "gpt-5.4-mini",
+    "reasoningEffort": "medium",
     "maxWordsPerText": 25,
     "styleExamples": [
       "Added exponents when multiplying powers with different bases",

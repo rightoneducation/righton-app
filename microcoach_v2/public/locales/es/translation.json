@@ -10,7 +10,8 @@
   },
   "common": {
     "needHelp": "¿Necesita ayuda?",
-    "overviewTitle": "Descripción general de MicroCoach",
+    "needHelpTooltip": "Vea un recorrido rápido antes de subir sus archivos",
+    "overviewTitle": "Primeros pasos con MicroCoach",
     "closeOverview": "Cerrar"
   },
   "flowNav": {
@@ -56,7 +57,7 @@
   },
   "misconceptionModal": {
     "close": "Cerrar",
-    "chooseActivity": "Elegir actividad",
+    "nextSelectActivity": "Siguiente: Seleccionar actividad",
     "noStudentWork": "Las respuestas de los estudiantes para este concepto erróneo aún no están disponibles.",
     "noSkillContext": "Las destrezas relacionadas con este concepto erróneo aún no están disponibles.",
     "title": "Detalles del concepto erróneo",
@@ -124,7 +125,7 @@
   "seeItInAction": {
     "title": "Véalo en acción",
     "lead": "¿Es nuevo en MicroCoach?",
-    "body": "Vea este breve recorrido para aprender a subir sus archivos, identificar patrones de conceptos erróneos y avanzar con los próximos pasos."
+    "body": "Vea este breve recorrido para descubrir cómo puede usar MicroCoach para identificar patrones de conceptos erróneos y avanzar con los próximos pasos."
   },
   "howItWorks": {
     "title": "Cómo funciona",
@@ -359,14 +360,14 @@
     "classPlaceholder": "Selecciona una clase",
     "noClasses": "Aún no hay clases",
     "week": "Semana",
-    "weekPlaceholder": "Selecciona la semana",
+    "weekPlaceholder": "Selecciona una semana",
     "weekOption": "Semana {{number}}: {{range}}",
     "uploadTitle": "Paso 2: Sube los archivos",
     "uploadSubtitle": "Sube ambos archivos para continuar",
     "exemplar": "Claves de respuestas MIU",
-    "exemplarNote": "· Pasos de solución y justificación de distractores",
+    "exemplarNote": "· Respuestas correctas",
     "responses": "Respuestas MIU",
-    "responsesNote": "· Trabajo calificado de toda la clase",
+    "responsesNote": "· Respuestas calificadas de los estudiantes",
     "dropHint": "Sube un archivo o arrástralo y suéltalo aquí",
     "formatDocx": "Formato .docx · hasta 5MB",
     "formatXlsx": "Formato .xlsx · hasta 5MB",
@@ -478,7 +479,6 @@
     "improvementSummary": "Mejora de {{improvement}} puntos porcentuales, con {{students}} estudiantes mostrando mejora.",
     "percentCorrect": "{{percent}}%",
     "percentagePointGain": "+{{improvement}} puntos porcentuales",
-    "averageQuestionsGain": "{{change}} preguntas correctas en promedio",
     "noChange": "Sin cambios"
   },
   "activityList": {

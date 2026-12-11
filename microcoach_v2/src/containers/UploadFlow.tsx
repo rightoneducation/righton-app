@@ -24,7 +24,7 @@ import {
   isFileReady,
   validateUploadFile,
 } from '../lib/UploadModels';
-import { currentSchoolWeek, formatSchoolWeek, schoolWeeks } from '../lib/weeks';
+import { formatSchoolWeek, listedWeekOf, schoolWeeks } from '../lib/weeks';
 import { sessionForWeek, sessionWeek } from '../lib/flowProgress';
 import { classSessions } from '../lib/selectors';
 import { setSelectionParams } from '../lib/selectionParams';
@@ -95,10 +95,12 @@ export default function UploadFlow({
       kind === AssessmentType.POST_PPQ && selectedSession
         ? sessionWeek(selectedSession)
         : null;
-    const initialWeek = [passedWeek, sessionsWeek].find(
+    // Else this week, if it is listed; else none, and the field reads "Select
+    // a week" (QA #2977).
+    const initialWeek = [passedWeek, sessionsWeek, listedWeekOf()].find(
       (week): week is string => !!week && schoolWeeks().includes(week),
     );
-    return emptyUploadState(initialWeek ?? currentSchoolWeek());
+    return emptyUploadState(initialWeek ?? '');
   });
   const classId = classrooms.selectedClassroomId ?? '';
 

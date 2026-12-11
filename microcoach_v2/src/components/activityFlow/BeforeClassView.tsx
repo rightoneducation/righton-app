@@ -5,10 +5,7 @@ import { IActivityContent } from '../../lib/ActivityContentModels';
 import MathTypography from '../MathTypography';
 import { GroupingSequenceChips } from '../GroupingChips';
 import { ReviewSlot } from './ReviewSlot';
-import {
-  DurationChip,
-  StepBadge,
-} from '../../lib/styledcomponents/ChooseActivityStyledComponents';
+import { StepBadge } from '../../lib/styledcomponents/ChooseActivityStyledComponents';
 import {
   Checklist,
   ChecklistItem,
@@ -45,7 +42,6 @@ export default function BeforeClassView({ content }: BeforeClassViewProps) {
               {t('activityFlow.beforeClass.subtitle')}
             </Typography>
           </FlowCardTitle>
-          <DurationChip>{content.durations.beforeClass}</DurationChip>
         </FlowCardHeader>
         <Checklist>
           {content.beforeClass.steps.map((step, index) => (

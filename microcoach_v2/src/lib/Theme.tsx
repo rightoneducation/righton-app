@@ -147,12 +147,8 @@ const designSystemColors = {
     // status.lightGreen at 50% over white — the "Matches" representation card.
     successTint: '#F6FFF1',
     // Reflect score comparison: Figma uses this darker green for the after
-    // score and its 20%-over-white composite for the average-gain chip.
+    // score. A regression uses the existing needs-support orange.
     reflectionImprovement: '#199072',
-    reflectionImprovementTint: '#D1E9E2',
-    // Reflect regression: the after score uses the existing needs-support
-    // orange, while this pale composite keeps the change chip readable.
-    reflectionDeclineTint: '#FADFD6',
   },
   // The plotted graph inside a representation card. Charts are their own
   // surface with their own legibility needs — same reason `gradients` is

@@ -37,7 +37,10 @@ import config from './util/config.json' assert { type: 'json' };
 
 const gc = config?.genMisconception ?? {};
 const ws = config?.writingStyle ?? {};
-export const MODEL   = gc.model ?? 'gpt-5-mini';
+export const MODEL   = gc.model ?? 'gpt-5.4-mini';
+// gpt-5.4-mini's default reasoning effort is none, where gpt-5-mini reasoned by
+// default, so it is set on every call (2026-12-11: gpt-5-mini shut down).
+const REASONING_EFFORT = gc.reasoningEffort ?? 'medium';
 const MAX_WORDS      = gc.maxWordsPerText ?? 25;
 const STYLE_EXAMPLES = gc.styleExamples ?? [];
 
@@ -547,6 +550,7 @@ export const handler = async (event) => {
     try {
       completion = await openai.chat.completions.create({
         model: MODEL,
+        reasoning_effort: REASONING_EFFORT,
         store: false,
         messages: [
           { role: 'system', content: 'You are an expert K-12 math instructional coach. Output exclusively valid JSON.' },

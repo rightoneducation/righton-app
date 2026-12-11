@@ -7,6 +7,7 @@ import MathTypography from '../MathTypography';
 import { GroupingOptions } from '../GroupingChips';
 import { ISpotTheSlipFacilitate } from '../../lib/ActivityContentModels';
 import formatStepAnnotation from '../../lib/activityMarks';
+import activityTimeRange from '../../lib/activityTimeRange';
 import { DurationChip } from '../../lib/styledcomponents/ChooseActivityStyledComponents';
 import {
   StepChip,
@@ -179,6 +180,7 @@ export default function FacilitateView({
   const { t } = useTranslation();
   const { howToRun } = content;
   const runTitleId = React.useId();
+  const timeRange = activityTimeRange(content);
 
   return (
     <PhaseCards>
@@ -192,7 +194,7 @@ export default function FacilitateView({
               {t('activityFlow.facilitate.subtitle')}
             </Typography>
           </FlowCardTitle>
-          <DurationChip>{content.durations.facilitate}</DurationChip>
+          {timeRange && <DurationChip>{timeRange}</DurationChip>}
         </FlowCardHeader>
         <RunGrid screenSize={screenSize} rows={Math.ceil(howToRun.length / 2)}>
           {howToRun.map((step, index) => (

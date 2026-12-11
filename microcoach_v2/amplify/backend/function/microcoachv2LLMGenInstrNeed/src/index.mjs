@@ -35,7 +35,7 @@
 
 import { loadSecret } from './util/loadsecrets.mjs';
 import { formatLearningScience } from './util/formatLearningScience.mjs';
-import { matchStandard } from './util/ccssCode.mjs';
+import { canonicalCcss, matchStandard } from './util/ccssCode.mjs';
 import { matchByTitle } from './util/matchByTitle.mjs';
 import { OpenAI } from 'openai';
 import { zodResponseFormat } from 'openai/helpers/zod';
@@ -45,7 +45,10 @@ import config from './util/config.json' assert { type: 'json' };
 const nc = config?.genInstrNeed ?? {};
 const ws = config?.writingStyle ?? {};
 
-const MODEL              = nc.model ?? 'gpt-5-mini';
+const MODEL              = nc.model ?? 'gpt-5.4-mini';
+// gpt-5.4-mini's default reasoning effort is none, where gpt-5-mini reasoned by
+// default, so it is set on every call (2026-12-11: gpt-5-mini shut down).
+const REASONING_EFFORT   = nc.reasoningEffort ?? 'medium';
 const NEED_MAX_SENTENCES = nc.maxSentences ?? 3;
 const NEED_WORKED        = nc.worked ?? null;
 // Skill names in the Related Skills tab (rev5 design note): the focus skill on
@@ -305,15 +308,40 @@ function clampSkillName(name) {
 }
 
 // Names only for the codes this need actually references, one per code.
+//
+// The prompt shows the misconception's standard as the assessment spells it
+// (7.NS.3) and the graph's spelling (7.NS.A.3) in the learning science, and the
+// model may name it under either. An exact-only match dropped every name filed
+// under the other spelling, so the focus skill showed its code twice (QA #2980).
+// A code that matches no wanted code exactly falls back to the spelling-free key
+// (canonicalCcss) and is kept under the wanted spelling. Exact first: the key
+// drops single letters, so sub-standards (7.NS.A.1.c, .d) share one.
 function cleanSkillNames(skillNames, m, rationale) {
   const wanted = new Set([m.ccssStandard, ...(rationale?.prerequisiteGaps ?? []), ...(rationale?.forwardImpact ?? [])]
     .filter(Boolean)
     .map((code) => String(code).trim()));
+  const wantedByKey = new Map();
+  for (const code of wanted) {
+    const key = canonicalCcss(code);
+    // A key two wanted codes share can't say which one a variant means.
+    wantedByKey.set(key, wantedByKey.has(key) ? null : code);
+  }
   const byCode = new Map();
+  const variants = [];
   for (const entry of skillNames ?? []) {
     const code = String(entry?.code ?? '').trim();
     const name = clampSkillName(entry?.name);
-    if (wanted.has(code) && name && !byCode.has(code)) byCode.set(code, name);
+    if (!name) continue;
+    if (wanted.has(code)) {
+      if (!byCode.has(code)) byCode.set(code, name);
+    } else {
+      variants.push({ code, name });
+    }
+  }
+  // After every exact match, so a variant never displaces an exact name.
+  for (const { code, name } of variants) {
+    const target = wantedByKey.get(canonicalCcss(code));
+    if (target && !byCode.has(target)) byCode.set(target, name);
   }
   return [...byCode].map(([code, name]) => ({ code, name }));
 }
@@ -426,6 +454,7 @@ export const handler = async (event) => {
 
     const completion = await openai.chat.completions.create({
       model: MODEL,
+      reasoning_effort: REASONING_EFFORT,
       store: false,
       messages: [
         { role: 'system', content: 'You are an expert K-12 math instructional coach. Output exclusively valid JSON.' },

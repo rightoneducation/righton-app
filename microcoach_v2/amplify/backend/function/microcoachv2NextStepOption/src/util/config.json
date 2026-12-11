@@ -9,7 +9,8 @@
   },
   "nextStepOption": {
     "description": "microcoachv2NextStepOption — fills one selected Wave 2 activity template: the activity (why, before class, how to run it, the template artifact), then its closing discussion, then an accuracy review of that discussion",
-    "model": "gpt-5-mini",
+    "model": "gpt-5.4-mini",
+    "reasoningEffort": "medium",
     "maxDurationMinutes": 15,
     "maxCompletionTokens": 20000,
     "maxCompletionTokensNote": "Backstop on every model call, reasoning included. The largest output on record is 8,569 tokens. A response that hits it is regenerated once.",
@@ -27,8 +28,8 @@
     },
     "examplesNote": "Spot the Slip, My Favorite No and Math Detective only. The Dec 3 doc asks for three incorrect worked examples; Drew kept 2-3 (2026-12-04), recorded as a departureNote in activityLibrary.json designGuidance.workedExamples. Enforced as .min/.max on the examples array in activityContent.mjs.",
     "closingDiscussion": {
-      "model": "gpt-5-mini",
-      "reviewModel": "gpt-5-mini",
+      "model": "gpt-5.4-mini",
+      "reviewModel": "gpt-5.4-mini",
       "takeawayMaxChars": 350,
       "questionCount": 3,
       "minutes": {
@@ -41,7 +42,7 @@
         "max": 3
       },
       "note": "Written by its own call from the instructional need and the finished artifact, takeaway first (the doc's need → takeaway → questions + Watch for order), then reviewed by reviewModel against the doc's accuracy and coherence check. The guidance text itself lives in activityLibrary.json designGuidance.",
-      "reviewModelNote": "gpt-5-mini, not the o3-mini the problem validators use: on 2026-10-08 o3-mini passed a discussion answer claiming that multiplying only one side of an equation can preserve equality. Switched with the user's approval."
+      "reviewModelNote": "gpt-5.4-mini since 2026-12-11 (user-approved; OpenAI shut down gpt-5-mini that day, reasoningEffort medium). Before that gpt-5-mini, not the o3-mini the problem validators use: on 2026-10-08 o3-mini passed a discussion answer claiming that multiplying only one side of an equation can preserve equality. Switched with the user's approval."
     },
     "designPrinciples": [
       "Misconception-driven: The activity must directly address the identified cognitive error — not provide generic practice on the standard.",
@@ -126,8 +127,8 @@
       }
     ],
     "validator": {
-      "model": "gpt-5-mini",
-      "modelNote": "gpt-5-mini since 2026-11-02 (user-approved): OpenAI retired o3-mini, and every call to it returned 404 'model deprecated', so the Spot the Slip worked-example check fell back and passed its examples through unchecked (v43). Same model as the discussion review.",
+      "model": "gpt-5.4-mini",
+      "modelNote": "gpt-5.4-mini since 2026-12-11 (user-approved; OpenAI shut down gpt-5-mini that day). Before that gpt-5-mini since 2026-11-02 (user-approved): OpenAI retired o3-mini, and every call to it returned 404 'model deprecated', so the Spot the Slip worked-example check fell back and passed its examples through unchecked (v43). Same model as the discussion review.",
       "systemPrompt": "You are a math accuracy reviewer. Output only valid JSON."
     },
     "durationNote": "Teachers have a 10-15 minute window for the activity and its closing discussion. The Dec 3 doc's supported ranges are 10-15 (default), 5-10 and 0-5; the prompt asks for the 10-15 range unless a shorter activity still accomplishes the purpose, and the stored content.durations.classRange is derived from the planned minutes (activityContent.mjs classTimeRange). 15 is the hard ceiling. The fixed 12-minute target (targetDurationMinutes) was removed 2026-12-04. Prep before class is outside that window.",

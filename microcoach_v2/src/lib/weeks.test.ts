@@ -3,6 +3,7 @@ import {
   currentSchoolWeek,
   formatSchoolWeek,
   formatWeekRange,
+  listedWeekOf,
   schoolWeekNumber,
   schoolWeeks,
   startOfWeek,
@@ -13,17 +14,16 @@ import {
 const t: Translate = (key, options) => `${key}|${options?.number}|${options?.range}`;
 
 describe('schoolWeeks', () => {
-  it('runs Week 1 (Aug 24) to Week 18 (Dec 21) as Monday keys', () => {
+  it('is the configured list: the Wave 2 pilot weeks, Jan 4 to Feb 15', () => {
     const weeks = schoolWeeks();
-    expect(weeks).toHaveLength(18);
-    expect(weeks[0]).toBe('2026-08-24');
-    expect(weeks[17]).toBe('2026-12-21');
+    expect(weeks).toHaveLength(7);
+    expect(weeks[0]).toBe('2027-01-04');
+    expect(weeks[6]).toBe('2027-02-15');
   });
 
-  it('numbers them 1-18', () => {
-    expect(schoolWeeks().map(schoolWeekNumber)).toEqual(
-      Array.from({ length: 18 }, (_, i) => i + 1),
-    );
+  it('numbers them from the school year Week 1 (Aug 24 2026)', () => {
+    expect(schoolWeekNumber('2026-08-24')).toBe(1);
+    expect(schoolWeekNumber('2027-01-04')).toBe(20);
   });
 
   it('crosses the November DST change without skipping a week', () => {
@@ -48,16 +48,27 @@ describe('startOfWeek / weekOf', () => {
 });
 
 describe('currentSchoolWeek', () => {
-  it('is the week containing now', () => {
-    expect(currentSchoolWeek(new Date(2026, 9, 21))).toBe('2026-10-19');
+  it('is the listed week containing now', () => {
+    expect(currentSchoolWeek(new Date(2027, 0, 20))).toBe('2027-01-18');
   });
 
-  it('clamps before the school year to Week 1', () => {
-    expect(currentSchoolWeek(new Date(2026, 6, 1))).toBe('2026-08-24');
+  it('is the first listed week before the list starts', () => {
+    expect(currentSchoolWeek(new Date(2026, 11, 10))).toBe('2027-01-04');
   });
 
-  it('clamps after the last week to Week 18', () => {
-    expect(currentSchoolWeek(new Date(2027, 1, 1))).toBe('2026-12-21');
+  it('is the last listed week after the list ends', () => {
+    expect(currentSchoolWeek(new Date(2027, 2, 1))).toBe('2027-02-15');
+  });
+});
+
+describe('listedWeekOf', () => {
+  it('is the listed week containing now', () => {
+    expect(listedWeekOf(new Date(2027, 0, 10))).toBe('2027-01-04');
+  });
+
+  it('is null outside the list, so the upload reads "Select a week"', () => {
+    expect(listedWeekOf(new Date(2026, 11, 10))).toBeNull();
+    expect(listedWeekOf(new Date(2027, 2, 1))).toBeNull();
   });
 });
 

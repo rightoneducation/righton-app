@@ -26,16 +26,20 @@ import { IPlanItem } from './PipelineModels';
 
 type Tables = Pick<IMicroCoachDataState, keyof IMicroCoachTables>;
 
-/** The teacher's classes, oldest first (the order they were added). */
+/**
+ * The teacher's classes A-Z by name, the order every class list shows (QA
+ * #2978); classes with the same name keep the order they were added.
+ */
 export function classroomList(
   tables: Pick<Tables, 'classrooms'>,
 ): IMicroCoachClassroom[] {
-  return Object.values(tables.classrooms).sort((a, b) =>
-    a.createdAt.localeCompare(b.createdAt),
+  return Object.values(tables.classrooms).sort(
+    (a, b) =>
+      a.name.localeCompare(b.name) || a.createdAt.localeCompare(b.createdAt),
   );
 }
 
-/** The selected class, or the first class when none (or a removed one) is. */
+/** The selected class, or the first class A-Z when none (or a removed one) is. */
 export function selectedClassId(
   state: Pick<IMicroCoachDataState, 'classrooms' | 'selection'>,
 ): string | null {

@@ -3,20 +3,16 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
-import landingPagePattern from '../../images/landingPagePattern.svg';
 import { ScreenSize } from '../MicroCoachModels';
 import { ReflectionTrend } from '../reflectionResults';
 
 const noScreenSize = (prop: PropertyKey) => prop !== 'screenSize';
 
-// On the app's cool white (dev QA 2026-10-30), its two patterns either side.
+// On the app's cool white, over the fixed tiled band the other screens use
+// (AppContainer's PatternBackdrop, QA #2988).
 export const ReflectPage = styled(Box)({
   position: 'relative',
   minHeight: '100%',
-  backgroundImage: `url(${landingPagePattern}), url(${landingPagePattern})`,
-  backgroundPosition: 'left 54%, right 54%',
-  backgroundRepeat: 'no-repeat, no-repeat',
-  backgroundSize: '313px 236px, 313px 236px',
 });
 
 export const ReflectPageContent = styled(Box)(({ theme }) => ({
@@ -152,34 +148,10 @@ function trendColor(theme: Theme, trend: ReflectionTrend) {
   return theme.palette.designSystem.surface.atlanticNavy;
 }
 
-function trendBackground(theme: Theme, trend: ReflectionTrend) {
-  if (trend === 'improved') {
-    return theme.palette.designSystem.status.reflectionImprovementTint;
-  }
-  if (trend === 'declined') {
-    return theme.palette.designSystem.status.reflectionDeclineTint;
-  }
-  return theme.palette.designSystem.surface.skyBlue;
-}
-
 export const ReflectionTrendValue = styled(Typography, {
   shouldForwardProp: noTrend,
 })<TrendProps>(({ theme, trend }) => ({
   color: trendColor(theme, trend),
-}));
-
-export const ScoreChange = styled(Box, {
-  shouldForwardProp: noTrend,
-})<TrendProps>(({ theme, trend }) => ({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: `${theme.sizing.space1}px`,
-  padding: `${theme.sizing.space0}px ${theme.sizing.space1}px`,
-  borderRadius: `${theme.sizing.space0}px`,
-  backgroundColor: trendBackground(theme, trend),
-  color: theme.palette.designSystem.surface.atlanticNavy,
-  ...theme.typography.headingLg,
 }));
 
 export const ReflectDetailsButton = styled(Button)(({ theme }) => ({

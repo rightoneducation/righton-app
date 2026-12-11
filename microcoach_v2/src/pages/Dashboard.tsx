@@ -46,7 +46,7 @@ import {
   hasChosenActivity,
   stepCta,
 } from '../lib/flowProgress';
-import { currentSchoolWeek, formatSchoolWeek, schoolWeeks } from '../lib/weeks';
+import { currentSchoolWeek, formatWeekRange, schoolWeeks } from '../lib/weeks';
 import { withSelection } from '../lib/selectionParams';
 
 // Chips shown inline before the rest fold into "More".
@@ -66,8 +66,8 @@ export default function Dashboard({
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { userProfile } = useMicroCoachDataState();
-  // A-Z here only; the shared list stays in creation order (dev QA 2026-10-29).
-  const classList = [...classrooms.classrooms].sort((a, b) => a.name.localeCompare(b.name));
+  // A-Z, as the shared list now is (QA #2978).
+  const classList = classrooms.classrooms;
   const selectedClassId = classrooms.selectedClassroomId ?? '';
   const selectClass = classrooms.selectClassroom;
 
@@ -322,7 +322,8 @@ export default function Dashboard({
                       >
                         {schoolWeeks().map((week) => (
                           <MenuItem key={week} value={week}>
-                            {formatSchoolWeek(week, t, i18n.language)}
+                            {/* Date ranges only, as in the upload (QA #2977). */}
+                            {formatWeekRange(week, i18n.language)}
                           </MenuItem>
                         ))}
                       </WeekSelect>
