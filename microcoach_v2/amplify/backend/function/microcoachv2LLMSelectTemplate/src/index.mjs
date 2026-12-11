@@ -32,10 +32,13 @@
  * rejected } — one per need, matched by position then exact title. `instructionalFit`
  * is the Wave 2 doc's 0–3 Instructional Fit scale (§3b, mirrored in util/config.json
  * from microcoachv2ScoresCalc/src/activityRubric.json). Picks below that gate are
- * DROPPED rather than returned flagged, so `picks` can hold two, one or none — the
- * doc is explicit that a template should not be forced when none fits. A dropped
- * pick is recorded in `rejected` with its fit so the trace still shows it was
- * considered. On failure: { ok: false, error: { message } }.
+ * DROPPED rather than returned flagged. Two picks is the target: the doc (Dec 3,
+ * Overview + Activity Library) gives every misconception two recommendations, and
+ * when only one template fits strongly the second uses that same template with a
+ * different problem (`distinctFrom`). One pick survives only when the second was
+ * dropped, and none only when no template fits. A dropped pick is recorded in
+ * `rejected` with its fit so the trace still shows it was considered.
+ * On failure: { ok: false, error: { message } }.
  */
 
 import { loadSecret } from './util/loadsecrets.mjs';
@@ -52,7 +55,7 @@ const MODEL = sc.model ?? 'gpt-5.4-mini';
 // gpt-5.4-mini's default reasoning effort is none, where gpt-5-mini reasoned by
 // default, so it is set on every call (2026-12-11: gpt-5-mini shut down).
 const REASONING_EFFORT = sc.reasoningEffort ?? 'medium';
-const TOP_N = 2; // the maximum, not a quota — fewer is a valid answer
+const TOP_N = 2; // the target per need; the same template twice when only one fits (doc, Dec 3)
 const FIT = sc.instructionalFit ?? {};
 const FIT_THRESHOLD = FIT.threshold ?? 2;
 const FIT_LEVELS = FIT.levels ?? {};
@@ -86,7 +89,7 @@ const Considered = z.object({
 
 const Selection = z.object({
   title: z.string().describe('The need\'s misconception title, copied exactly as given on its `- title:` line — not the "Need N" heading. This is the join key.'),
-  picks: z.array(Pick).max(TOP_N).describe(`Up to ${TOP_N} templates whose instructional fit is ${FIT_THRESHOLD} or higher, strongest first. Return fewer when fewer clear the threshold, and an empty list when none does.`),
+  picks: z.array(Pick).max(TOP_N).describe(`${TOP_N} picks whose instructional fit is ${FIT_THRESHOLD} or higher, strongest first: two different templates when both clear the threshold, otherwise the one template that does, twice, with \`distinctFrom\` on the second. An empty list only when no template clears it.`),
   noFitReason: z.string().nullable().describe('Only when `picks` is empty: one sentence on why no available template provides a strong instructional response to this need. Otherwise null.'),
   distinctInstructionalMoves: z.boolean().nullable().describe('With two picks, true when they ask students to do mathematically different things — not merely when they use different templates. Two activities that both amount to "explain the difference between these" are NOT distinct. Null when there are fewer than two picks.'),
   considered: z.array(Considered).describe('Every other available template, each with a reason it was not selected'),
@@ -123,7 +126,7 @@ A pick scoring below ${FIT_THRESHOLD} is a weak recommendation. Select the templ
 ## Output
 
 For EACH need, in the same order given:
-- \`picks\`: up to ${TOP_N} templates whose instructional fit is ${FIT_THRESHOLD} or higher, highest first. Judge fit on the template's primary instructional move against the need, the misconception, the student response data, the mathematical content and the lesson context. If only one template clears the threshold, return one. If none does, return an empty list and say why in \`noFitReason\` — never return a weak template to fill the slot. Prefer two different templates when both clear the threshold; use the same template twice only when it is substantially stronger than every alternative, and then say in \`distinctFrom\` how the two activities would differ.
+- \`picks\`: ${TOP_N} picks whose instructional fit is ${FIT_THRESHOLD} or higher, highest first. Judge fit on the template's primary instructional move against the need, the misconception, the student response data, the mathematical content and the lesson context. Every need gets two recommendations. Use two different templates when both clear the threshold. When only one template clears it, return that template twice — two activities built on meaningfully different problems, contexts, or mathematical situations — and say in \`distinctFrom\` how the second differs. Never return a template below the threshold just to create variety. Only when no template clears the threshold, return an empty list and say why in \`noFitReason\`.
 - \`instructionalApproach\`: for each pick, the instructional move that template would enact for this need, as a short phrase. Two picks may use different templates and still describe the same move; say what each would actually have students do.
 - \`studentsDo\`: for each pick, what students actually do in that activity, in one concrete sentence: what they look at and what they produce or decide. With two picks, make the two genuinely different student experiences — a different problem or representation to work with, a different question to answer, a different thing to produce. If you cannot make them different, the second pick is not adding a recommendation.
 - \`distinctInstructionalMoves\`: with two picks, true only when they ask students to do mathematically different things — different templates alone do not make them distinct. Null when there are fewer than two picks.
@@ -231,7 +234,8 @@ function validateOutput(structured, needs, rightOnAvailable) {
         distinctFrom: p.distinctFrom ?? null,
       });
     }
-    // Zero and one are valid answers now; only more than the maximum is wrong.
+    // Fewer than two is kept (the need still gets its activity) and warned below;
+    // only more than the maximum is wrong.
     if (picks.length > TOP_N) { rejected.push({ title: t, reason: `expected at most ${TOP_N} picks, got ${picks.length}` }); return; }
     // Highest fit first regardless of the order returned.
     picks.sort((a, b) => b.instructionalFit - a.instructionalFit);
@@ -258,6 +262,8 @@ function validateOutput(structured, needs, rightOnAvailable) {
     }
     if (picks.length === 0) {
       console.warn(`[microcoachv2LLMSelectTemplate] "${t}": no template cleared fit ${FIT_THRESHOLD}${s.noFitReason ? ` — ${s.noFitReason}` : ''}`);
+    } else if (picks.length === 1) {
+      console.warn(`[microcoachv2LLMSelectTemplate] "${t}": one pick (${picks[0].templateId}) where two are expected — the same template twice was not returned`);
     }
 
     seen.add(idx);
