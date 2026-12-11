@@ -11,7 +11,7 @@ import {
   HandoutHeader,
   HandoutProps,
   HowToRun,
-  Mark,
+  TextWithMark,
   m,
 } from '../handoutParts';
 
@@ -68,6 +68,7 @@ const s = {
   },
   chip: {
     alignSelf: 'flex-start' as const,
+    flexShrink: 0,
     fontSize: 5,
     backgroundColor: '#F4F5F7',
     borderWidth: 0.5,
@@ -76,7 +77,7 @@ const s = {
     paddingVertical: 2,
     paddingHorizontal: 3,
   },
-  workText: { flex: 1, fontSize: 5.2, lineHeight: 1.3 },
+  workText: { fontSize: 5.2, lineHeight: 1.3 },
   note: {
     flex: 1,
     borderWidth: 0.6,
@@ -200,20 +201,22 @@ function Example({
               <Text style={[s.chip, isTeacher ? {} : { fontSize: 5.8 }]}>
                 {t('activityDetail.stepNumber', { number: index + 1 })}
               </Text>
-              <Text
+              <TextWithMark
                 style={[
                   s.workText,
                   isTeacher ? {} : { fontSize: 6 },
                   evidence ? { fontWeight: 700 } : {},
                 ]}
+                mark={
+                  isTeacher &&
+                  !hasNotes &&
+                  (line.status === 'CORRECT' || line.status === 'INCORRECT')
+                    ? line.status
+                    : null
+                }
               >
                 {m(isTeacher ? line.text : studentWorkText(line.text))}
-              </Text>
-              {isTeacher &&
-                !hasNotes &&
-                (line.status === 'CORRECT' || line.status === 'INCORRECT') && (
-                  <Mark kind={line.status} />
-                )}
+              </TextWithMark>
             </View>
             <View
               style={[
@@ -274,9 +277,13 @@ function Stages({
         minPresenceAhead={60}
       >
         <Text style={{ fontWeight: 600 }}>
-          {t(`${copy}.${isTeacher ? 'stagesTitleTeacher' : 'stagesTitleStudent'}`)}{' '}
+          {t(
+            `${copy}.${isTeacher ? 'stagesTitleTeacher' : 'stagesTitleStudent'}`,
+          )}{' '}
         </Text>
-        {t(`${copy}.${isTeacher ? 'stagesSubtitleTeacher' : 'stagesSubtitleStudent'}`)}
+        {t(
+          `${copy}.${isTeacher ? 'stagesSubtitleTeacher' : 'stagesSubtitleStudent'}`,
+        )}
       </Text>
       {example.stages.map((stage) => (
         <View key={stage.kind} style={s.instruction} wrap={false}>

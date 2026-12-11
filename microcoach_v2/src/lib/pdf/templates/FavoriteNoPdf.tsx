@@ -7,7 +7,7 @@ import {
   HandoutHeader,
   HandoutProps,
   HowToRun,
-  Mark,
+  TextWithMark,
   ToneIcon,
   WorkArea,
   m,
@@ -60,6 +60,7 @@ const s = {
   },
   chip: {
     alignSelf: 'flex-start' as const,
+    flexShrink: 0,
     backgroundColor: '#F4F5F7',
     borderWidth: 0.5,
     borderColor: '#DFE3F0',
@@ -68,9 +69,10 @@ const s = {
     paddingVertical: 3,
     paddingHorizontal: 6,
   },
-  workText: { fontSize: 6.5, lineHeight: 1.3, flexShrink: 1 },
+  workText: { fontSize: 6.5, lineHeight: 1.3 },
   tag: {
     marginLeft: 'auto',
+    flexShrink: 0,
     backgroundColor: pdfColors.favoriteNoTag,
     color: pdfColors.white,
     fontWeight: 500,
@@ -137,11 +139,17 @@ function Work({
             <Text style={s.chip}>
               {t('activityDetail.stepNumber', { number: index + 1 })}
             </Text>
-            <Text style={s.workText}>{m(studentWorkText(line.text))}</Text>
-            {isTeacher &&
-              (line.status === 'CORRECT' || line.status === 'INCORRECT') && (
-                <Mark kind={line.status} />
-              )}
+            <TextWithMark
+              style={s.workText}
+              mark={
+                isTeacher &&
+                (line.status === 'CORRECT' || line.status === 'INCORRECT')
+                  ? line.status
+                  : null
+              }
+            >
+              {m(studentWorkText(line.text))}
+            </TextWithMark>
             {isTagged && (
               <Text style={s.tag}>
                 {t('activityFlow.facilitate.favoriteNoTag')}

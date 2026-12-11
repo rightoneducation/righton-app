@@ -3,7 +3,7 @@ import { Text, View } from '@react-pdf/renderer';
 import { ICompareFacilitate, ICompareStrategy, teacherStrategyOrder } from '../../ActivityContentModels';
 import { Translate } from '../../activityMarks';
 import { pdfColors } from '../pdfTheme';
-import { ArtifactBox, BoxedWorkArea, Mark, ReasoningBox, SectionHeading, ToneIcon, m } from '../handoutParts';
+import { ArtifactBox, BoxedWorkArea, ReasoningBox, SectionHeading, TextWithMark, ToneIcon, m } from '../handoutParts';
 import { TemplatePdf } from './templatePdf';
 
 /*
@@ -69,7 +69,7 @@ const styles = {
     fontFamily: 'Rubik',
     fontSize: 7,
   },
-  stepText: { flex: 1, fontFamily: 'Rubik', fontSize: 8.5, lineHeight: 1.35 },
+  stepText: { fontFamily: 'Rubik', fontSize: 8.5, lineHeight: 1.35 },
   note: { flexDirection: 'row' as const, alignItems: 'flex-start' as const, gap: 5, marginTop: 3 },
   noteHeading: { fontFamily: 'Rubik', fontWeight: 500, fontSize: 8.5, textTransform: 'uppercase' as const },
   noteText: { fontFamily: 'Rubik', fontSize: 8.5, lineHeight: 1.35 },
@@ -110,17 +110,23 @@ function StrategyColumn({
         const isError = isTeacher && step.highlight === 'ERROR';
         const isSuccess = isTeacher && step.highlight === 'SUCCESS';
         let fill = {};
-        if (isError) fill = { backgroundColor: pdfColors.errorFill };
-        else if (isSuccess) fill = { backgroundColor: pdfColors.successFill };
+        let mark: 'CORRECT' | 'INCORRECT' | null = null;
+        if (isError) {
+          fill = { backgroundColor: pdfColors.errorFill, paddingRight: 5 };
+          mark = 'INCORRECT';
+        } else if (isSuccess) {
+          fill = { backgroundColor: pdfColors.successFill, paddingRight: 5 };
+          mark = 'CORRECT';
+        }
         return (
           <View key={step.step} style={[styles.step, fill]} wrap={false}>
             <Text style={styles.stepChip}>{t('activityDetail.stepNumber', { number: step.step })}</Text>
-            <Text style={styles.stepText}>{m(step.text)}</Text>
-            {(isError || isSuccess) && (
-              <View style={{ paddingRight: 5 }}>
-                <Mark kind={isError ? 'INCORRECT' : 'CORRECT'} />
-              </View>
-            )}
+            <TextWithMark
+              style={styles.stepText}
+              mark={mark}
+            >
+              {m(step.text)}
+            </TextWithMark>
           </View>
         );
       })}
