@@ -47,6 +47,7 @@ import { matchByTitle } from './util/matchByTitle.mjs';
 import { OpenAI } from 'openai';
 import { zodResponseFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
+import { processClaims } from './util/processClaims.mjs';
 import config from './util/config.json' assert { type: 'json' };
 import { streamedCompletion } from './util/debugStream.mjs';
 
@@ -78,7 +79,7 @@ const Pick = z.object({
   // rewrite). Saying what students do, per pick, is what the activity is then
   // built to and what the other activity is told to differ from.
   studentsDo: z.string().describe('What students actually do in this activity, in one concrete sentence: what they look at, and what they produce or decide. With two picks, the two must differ in what students do, not only in the template — e.g. "Pairs test points to find where a classmate\'s shading went wrong and repair it" against "Pairs argue for or against the claim that satisfying one inequality is enough".'),
-  rationale: z.string().describe('2-3 sentences: why this template\'s primary instructional move fits THIS need at that level, citing the evidence (linked wrong answers, confidence, conceptual depth, the need text). Name the fit, not the template description.'),
+  rationale: z.string().describe('2-3 sentences: why this template\'s primary instructional move fits THIS need at that level, citing the evidence (linked wrong answers, confidence, conceptual depth, the need text). State what the chosen answers show before any reading of them, and give the reading as an interpretation: never assert how students reached their answers (e.g. that they solved correctly and then misreported). Name the fit, not the template description.'),
   distinctFrom: z.string().nullable().describe('Only when both picks use the same template: how the second activity would use a meaningfully different problem, context, or mathematical situation. Otherwise null.'),
 });
 
@@ -296,6 +297,21 @@ function formatSelectionLog(selections, needs) {
   return lines.join('\n');
 }
 
+// ── Rationale rewrite ───────────────────────────────────────────────────────
+
+function rationaleRewritePrompt(flagged) {
+  return `
+Each rationale below explains why a classroom activity fits a misconception. Each one states, as a fact, how students reached their answers. The chosen answers show what students chose, never how they got there.
+
+Rewrite each rationale:
+- State what the chosen answers show as the evidence, and give the reading of them as an interpretation: "the wrong answers suggest students may be treating...", "this pattern is consistent with...".
+- Never say how students reached an answer, what they did, found, had, knew or are doing.
+- Keep everything else: the evidence it cites (questions, answer choices, percentages, confidence), the reason the activity fits, and its length of 2-3 sentences. Add no new facts.
+
+${flagged.map((f, i) => `- r${i} [${f.title} / ${f.pick.templateId}]: ${JSON.stringify(f.pick.rationale)}\n  The claim: "${f.match}"`).join('\n')}
+`.trim();
+}
+
 // ── Handler ───────────────────────────────────────────────────────────────────
 
 export const handler = async (event) => {
@@ -336,14 +352,68 @@ export const handler = async (event) => {
       ],
       response_format: zodResponseFormat(SelectResponse, 'selectTemplate'),
     };
-    const completion = input.debugStream === true
-      ? await streamedCompletion(openai, params, { tag: '[microcoachv2LLMSelectTemplate] select-template', retries: input.debugStreamRetries ?? 0 })
-      : await openai.chat.completions.create(params);
-
-    const raw = completion.choices[0]?.message?.content;
-    if (!raw) throw new Error('Empty completion content');
-    const structured = SelectResponse.parse(JSON.parse(raw));
-    const { selections, rejected, positionMatches } = validateOutput(structured, needs, rightOnAvailable);
+    const select = async () => {
+      const completion = input.debugStream === true
+        ? await streamedCompletion(openai, params, { tag: '[microcoachv2LLMSelectTemplate] select-template', retries: input.debugStreamRetries ?? 0 })
+        : await openai.chat.completions.create(params);
+      const raw = completion.choices[0]?.message?.content;
+      if (!raw) throw new Error('Empty completion content');
+      const structured = SelectResponse.parse(JSON.parse(raw));
+      return { completion, ...validateOutput(structured, needs, rightOnAvailable) };
+    };
+    let attempt = await select();
+    const subCalls = [{ label: 'select-template', model: MODEL, usage: attempt.completion.usage ?? null, fellBack: false }];
+    // A rationale that states how students got their answers as fact is rewritten,
+    // that sentence only. Regenerating the whole selection did not remove a single
+    // claim (v80, v82): the model writes the same kind of sentence again. One call,
+    // made only when the check fires; it touches nothing but the flagged
+    // rationales, a rewrite is kept only when it passes the same check, and on any
+    // failure the originals stay.
+    const flagged = attempt.selections.flatMap((sel) => (sel.picks ?? []).flatMap((pick) => {
+      const [claim] = processClaims([{ title: sel.title, picks: [pick] }]);
+      return claim ? [{ title: sel.title, pick, match: claim.match }] : [];
+    }));
+    if (flagged.length) {
+      try {
+        const completion = await openai.chat.completions.create({
+          model: MODEL,
+          reasoning_effort: REASONING_EFFORT,
+          store: false,
+          messages: [
+            { role: 'system', content: 'You are an expert K-12 math instructional coach. Output exclusively valid JSON.' },
+            { role: 'user', content: rationaleRewritePrompt(flagged) },
+          ],
+          response_format: zodResponseFormat(
+            z.object(Object.fromEntries(flagged.map((_, i) => [`r${i}`, z.object({ rationale: z.string() })]))),
+            'rationaleRewrite',
+          ),
+        });
+        const raw = completion.choices[0]?.message?.content;
+        if (!raw) throw new Error('Empty completion content');
+        const result = JSON.parse(raw);
+        const rewritten = [];
+        const left = [];
+        flagged.forEach((f, i) => {
+          const next = String(result[`r${i}`]?.rationale ?? '').trim();
+          const stillClaims = next ? processClaims([{ title: f.title, picks: [{ ...f.pick, rationale: next }] }]) : [];
+          if (next && stillClaims.length === 0) {
+            rewritten.push({ title: f.title, templateId: f.pick.templateId, before: f.pick.rationale, after: next });
+            f.pick.rationale = next;
+          } else {
+            left.push({ title: f.title, templateId: f.pick.templateId, match: stillClaims[0]?.match ?? f.match });
+          }
+        });
+        subCalls.push({ label: 'rationale-rewrite', model: MODEL, usage: completion.usage ?? null, rewritten, left, fixed: left.length === 0 });
+        if (left.length) console.warn('[microcoachv2LLMSelectTemplate] rationale claims left after rewrite:', JSON.stringify(left));
+      } catch (err) {
+        console.warn('[microcoachv2LLMSelectTemplate] rationale rewrite failed — keeping the originals:', err?.message);
+        subCalls.push({
+          label: 'rationale-rewrite', model: MODEL, usage: null, rewritten: [], fixed: false, reason: err?.message ?? 'error',
+          left: flagged.map((f) => ({ title: f.title, templateId: f.pick.templateId, match: f.match })),
+        });
+      }
+    }
+    const { completion, selections, rejected, positionMatches } = attempt;
     if (positionMatches) console.warn(`[microcoachv2LLMSelectTemplate] ${positionMatches} selection(s) paired by position because the title did not match — check the reply order`);
 
     console.log(formatSelectionLog(selections, needs));
@@ -354,6 +424,7 @@ export const handler = async (event) => {
       ok: true,
       selections,
       rejected,
+      guards: subCalls.filter((c) => c.label !== 'select-template'),
       ...(wantTrace && {
         _trace: {
           resolvedPrompt: userContent,
@@ -362,7 +433,7 @@ export const handler = async (event) => {
           staticPrefixChars: staticPrefix.length,
           sessionSectionChars: sessionSection.length,
           rightOnAvailable,
-          subCalls: [{ label: 'select-template', model: MODEL, usage: completion.usage ?? null, fellBack: false }],
+          subCalls,
         },
       }),
     });

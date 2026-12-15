@@ -73,7 +73,7 @@ const WorkLine = z.object({
 // No upper limit on an example's lines. A cap left no room for an error at the end of
 // a long solve: examples ended with no error (v53, v57, v61) or crammed several steps
 // into one line (v59). The template docs set no limit, and the output cap stops a runaway.
-const ONLY_THE_MOVES_THAT_MATTER = 'Only the moves that matter: do not spend a line restating the problem.';
+const ONLY_THE_MOVES_THAT_MATTER = 'Only the moves that matter: do not spend a line restating the problem. Every value a later line or note relies on is worked out in a line of its own, and a comparison that comes out false is written as false ("$6 < 5$ is false").';
 
 /**
  * Dec 3 doc, Worked Examples: Step Granularity and Reasoning Visibility. Generated

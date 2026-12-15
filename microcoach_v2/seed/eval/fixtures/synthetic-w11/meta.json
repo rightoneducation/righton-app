@@ -1,0 +1,10 @@
+{
+  "sessionId": "synthetic-w11",
+  "provenance": {
+    "source": "dev MicroCoach tables: the MIU 1 Shreya uploaded from Monday_Synthetic.xlsx + MIUClean_SYNTHETIC.docx (Desktop/uncommon-docs/wave2/synethetic), session 2da43865 (Week 20), assessment 9c5e80d7-5194-4514-aa55-a55d81d110df",
+    "exportedAt": "2026-12-14T20:41:31.705Z",
+    "students": "synthetic roster; studentRef N → id SN, name \"Student N\"",
+    "graph": "no archived graph: run with --graph live (7.NS/7.EE standards are not in the pilot snapshots)",
+    "purpose": "a Make Your Case week for Shreya whose MIU 1 matches Thursday_Synthetic.xlsx"
+  }
+}
