@@ -6,6 +6,8 @@ import { OpenAI } from 'openai';
 import { zodResponseFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
 import config from './util/config.json' assert { type: 'json' };
+import { linkWrongOptions } from './util/linkOptions.mjs';
+import { optionFactsFor, factsLine } from './util/optionFacts.mjs';
 
 /**
  * microcoachv2LLMGenMisconception — extracts the misconceptions behind a PPQ's wrong
@@ -43,6 +45,9 @@ export const MODEL   = gc.model ?? 'gpt-5.4-mini';
 const REASONING_EFFORT = gc.reasoningEffort ?? 'medium';
 const MAX_WORDS      = gc.maxWordsPerText ?? 25;
 const STYLE_EXAMPLES = gc.styleExamples ?? [];
+// The linking checks (util/linkOptions.mjs). On unless config turns it off, so a bad
+// deploy can be rolled back by config alone.
+const LINK_STEP = gc.linkStep !== false;
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
@@ -82,7 +87,7 @@ const MisconceptionOut = z.object({
   title: z.string().describe('(b) A precise title focused on the conceptual error itself'),
   learningScienceConnection: z.string().describe('(c) The mathematical relationship this error breaks — which idea from the standard, its learning components, or its prerequisites the student is not coordinating. A mathematical claim about this error, never a learning-science category.'),
   evidenceBasis: z.enum(['grounded', 'inferred']).describe(
-    '(d) "grounded" only when the option text itself states the reasoning, or the reasoning fully determines every linked option\'s value (the same two numbers in the wrong order); "inferred" otherwise, including any bare point or number that merely fails a condition, since many routes reach it. Deliberately not called "confidence" — that word already names the students\' 1-5 self-rating and the per-option grounding label.',
+    '(d) "grounded" only when the option text itself states the reasoning; "inferred" otherwise, including a value the reasoning reproduces exactly (the same two numbers in the wrong order) and any bare point or number that merely fails a condition, since many routes reach it. Deliberately not called "confidence" — that word already names the students\' 1-5 self-rating and the per-option grounding label.',
   ),
   wrongAnswers: z.array(WrongAnswerRef).describe(
     'Every wrong option, across all questions, that a student holding this misconception would choose. An option may appear under more than one misconception.',
@@ -136,12 +141,15 @@ function formatQuestion(q) {
     : 'percent correct unknown';
   const header = `### Q${q.questionNumber}  (standard: ${q.ccssStandard || 'unknown'}, correct: ${q.correctAnswer ?? '?'}, ${pct})`;
   const stem = q.questionText ? `Question: ${q.questionText}` : 'Question: (stem not provided)';
+  // Exact facts about each chosen point (util/optionFacts.mjs), so links rest on
+  // which conditions a value meets rather than on the model's own arithmetic.
+  const facts = optionFactsFor(q);
   const rows = (q.answerChoices ?? []).map((o) => {
     const letter = String(o.letter ?? '').toUpperCase();
     const parts = [`${letter}.`];
     parts.push(o.content ? o.content : '(option content not provided)');
     if (o.isCorrect) parts.push('[CORRECT ANSWER — do not describe]');
-    else if (o.studentCount != null) parts.push(`— ${o.studentCount} student${o.studentCount === 1 ? '' : 's'} chose this`);
+    else if (o.studentCount != null) parts.push(`— ${o.studentCount} student${o.studentCount === 1 ? '' : 's'} chose this.${factsLine(facts[letter])}`);
     return `  ${parts.join(' ')}`;
   });
   return `${header}\n${stem}\n${rows.join('\n')}`;
@@ -233,6 +241,8 @@ export function buildPrompt(questions, context, learningScienceData) {
     - Do not merge across questions just because the questions share a standard or a skill. Merge across questions only when the same error would produce the wrong option on each.
     - One option may sit under two misconceptions only when its value is genuinely consistent with two different errors; say which reasoning each is.
     - The misconception's description must name the reasoning in a way that explains every option listed under it. If it cannot, split.
+    - Where an option carries Facts, the reasoning must predict them. Two options of one question whose Facts differ (a different relation to the correct answer, or different conditions met) come from different reasoning: never list them under the same misconception.
+    - Every wrong option that two or more students chose is listed under a misconception.
 
     The final output will be the set of misconceptions that are being surfaced in the classroom. Export only JSON.
 
@@ -255,7 +265,7 @@ export function buildPrompt(questions, context, learningScienceData) {
     ## Grounding rules
     - Infer the most plausible mathematical misconception supported by the response pattern and the question content. Do not assume an incorrect answer corresponds to a single known misconception: a distractor can be reached by more than one route, and the Wave 2 answer key says which option is correct without saying what any distractor represents.
     - When several readings fit the same option, pick the one its value actually supports and say what in the value supports it. If two readings genuinely fit, give two misconceptions — never one that hedges between them. A description offering alternatives ("sets a variable to zero, or another arbitrary value", "substitutes wrongly or omits y") is two misconceptions written as one.
-    - Mark \`evidenceBasis\` "grounded" only when the option text itself states the reasoning, or the reasoning fully determines every linked option's value (the same two numbers in the wrong order). Mark it "inferred" otherwise, including any bare point or number that merely fails a condition: what students chose is observed, and many routes reach it.
+    - Mark \`evidenceBasis\` "grounded" only when the option text itself states the reasoning. Mark it "inferred" otherwise, including a value the reasoning reproduces exactly (the same two numbers in the wrong order) and any bare point or number that merely fails a condition: what students chose is observed, how they got there is not, and many routes reach it.
     - Account for every wrong option students chose in numbers. Leaving one unclaimed is allowed and is sometimes the only honest answer — it says the option's value is not produced by any misconception identifiable from this evidence — but it is an exception you make deliberately, not a default. Claiming an option on a reading that does not produce its value is worse than leaving it out; silently dropping an option many students chose is also a failure.
     - Never describe the correct answer, and never build a misconception out of a feature the correct answer also has. If the correct answer is (5,0), "set a variable to zero" describes the key, not an error.
     - Never invent numbers that do not appear in the question or option content.
@@ -571,7 +581,41 @@ export const handler = async (event) => {
     if (!raw) throw new Error('Empty completion content');
     // LaTeX commands parsed into control characters are put back before validation.
     const structured = GenResponseForSession.parse(sanitizeStrings(JSON.parse(raw)));
-    const { misconceptions, questions: validated, rejected, admissionFlags } = validateOutput(structured, questions);
+    const validatedOut = validateOutput(structured, questions);
+    const { questions: validated, admissionFlags } = validatedOut;
+    let { misconceptions, rejected } = validatedOut;
+
+    // Linking checks: the links above are checked in code, and only the questions
+    // that fail are relinked, in one call (two at most). See util/linkOptions.mjs.
+    let linking = null;
+    if (LINK_STEP) {
+      const tl = Date.now();
+      const call = async (prompt, schema, name) => {
+        const res = await openai.chat.completions.create({
+          model: MODEL,
+          reasoning_effort: REASONING_EFFORT,
+          store: false,
+          messages: [
+            { role: 'system', content: 'You are an expert K-12 math instructional coach. Output exclusively valid JSON.' },
+            { role: 'user', content: prompt },
+          ],
+          response_format: zodResponseFormat(schema, name.replace(/[^a-zA-Z0-9_-]/g, '_')),
+        });
+        const text = res.choices[0]?.message?.content;
+        if (!text) throw new Error(`Empty completion content (${name})`);
+        return schema.parse(sanitizeStrings(JSON.parse(text)));
+      };
+      linking = await linkWrongOptions({
+        questions,
+        misconceptions,
+        call,
+        admit: ADMISSION_ENFORCED ? checkOptionAdmission : () => null,
+        checkTitle: ADMISSION_ENFORCED ? checkMisconceptionAdmission : () => [],
+      });
+      misconceptions = linking.misconceptions;
+      rejected = [...rejected, ...linking.rejected.map((r) => ({ ...r, step: 'linking' }))];
+      console.log(`${logTag} linking checks in ${secs(Date.now() - tl)}, ${linking.calls} repair call(s): ${misconceptions.length} misconception(s), ${linking.unexplained.length} option(s) unexplained, flags ${JSON.stringify(linking.flags)}`);
+    }
 
     console.log(formatMisconceptionLog(misconceptions));
     const generated = validated.reduce((n, q) => n + q.options.length, 0);
@@ -589,6 +633,9 @@ export const handler = async (event) => {
       questions: validated,
       rejected,
       admissionFlags,
+      ...(linking && {
+        linking: { calls: linking.calls, flags: linking.flags, unexplained: linking.unexplained },
+      }),
       ...(wantTrace && {
         _trace: {
           resolvedPrompt: userContent,

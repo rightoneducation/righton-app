@@ -17,6 +17,8 @@ import { readFileSync, readdirSync, writeFileSync, existsSync, statSync } from '
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { activityContentSchemaFor, selfCorrectingStrategies, checkableRows } from '../../../amplify/backend/function/microcoachv2NextStepOption/src/util/activityContent.mjs';
+import { findProblems, BARE_VALUE_MAX_CHARS } from '../../../amplify/backend/function/microcoachv2LLMGenMisconception/src/util/linkOptions.mjs';
+import { processClaims } from '../../../amplify/backend/function/microcoachv2LLMSelectTemplate/src/util/processClaims.mjs';
 import { unrenderedLatex, rawDollars } from '../../../amplify/backend/function/microcoachv2NextStepOption/src/util/mathDelimiters.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -199,7 +201,8 @@ const RULES = [
       const about = `${m.title ?? ''} ${m.description ?? ''}`.toLowerCase();
       const terms = ANSWER_TERMS.filter((t) => about.includes(t));
       for (const ex of c.facilitate.examples ?? []) {
-        const text = outsideMath(ex.prompt).toLowerCase();
+        // "name the intersection point" asks for the answer's form, not the idea.
+        const text = outsideMath(ex.prompt).toLowerCase().replace(/\bintersection point\b/g, '');
         const hit = terms.find((t) => text.includes(t));
         if (hit) return `"${hit}" in "${ex.prompt}"`;
       }
@@ -445,6 +448,65 @@ function loadRun(runArg) {
     })));
 }
 
+// ── Misconception linking (runs only) ─────────────────────────────────────────
+
+/**
+ * The boss's item 1, checked from the run: every wrong option students chose is
+ * linked (or explicitly left unexplained by the linking step), no misconception
+ * joins options of one question whose computed facts differ, a misconception with
+ * a bare-value option is "inferred", and no rationale states how students got
+ * their answers.
+ */
+export function checkLinking(runDir) {
+  const out = JSON.parse(readFileSync(path.join(runDir, 'output.json'), 'utf8'));
+  const callFile = existsSync(path.join(runDir, 'calls'))
+    ? readdirSync(path.join(runDir, 'calls')).find((f) => /^\d+-gen-misconception\.json$/.test(f))
+    : null;
+  const callPath = path.join(runDir, 'calls', callFile ?? '02-gen-misconception.json');
+  if (!existsSync(callPath)) return { failures: [], notes: ['no gen-misconception call recorded'] };
+  const call = JSON.parse(readFileSync(callPath, 'utf8'));
+  const questions = JSON.parse(call.input?.questions ?? '[]');
+  const unexplained = new Set((call.output?.linking?.unexplained ?? []).map((u) => `${u.questionNumber}${u.letter}`));
+  const failures = [];
+  const notes = [];
+
+  const linked = new Set(out.flatMap((m) => (m.wrongAnswers ?? []).map((w) => `${w.questionNumber}${w.letter}`)));
+  for (const q of questions) {
+    for (const o of q.answerChoices ?? []) {
+      const k = `${q.questionNumber}${String(o.letter).toUpperCase()}`;
+      if (o.isCorrect || !(o.studentCount > 0) || linked.has(k)) continue;
+      if (unexplained.has(k)) notes.push(`Q${k} (${o.studentCount}) left unexplained by the linking step`);
+      // The pipeline repairs gaps of 2+ students; a single student's option is noted.
+      else if (o.studentCount < 2) notes.push(`Q${k} (1 student) linked to nothing`);
+      else failures.push({ rule: 'every chosen option linked', reason: `Q${k} (${o.studentCount} students) linked to nothing` });
+    }
+  }
+
+  // The pipeline's own rule: options with different facts never share a
+  // misconception, except an option showing two errors linked to two of them.
+  for (const p of findProblems(out, questions)) {
+    for (const c of p.conflicts) failures.push({ rule: 'no mixed merge', reason: `"${c.title}" joins Q${p.questionNumber} ${c.letters.join(', ')} with different facts` });
+  }
+  const content = new Map(questions.flatMap((q) => (q.answerChoices ?? []).map((o) => [`${q.questionNumber}${String(o.letter).toUpperCase()}`, String(o.content ?? '').trim()])));
+  for (const m of out) {
+    const bare = (m.wrongAnswers ?? []).some((w) => {
+      const c = content.get(`${w.questionNumber}${w.letter}`) ?? '';
+      return c.length > 0 && c.length <= BARE_VALUE_MAX_CHARS;
+    });
+    if (bare && m.evidenceBasis === 'grounded') failures.push({ rule: 'bare value is inferred', reason: `"${m.title}" is grounded but links a bare value` });
+  }
+
+  const selections = out.filter((m) => m.retained).map((m) => ({ title: m.title, picks: m.selectedTemplates?.picks ?? [] }));
+  for (const c of processClaims(selections)) failures.push({ rule: 'rationale states no process', reason: `"${c.title}" ${c.templateId}: "${c.match}"` });
+  const linkingOut = call.output?.linking;
+  if (linkingOut) notes.push(`linking checks made ${linkingOut.calls ?? 0} repair call(s)`);
+  for (const f of linkingOut?.flags ?? []) {
+    const qs = (f.before ?? f.problems ?? []).map((p) => `Q${p.questionNumber}`).join(', ');
+    notes.push(`linking ${f.label} on ${qs}${f.keptQuestions ? ` (kept ${f.keptQuestions.length ? f.keptQuestions.map((n) => `Q${n}`).join(', ') : 'none'}${f.fixed ? ', fixed' : ''})` : ''}`);
+  }
+  return { failures, notes };
+}
+
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 export function checkRecords(records) {
@@ -527,6 +589,14 @@ if (isMain) {
       const n = (ex.steps ?? ex.work ?? ex.workSummary ?? []).length;
       if (n > LONG_EXAMPLE) console.log(`  Long example: ${r.label} Example ${i + 1} has ${n} lines`);
     });
+  }
+  if (arg('--run')) {
+    const runArg = arg('--run');
+    const dir = existsSync(runArg) && statSync(runArg).isDirectory() ? runArg : path.join(EVAL_ROOT, 'runs', runArg);
+    const linking = checkLinking(dir);
+    console.log(`\nMisconception linking: ${linking.failures.length ? `${linking.failures.length} failure(s)` : 'all pass'}`);
+    for (const f of linking.failures) console.log(`  ${f.rule}: ${f.reason}`);
+    for (const n of linking.notes) console.log(`  note: ${n}`);
   }
   const warnings = studentTextWarnings(records);
   if (warnings.length) {

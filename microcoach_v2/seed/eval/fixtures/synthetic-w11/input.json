@@ -1,0 +1,1938 @@
+{
+  "Classroom": {
+    "id": "synthetic-w11-class",
+    "classroomName": "Synthetic W11",
+    "grade": 7,
+    "subject": "Math",
+    "state": "NJ",
+    "schoolYear": "2026-27",
+    "cohortSize": 28
+  },
+  "Student": [
+    {
+      "id": "S1",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 1",
+      "externalId": "S1",
+      "confidenceLevel": 3.7,
+      "status": "active"
+    },
+    {
+      "id": "S2",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 2",
+      "externalId": "S2",
+      "confidenceLevel": 3.8,
+      "status": "active"
+    },
+    {
+      "id": "S3",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 3",
+      "externalId": "S3",
+      "confidenceLevel": 3.7,
+      "status": "active"
+    },
+    {
+      "id": "S4",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 4",
+      "externalId": "S4",
+      "confidenceLevel": 2.8,
+      "status": "active"
+    },
+    {
+      "id": "S5",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 5",
+      "externalId": "S5",
+      "confidenceLevel": 3,
+      "status": "active"
+    },
+    {
+      "id": "S6",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 6",
+      "externalId": "S6",
+      "confidenceLevel": 4.3,
+      "status": "active"
+    },
+    {
+      "id": "S7",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 7",
+      "externalId": "S7",
+      "confidenceLevel": 4.3,
+      "status": "active"
+    },
+    {
+      "id": "S8",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 8",
+      "externalId": "S8",
+      "confidenceLevel": 4,
+      "status": "active"
+    },
+    {
+      "id": "S9",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 9",
+      "externalId": "S9",
+      "confidenceLevel": 4,
+      "status": "active"
+    },
+    {
+      "id": "S10",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 10",
+      "externalId": "S10",
+      "confidenceLevel": 2.8,
+      "status": "active"
+    },
+    {
+      "id": "S11",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 11",
+      "externalId": "S11",
+      "confidenceLevel": 4,
+      "status": "active"
+    },
+    {
+      "id": "S12",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 12",
+      "externalId": "S12",
+      "confidenceLevel": 3.7,
+      "status": "active"
+    },
+    {
+      "id": "S13",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 13",
+      "externalId": "S13",
+      "confidenceLevel": 3.7,
+      "status": "active"
+    },
+    {
+      "id": "S14",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 14",
+      "externalId": "S14",
+      "confidenceLevel": 3.7,
+      "status": "active"
+    },
+    {
+      "id": "S15",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 15",
+      "externalId": "S15",
+      "confidenceLevel": 2.5,
+      "status": "active"
+    },
+    {
+      "id": "S16",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 16",
+      "externalId": "S16",
+      "confidenceLevel": 3.3,
+      "status": "active"
+    },
+    {
+      "id": "S17",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 17",
+      "externalId": "S17",
+      "confidenceLevel": 3.3,
+      "status": "active"
+    },
+    {
+      "id": "S18",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 18",
+      "externalId": "S18",
+      "confidenceLevel": 2.8,
+      "status": "active"
+    },
+    {
+      "id": "S19",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 19",
+      "externalId": "S19",
+      "confidenceLevel": 3,
+      "status": "active"
+    },
+    {
+      "id": "S20",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 20",
+      "externalId": "S20",
+      "confidenceLevel": 3.6,
+      "status": "active"
+    },
+    {
+      "id": "S21",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 21",
+      "externalId": "S21",
+      "confidenceLevel": 3.7,
+      "status": "active"
+    },
+    {
+      "id": "S22",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 22",
+      "externalId": "S22",
+      "confidenceLevel": 3.7,
+      "status": "active"
+    },
+    {
+      "id": "S23",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 23",
+      "externalId": "S23",
+      "confidenceLevel": 2.6,
+      "status": "active"
+    },
+    {
+      "id": "S24",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 24",
+      "externalId": "S24",
+      "confidenceLevel": 3.7,
+      "status": "active"
+    },
+    {
+      "id": "S25",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 25",
+      "externalId": "S25",
+      "confidenceLevel": 4.2,
+      "status": "active"
+    },
+    {
+      "id": "S26",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 26",
+      "externalId": "S26",
+      "confidenceLevel": 4,
+      "status": "active"
+    },
+    {
+      "id": "S27",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 27",
+      "externalId": "S27",
+      "confidenceLevel": 3.7,
+      "status": "active"
+    },
+    {
+      "id": "S28",
+      "classroomId": "synthetic-w11-class",
+      "classroomStudentsId": "synthetic-w11-class",
+      "name": "Student 28",
+      "externalId": "S28",
+      "confidenceLevel": 3.8,
+      "status": "active"
+    }
+  ],
+  "Session": {
+    "sessionLabel": "W11",
+    "weekNumber": 11,
+    "topic": "Mix It Up Week 11",
+    "ccssStandards": [
+      "7.NS.A.3",
+      "7.EE.1",
+      "7.EE.4.a"
+    ],
+    "status": "generated",
+    "createdAt": "2026-12-13T20:29:03.661Z",
+    "classroomId": "synthetic-w11-class",
+    "classroomSessionsId": "synthetic-w11-class"
+  },
+  "Assessment": [
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentCode": "MAT.07.MIXU.W11-MON.26-27.USI_COACH",
+      "type": "PPQ",
+      "weekNumber": 11,
+      "topic": "Mix It Up Week 11",
+      "ccssStandards": [
+        "7.NS.A.3",
+        "7.EE.1",
+        "7.EE.4.a"
+      ],
+      "classPercentCorrect": 0.38690476190476186,
+      "questions": [
+        {
+          "answerChoices": [
+            {
+              "content": "$-\\frac{7}{20}$",
+              "isCorrect": false,
+              "letter": "A"
+            },
+            {
+              "content": "$-\\frac{1}{2}$",
+              "isCorrect": true,
+              "letter": "B"
+            },
+            {
+              "content": "$\\frac{1}{2}$",
+              "isCorrect": false,
+              "letter": "C"
+            },
+            {
+              "content": "$\\frac{7}{10}$",
+              "isCorrect": false,
+              "letter": "D"
+            }
+          ],
+          "ccssStandard": "7.NS.A.3",
+          "classPercentCorrect": 0.7857142857142857,
+          "correctAnswer": "B",
+          "docxQuestion": 1,
+          "questionNumber": 1,
+          "questionText": "What is the value of the expression below? $\\frac{(\\frac{2}{5}-\\frac{3}{4})}{\\frac{7}{10}}$"
+        },
+        {
+          "answerChoices": [
+            {
+              "content": "0.7",
+              "isCorrect": true,
+              "letter": "A"
+            },
+            {
+              "content": "-0.7",
+              "isCorrect": false,
+              "letter": "B"
+            },
+            {
+              "content": "1.75",
+              "isCorrect": false,
+              "letter": "C"
+            },
+            {
+              "content": "-0.175",
+              "isCorrect": false,
+              "letter": "D"
+            }
+          ],
+          "ccssStandard": "7.NS.3",
+          "classPercentCorrect": 0.17857142857142858,
+          "correctAnswer": "A",
+          "docxQuestion": 3,
+          "questionNumber": 2,
+          "questionText": "Evaluate: $(-\\frac{3}{5}+0.25)\\div (-0.5)$"
+        },
+        {
+          "answerChoices": [
+            {
+              "content": "$36\\frac{1}{4}$ feet above sea level",
+              "isCorrect": false,
+              "letter": "A"
+            },
+            {
+              "content": "$5\\frac{3}{4}$ feet below sea level",
+              "isCorrect": false,
+              "letter": "B"
+            },
+            {
+              "content": "$6\\frac{1}{4}$ feet above sea level",
+              "isCorrect": false,
+              "letter": "C"
+            },
+            {
+              "content": "$5\\frac{3}{4}$ feet above sea level",
+              "isCorrect": true,
+              "letter": "D"
+            }
+          ],
+          "ccssStandard": "7.NS.3",
+          "classPercentCorrect": 0.21428571428571427,
+          "correctAnswer": "D",
+          "docxQuestion": 5,
+          "questionNumber": 3,
+          "questionText": "A hiker starts at an elevation of $15\\frac{1}{4}$ feet below sea level. For the next 6 hours, he climbs up at a rate of $3\\frac{1}{2}$ feet per hour. What is his elevation after 6 hours?"
+        },
+        {
+          "answerChoices": [
+            {
+              "content": "$4x-6$",
+              "isCorrect": false,
+              "letter": "A"
+            },
+            {
+              "content": "$8x-12$",
+              "isCorrect": false,
+              "letter": "B"
+            },
+            {
+              "content": "$4x-12$",
+              "isCorrect": true,
+              "letter": "C"
+            },
+            {
+              "content": "$8x-6$",
+              "isCorrect": false,
+              "letter": "D"
+            }
+          ],
+          "ccssStandard": "7.EE.1",
+          "classPercentCorrect": 0.25,
+          "correctAnswer": "C",
+          "docxQuestion": 7,
+          "questionNumber": 4,
+          "questionText": "Which expression is equivalent to $\\frac{3}{4}(8x-12)-\\frac{1}{3}(6x+9)$?"
+        },
+        {
+          "answerChoices": [
+            {
+              "content": "$x=13$",
+              "isCorrect": true,
+              "letter": "A"
+            },
+            {
+              "content": "$x=22$",
+              "isCorrect": false,
+              "letter": "B"
+            },
+            {
+              "content": "$x=52$",
+              "isCorrect": false,
+              "letter": "C"
+            },
+            {
+              "content": "$x=17$",
+              "isCorrect": false,
+              "letter": "D"
+            }
+          ],
+          "ccssStandard": "7.EE.4.a",
+          "classPercentCorrect": 0.32142857142857145,
+          "correctAnswer": "A",
+          "docxQuestion": 9,
+          "questionNumber": 5,
+          "questionText": "Solve for $x$: $4x+18=70$"
+        },
+        {
+          "answerChoices": [
+            {
+              "content": "$x=5$",
+              "isCorrect": false,
+              "letter": "A"
+            },
+            {
+              "content": "$x=-5$",
+              "isCorrect": true,
+              "letter": "B"
+            },
+            {
+              "content": "$x=1$",
+              "isCorrect": false,
+              "letter": "C"
+            },
+            {
+              "content": "$x=-1$",
+              "isCorrect": false,
+              "letter": "D"
+            }
+          ],
+          "ccssStandard": "7.EE.4.a",
+          "classPercentCorrect": 0.5714285714285714,
+          "correctAnswer": "B",
+          "docxQuestion": 11,
+          "questionNumber": 6,
+          "questionText": "Solve for $x$: $5x+15=-10$"
+        }
+      ],
+      "classroomId": "synthetic-w11-class",
+      "sessionId": "synthetic-w11",
+      "sessionAssessmentsId": "synthetic-w11"
+    }
+  ],
+  "StudentResponse": [
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-1",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S1",
+      "questionResponses": [
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 1,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 0,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-2",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S2",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 2,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 5,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 3
+        }
+      ],
+      "totalScore": 4,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-3",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S3",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 2,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "C",
+          "questionNumber": 4,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 4
+        }
+      ],
+      "totalScore": 4,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-4",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S4",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "C",
+          "questionNumber": 4,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 1
+        }
+      ],
+      "totalScore": 3,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-5",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S5",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "D",
+          "questionNumber": 3,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 5,
+          "isCorrect": true,
+          "confidence": 2
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 1
+        }
+      ],
+      "totalScore": 4,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-6",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S6",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 2,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "C",
+          "questionNumber": 4,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 3,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-7",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S7",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 5,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 3,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-8",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S8",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "D",
+          "questionNumber": 3,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 1,
+          "response": "C",
+          "questionNumber": 4,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 3,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-9",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S9",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "D",
+          "questionNumber": 3,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "C",
+          "questionNumber": 4,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 4,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-10",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S10",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "D",
+          "questionNumber": 3,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": null
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 4
+        }
+      ],
+      "totalScore": 3,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-11",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S11",
+      "questionResponses": [
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 1,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 1,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-12",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S12",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "D",
+          "questionNumber": 3,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 5,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 3
+        }
+      ],
+      "totalScore": 3,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-13",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S13",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 5,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 4
+        }
+      ],
+      "totalScore": 2,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-14",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S14",
+      "questionResponses": [
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 1,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 4
+        }
+      ],
+      "totalScore": 1,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-15",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S15",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 2,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 5,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 4
+        }
+      ],
+      "totalScore": 4,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-16",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S16",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 1,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-17",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S17",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 1,
+          "response": "C",
+          "questionNumber": 4,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 1
+        }
+      ],
+      "totalScore": 2,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-18",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S18",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 3
+        }
+      ],
+      "totalScore": 1,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-19",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S19",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "D",
+          "questionNumber": 3,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 1
+        }
+      ],
+      "totalScore": 2,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-20",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S20",
+      "questionResponses": [
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 1,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": null
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 0,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-21",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S21",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 5,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 3
+        }
+      ],
+      "totalScore": 2,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-22",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S22",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 2,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 5,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 3
+        }
+      ],
+      "totalScore": 4,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-23",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S23",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": null
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 2,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-24",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S24",
+      "questionResponses": [
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 1,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 1,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-25",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S25",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "C",
+          "questionNumber": 4,
+          "isCorrect": true,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 3,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-26",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S26",
+      "questionResponses": [
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 1,
+          "isCorrect": false,
+          "confidence": 3
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 6,
+          "isCorrect": false,
+          "confidence": 3
+        }
+      ],
+      "totalScore": 0,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-27",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S27",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "A",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "D",
+          "questionNumber": 5,
+          "isCorrect": false,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 5
+        }
+      ],
+      "totalScore": 2,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    },
+    {
+      "id": "9c5e80d7-5194-4514-aa55-a55d81d110df-28",
+      "assessmentId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "assessmentStudentResponsesId": "9c5e80d7-5194-4514-aa55-a55d81d110df",
+      "studentId": "S28",
+      "questionResponses": [
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 1,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 2,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 0,
+          "response": "C",
+          "questionNumber": 3,
+          "isCorrect": false,
+          "confidence": 1
+        },
+        {
+          "pointsEarned": 0,
+          "response": "B",
+          "questionNumber": 4,
+          "isCorrect": false,
+          "confidence": 4
+        },
+        {
+          "pointsEarned": 1,
+          "response": "A",
+          "questionNumber": 5,
+          "isCorrect": true,
+          "confidence": 5
+        },
+        {
+          "pointsEarned": 1,
+          "response": "B",
+          "questionNumber": 6,
+          "isCorrect": true,
+          "confidence": 4
+        }
+      ],
+      "totalScore": 3,
+      "createdAt": "2026-12-13T20:29:09.003Z"
+    }
+  ],
+  "Misconception": []
+}

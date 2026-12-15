@@ -11,6 +11,7 @@ knowledge-graph payload; the fifth is a grade-6 session kept as a second assessm
 | `dcd8207e` | Classroom 3 | 20 | 20 | same |
 | `65b68962` | Classroom 4 | 22 | 22 | same |
 | `8beae1eb` | Test1 | 60 | 60 | `6.NS.A.1` |
+| `synthetic-w11` | Synthetic W11 | 28 | 28 | `7.NS.A.3`, `7.EE.1`, `7.EE.4.a` |
 
 The four pilot sessions share the **same assessment** — identical questions, keys and
 distractor text. So there are two distinct assessments here, not five, which caps how
@@ -18,6 +19,10 @@ far results generalise.
 
 `8beae1eb` has no source document and no confidence values, so anything scoring
 wrong-answer links or student confidence is unscoreable there.
+
+`synthetic-w11` is the Wave 2 tester quiz (`Monday_Synthetic.xlsx` + `MIUClean_SYNTHETIC.docx`),
+exported 2026-12-14 from the MIU 1 the app ingested for a QA tester. The students are
+synthetic. It has no archived graph, so run it with `--live-graph`.
 
 ## Why these and not the database
 
