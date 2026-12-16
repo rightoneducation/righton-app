@@ -158,6 +158,12 @@ export interface IMakeYourCaseFacilitate {
   examples: { prompt: string; answer: string }[];
   /** Teacher reference: substantive arguments on both sides. */
   arguments: { stance: 'SUPPORT' | 'CHALLENGE'; text: string }[];
+  /**
+   * The system the class works from, printed on both handouts as boundary
+   * lines only. Absent on activities generated before it; null when the
+   * activity needs no graph.
+   */
+  graph?: { expressions: string[] } | null;
 }
 
 export type IFacilitateContent =

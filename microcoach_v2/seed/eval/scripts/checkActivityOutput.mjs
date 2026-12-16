@@ -109,6 +109,12 @@ function teacherNotes(c) {
 // inequality's half-plane.
 const ABOUT_WRONG_WORK = /\b(not|n't|fails?|student|students'?|they|their|chose|picked|instead|wrong|incorrect|mistak\w*|rather|error|misread|confus\w*|intersect\w*|both|overlap|system)\b/i;
 
+/** Before-class steps and how-to-run bodies, one sentence each: what the teacher prepares and does. */
+function teacherPrepSentences(c) {
+  const texts = [...(c.beforeClass?.steps ?? []), ...(c.howToRun ?? []).map((step) => step.body ?? '')];
+  return texts.flatMap((t) => String(t).split(/(?<=[.!?])\s+/)).filter(Boolean);
+}
+
 function allStrings(value, out = []) {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) value.forEach((v) => allStrings(v, out));
@@ -234,6 +240,44 @@ const RULES = [
     check: (c) => {
       const hit = allStrings(c).find((s) => unrenderedLatex(s).length > 0);
       return hit ? `"${hit.slice(0, 80)}"` : null;
+    },
+  },
+  {
+    // v83: a Make Your Case claim named the quiz's "Graph D" for another system,
+    // and a Compare the Thinking set out "Graph B and Graph D". Students have no
+    // quiz in front of them. The one allowed reference (boss, 12-16) is a teacher
+    // step that copies a graph or diagram from MIU 1 onto the board, so a before-
+    // class or how-to-run sentence may name a question when it names "MIU 1".
+    id: 'no quiz references',
+    applies: () => true,
+    check: (c) => {
+      // The label part is case-sensitive: "graph a system" is a verb, not a label.
+      const QUIZ_REF = [/\b(?:Graph|Option|Choice|Answer)\s+[A-D]\b/, /\bQ\d+\b|\b[Qq]uestion\s+\d+\b|\b(?:quiz|assessment|PPQ|exit ticket)\b/i];
+      const refIn = (s) => QUIZ_REF.map((re) => s.match(re)).find(Boolean);
+      const { beforeClass, howToRun, ...rest } = c;
+      for (const s of allStrings(rest)) {
+        const m = refIn(s);
+        if (m) return `"${m[0]}" in "${s.slice(0, 80)}"`;
+      }
+      for (const s of teacherPrepSentences(c)) {
+        const m = refIn(s);
+        if (m && !/\bMIU 1\b/.test(s)) return `"${m[0]}" in "${s.slice(0, 80)}"`;
+      }
+      return null;
+    },
+  },
+  {
+    // Boss, 12-16: a teacher cannot make a new graph or diagram before class.
+    // The activity needs none, or the teacher copies one from MIU 1 unchanged.
+    id: 'no new graph prep',
+    applies: () => true,
+    check: (c) => {
+      // The visual must be what the verb makes: within 5 words after it. "Make" is
+      // left out ("the choice that makes the two graphs different"), and graph
+      // descriptions written on the board are words, not a graph.
+      const MAKE_VISUAL = /\b(?:draw|sketch|print|project|prepare|create|display)\w*(?:\W+\w+){0,5}?\W+(?:graphs?(?!\s+descriptions?)|diagrams?|grids?|coordinate planes?|number lines?)\b/i;
+      const hit = teacherPrepSentences(c).find((s) => MAKE_VISUAL.test(s) && !/\bMIU 1\b/.test(s) && !/graph paper/i.test(s));
+      return hit ? `"${hit.slice(0, 120)}"` : null;
     },
   },
   {

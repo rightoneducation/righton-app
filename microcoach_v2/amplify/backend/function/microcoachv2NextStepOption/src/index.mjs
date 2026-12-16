@@ -304,7 +304,9 @@ ${questions.map((q) => {
     const choices = (q.answerChoices ?? []).map((o) =>
       `    ${o.letter}${o.isCorrect ? ' (correct)' : ''}: ${o.content ?? '—'}${o.studentCount != null ? ` — chosen by ${o.studentCount}` : ''}`);
     return `- Q${q.questionNumber}: ${q.questionText ?? '(no question text)'}\n${choices.join('\n')}`;
-  }).join('\n')}`;
+  }).join('\n')}
+
+These questions are from MIU 1, the quiz the class took. They are evidence for you, not material for the activity. Students do not have them in front of them: never refer to the quiz, its question numbers or its answer letters (Q5, Graph D, choice B) in student-facing text, and write any problem or point the activity uses in full, in the activity itself. The one place to name a question is a graph or diagram the activity copies from MIU 1: name it in teacher-facing text only, as "Graphs and diagrams" below describes.`;
 }
 
 const FACILITATE_INSTRUCTIONS = {
@@ -815,7 +817,7 @@ ${Array.isArray(siblingProblems) && siblingProblems.length ? `
 The problems the other activity already uses:
 ${siblingProblems.map((p) => `- ${p}`).join('\n')}
 
-Work with different ones here: different numbers, a different equation or system, or a different representation of the idea (a graph where the other works with the algebra, or the reverse), so students examine different evidence and come away with a different piece of the understanding. Keep the same item only when this template's move depends on it, and then have students do something different with it. This is a preference for a real difference, not variety for its own sake: never choose a weaker problem just to differ.
+Work with different ones here: different numbers, a different equation or system, or a different representation of the idea (a graph from MIU 1 where the other works with the algebra, or the reverse; see "Graphs and diagrams"), so students examine different evidence and come away with a different piece of the understanding. Keep the same item only when this template's move depends on it, and then have students do something different with it. This is a preference for a real difference, not variety for its own sake: never choose a weaker problem just to differ.
 ` : ''}` : ''}
 
 ## Classroom feasibility
@@ -844,6 +846,7 @@ Subject: ${classroomContext.subject ?? 'math'} | Class size: ${classroomContext.
 - **whyThisActivity**: 2-3 teacher-facing sentences, per "Why This Activity" above. Draw on the instructional need and why the template was selected; do not mention scores, ranks, rubrics, or the word "template", and do not overstate what the evidence shows.
 - **minutes** (each howToRun step), **discussionMinutes** and **beforeClassMinutes**: realistic minutes, per Pacing above. The steps' minutes plus discussionMinutes should fit the timing range this activity needs (see Timing and Pacing) and must be at most ${MAX_DURATION}, which is a ceiling, not a budget to fill: never pad a plan to reach a longer range, and if it would be over, cut content (a shorter task, a shorter share-out) rather than shrinking the estimates.
 - **beforeClass.steps**: ${BOUNDS.beforeClassMin}-${BOUNDS.beforeClassMax} concrete things the teacher prepares. **beforeClass.groupingRationale**: 1-2 sentences on why students are grouped this way, from the template's priority grouping pattern.
+- **Graphs and diagrams**: the teacher cannot make a new graph or diagram before class. Whenever the activity can work without one, write it so it needs none: points to test, equations or inequalities to compare, or work that states in words what a graph shows (a dashed line through $(0,4)$, the region above the line shaded). When it truly needs one, use a graph or diagram printed on MIU 1, unchanged. Add a before-class step that names it by question number, and by answer letter when it is a choice, so the teacher can copy it onto the board, e.g. "Copy the graph in MIU 1, Question 5, choice D onto the board". Student-facing text calls it the graph on the board, never by its MIU label. Never ask the teacher to draw, sketch, print, project or prepare any other graph, diagram, grid or coordinate plane, or a changed version of an MIU graph.
 - **howToRun**: the required steps listed under "How to run it" in the template, in that order, each with its title exactly as listed. Write only the \`body\` and \`minutes\`. The title and grouping are fixed and appear next to your body, so the body must describe students working in that grouping, following the step's guidance and specific to this activity. Leave out any step marked optional: it is filled in for you, and its time is not part of the plan.${hasExamples ? ' Refer to examples as "Example 1", "Example 2", … and never to more examples than you write.' : ''}
 - ${FACILITATE_INSTRUCTIONS[contentType]()}
 - \`facilitate.type\` must be exactly "${contentType}".
