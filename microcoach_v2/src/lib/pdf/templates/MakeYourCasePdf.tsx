@@ -5,6 +5,7 @@ import { Translate } from '../../activityMarks';
 import { pdfColors } from '../pdfTheme';
 import { ArtifactBox, BoxedWorkArea, Mark, ReasoningBox, SectionHeading, m } from '../handoutParts';
 import { TemplatePdf } from './templatePdf';
+import GraphFigure from '../GraphFigure';
 
 /*
  * Make Your Case (qa2 PDFs/MakeYourCase.svg): one box, the claim and its
@@ -44,6 +45,9 @@ const styles = {
     fontSize: 9,
   },
   bringInList: { gap: 8, marginTop: 8 },
+  // The printed graph: centred under the claim (teacher) or in its own box (student).
+  graph: { alignItems: 'center' as const, marginBottom: 8 },
+  studentGraph: { alignItems: 'center' as const, paddingVertical: 8 },
   // The design indents the example under its pill; its answer sits at the margin.
   bringInPrompt: { paddingLeft: 4 },
   studentColumns: { flexDirection: 'row' as const },
@@ -88,6 +92,11 @@ function ClaimBox({ facilitate, isTeacher, t }: { facilitate: IMakeYourCaseFacil
           <Text style={styles.claimLabel}>{t('activityFlow.facilitate.claim')}</Text>
           <Text style={styles.claimText}>{`"${m(facilitate.claim)}"`}</Text>
         </View>
+        {isTeacher && facilitate.graph && (
+          <View style={styles.graph}>
+            <GraphFigure expressions={facilitate.graph.expressions} size={200} />
+          </View>
+        )}
         <View style={styles.options}>
           {isTeacher
             ? CLAIM_OPTIONS.map((option) => {
@@ -148,7 +157,15 @@ export default function makeYourCasePdf(facilitate: IMakeYourCaseFacilitate, t: 
     studentBody: (
       <>
         <ClaimBox facilitate={facilitate} isTeacher={false} t={t} />
-        <BoxedWorkArea />
+        {facilitate.graph ? (
+          <ArtifactBox>
+            <View style={styles.studentGraph}>
+              <GraphFigure expressions={facilitate.graph.expressions} />
+            </View>
+          </ArtifactBox>
+        ) : (
+          <BoxedWorkArea />
+        )}
         <ReasoningBox t={t} />
       </>
     ),
