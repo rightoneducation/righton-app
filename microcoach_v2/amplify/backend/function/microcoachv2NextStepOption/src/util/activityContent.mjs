@@ -219,7 +219,8 @@ function spotTheSlip({ examplesMin, examplesMax }, mode) {
     type: z.literal('INCORRECT_WORKED_EXAMPLES'),
     examples: z.array(z.object({
       ...problemFields(mode),
-      slip: z.string().describe('Teacher view only: the slip in 3-6 words, e.g. "Flipped inequality when testing"'),
+      // QA #2994: "Below read as above" was shorthand only the example could decode.
+      slip: z.string().describe('Teacher view only: the slip in at most 20 plain words a teacher understands at a glance while skimming, naming what the student did wrong and to what. Lead with the mistake itself: never describe the steps that were right, and give one description, not two. E.g. "Added 11 instead of subtracting it", "Read a depth below sea level as a height above it". Never shorthand that needs the example to decode, such as "Below read as above"'),
       steps: z.array(exampleStepFor(mode)).min(3).describe(`The full worked solution. Annotate correct steps before the slip CORRECT, the FIRST invalid step ERROR, and the later steps (consequences of the slip) NONE. ${STEP_GRANULARITY} ${ONLY_THE_MOVES_THAT_MATTER}`),
       finalOutcome: z.string().describe('Teacher view only: what the incorrect reasoning arrives at, one sentence'),
     })).min(examplesMin).max(examplesMax).describe('Each example is a DIFFERENT problem (different numbers or a different expression) showing the same need, so the teacher can choose among them — never the same problem repeated.'),
