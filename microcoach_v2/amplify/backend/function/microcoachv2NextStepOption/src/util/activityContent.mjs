@@ -196,12 +196,21 @@ const MathStatement = z.discriminatedUnion('kind', [
     kind: z.literal('SYSTEM'),
     expressions: z.array(Expression).min(2).max(3).describe('Every equation or inequality of the system, one per item, e.g. ["$y + x > 2$", "$y \\leq 3x - 2$"]. All of them: the work and the answers may only use what is listed here. Never the whole system in one item (no \\begin{cases}), and never a note or words (no \\text{}) as an item.'),
   }),
+  // QA #2993: a word problem had nowhere to go. Its situation was squeezed into
+  // the math ("$A hiker starts at$", "$_??$") or cut to one given value
+  // ("$15\frac{1}{4}$"), and the student saw an unanswerable problem. The
+  // situation now goes in `context`; NONE lets the problem carry no expression
+  // when writing one would do the modeling the student is asked to do.
+  z.object({
+    kind: z.literal('NONE'),
+  }),
 ]);
 
 // Student-facing instruction and math, generated apart (see above).
 const generatedProblem = () => ({
-  math: MathStatement.describe('The problem\'s math, with no words. SYSTEM for a system (list every equation or inequality in it), SINGLE otherwise. Never a point or answer choices to pick from.'),
-  task: z.string().max(TASK_MAX).describe('The instruction alone: one short imperative or question about the problem, under 60 characters, with no trailing punctuation, e.g. "Graph the inequality", "Solve for $x$", "Find a solution of the system". Student-facing: never student work, a description of a response, a hint, or how to solve it, and never a second clause about the student work, how it is shown or comparing to it ("Then compare to…"): the activity shows the work itself. Never a multiple-choice stem ("Which graph…", "Which of the following…"): the student sees no answer choices, so restate the question as an open problem that needs no given value, e.g. "Find a solution of the system" or "Graph the system".'),
+  context: z.string().nullable().describe('Student-facing. For a word problem only: the situation in one or two plain sentences, with every given value the student needs written in $…$, e.g. "A hiker starts at $15\\frac{1}{4}$ feet below sea level and climbs $3\\frac{1}{2}$ feet per hour for $6$ hours." No question here (that is `task`), and never the expression to evaluate. Null for a problem that is only math.'),
+  math: MathStatement.describe('The problem\'s math, with no words. SYSTEM for a system (list every equation or inequality in it), SINGLE otherwise. NONE for a word problem whose values are all in `context` when writing the expression would do the modeling the student is asked to do (choosing signs or operations from the situation). Never a point or answer choices to pick from, never a lone given value or answer, and never a placeholder such as "??".'),
+  task: z.string().max(TASK_MAX).describe('The instruction alone (a word problem\'s situation goes in `context`, not here): one short imperative or question about the problem, under 60 characters, with no trailing punctuation, e.g. "Graph the inequality", "Solve for $x$", "Find a solution of the system". Student-facing: never student work, a description of a response, a hint, or how to solve it, and never a second clause about the student work, how it is shown or comparing to it ("Then compare to…"): the activity shows the work itself. Never a multiple-choice stem ("Which graph…", "Which of the following…"): the student sees no answer choices, so restate the question as an open problem that needs no given value, e.g. "Find a solution of the system" or "Graph the system".'),
 });
 
 function problemFields(mode) {
@@ -219,7 +228,8 @@ function spotTheSlip({ examplesMin, examplesMax }, mode) {
     type: z.literal('INCORRECT_WORKED_EXAMPLES'),
     examples: z.array(z.object({
       ...problemFields(mode),
-      slip: z.string().describe('Teacher view only: the slip in 3-6 words, e.g. "Flipped inequality when testing"'),
+      // QA #2994: "Below read as above" was shorthand only the example could decode.
+      slip: z.string().describe('Teacher view only: the slip in at most 20 plain words a teacher understands at a glance while skimming, naming what the student did wrong and to what. Lead with the mistake itself: never describe the steps that were right, and give one description, not two. E.g. "Added 11 instead of subtracting it", "Read a depth below sea level as a height above it". Never shorthand that needs the example to decode, such as "Below read as above"'),
       steps: z.array(exampleStepFor(mode)).min(3).describe(`The full worked solution. Annotate correct steps before the slip CORRECT, the FIRST invalid step ERROR, and the later steps (consequences of the slip) NONE. ${STEP_GRANULARITY} ${ONLY_THE_MOVES_THAT_MATTER}`),
       finalOutcome: z.string().describe('Teacher view only: what the incorrect reasoning arrives at, one sentence'),
     })).min(examplesMin).max(examplesMax).describe('Each example is a DIFFERENT problem (different numbers or a different expression) showing the same need, so the teacher can choose among them — never the same problem repeated.'),
@@ -327,7 +337,7 @@ const ANSWERABLE_FALLBACK = 'Find a solution';
 
 const expressionsOf = (math) => (math?.expressions ?? []).map((e) => String(e).trim());
 
-function storedProblem({ task, math }, onFallback) {
+function storedProblem({ context, task, math }, onFallback) {
   const expressions = expressionsOf(math);
   const joined = expressions.join(', ');
   const missingPoint = NAMES_A_POINT.test(task ?? '') && !expressions.some((e) => IS_A_POINT.test(e));
@@ -338,8 +348,13 @@ function storedProblem({ task, math }, onFallback) {
   // would show it twice.
   const bare = (t) => t.replace(/[\s$]/g, '');
   const statesAll = expressions.length > 0 && expressions.every((e) => bare(instruction).includes(bare(e)));
-  if (statesAll) return { problem: joined, prompt: instruction };
-  return { problem: joined, prompt: instruction ? `${instruction}: ${joined}` : joined };
+  // A word problem's situation leads the full problem. With no expression (NONE)
+  // the tile shows the question instead of the math (QA #2993).
+  const lead = String(context ?? '').trim();
+  const withContext = (prompt) => (lead ? `${lead} ${prompt}` : prompt);
+  if (!expressions.length) return { problem: instruction, prompt: withContext(instruction) };
+  if (statesAll) return { problem: joined, prompt: withContext(instruction) };
+  return { problem: joined, prompt: withContext(instruction ? `${instruction}: ${joined}` : joined) };
 }
 
 /** The problems a generated artifact states as task + math. */
@@ -377,14 +392,14 @@ export function renumberSteps(facilitate) {
 
 export function toStoredFacilitate(facilitate, onFallback = () => {}) {
   if (facilitate?.type === 'COMPARE_THE_THINKING' && facilitate.math) {
-    const { task, math, ...rest } = facilitate;
-    return { ...rest, problem: storedProblem({ task, math }, onFallback).prompt };
+    const { context, task, math, ...rest } = facilitate;
+    return { ...rest, problem: storedProblem({ context, task, math }, onFallback).prompt };
   }
   if (!EXAMPLE_TYPES.includes(facilitate?.type)) return facilitate;
   return {
     ...facilitate,
-    examples: facilitate.examples.map(({ task, math, ...rest }) => ({
-      ...storedProblem({ task, math }, onFallback),
+    examples: facilitate.examples.map(({ context, task, math, ...rest }) => ({
+      ...storedProblem({ context, task, math }, onFallback),
       ...rest,
       // Steps are generated with NONE on an unremarked step; stored, it is null.
       ...(Array.isArray(rest.steps) && {
@@ -590,6 +605,32 @@ export function incompleteSystems(facilitate) {
       ? [{ example: i + 1, task, math: expressionsOf(math).join(', ') }]
       : []
   ));
+}
+
+/**
+ * Generated math a student can't work from (QA #2993, Olivia's 12-14 activities):
+ * words written as math ("$A hiker starts at$"), a placeholder ("$_??$"), or one
+ * lone value standing in for the problem ("$15\frac{1}{4}$", "$(15\frac{1}{4})$").
+ * The schema's pattern only checks the $…$ wrapping. The handler regenerates the
+ * activity once when any are found.
+ */
+const LATEX_COMMAND = /\\[a-zA-Z]+/g;
+const TWO_WORDS = /\b[a-zA-Z]{2,}\s+[a-zA-Z]{2,}\b/;
+const LONE_VALUE = /^-?\d+(?:\.\d+)?$/;
+
+function unusableExpression(expression) {
+  const body = expression.replace(/^\$|\$$/g, '').replace(/\\text\{[^}]*\}/g, ' ');
+  if (body.includes('?')) return 'placeholder';
+  const bare = body.replace(LATEX_COMMAND, ' ');
+  if (TWO_WORDS.test(bare)) return 'words';
+  if (LONE_VALUE.test(bare.replace(/[\s{}()]/g, ''))) return 'lone value';
+  return null;
+}
+
+export function unusableMath(facilitate) {
+  return generatedProblemsOf(facilitate).flatMap(({ math }, i) => expressionsOf(math)
+    .map((expression) => ({ example: i + 1, expression, reason: unusableExpression(expression) }))
+    .filter((found) => found.reason));
 }
 
 /**

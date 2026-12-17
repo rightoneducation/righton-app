@@ -108,7 +108,7 @@ function ToneIcon({ tone }: { tone: Tone }) {
 
 /**
  * A line of student work behind its step chip: tinted and marked in teacher
- * view, plain for students. The teacher view tags the response's error line.
+ * view. Students see only the tagged Favorite No line, in red and unmarked.
  */
 function WorkLine({
   text,
@@ -130,7 +130,9 @@ function WorkLine({
   return (
     <ReviewSlot paths={fieldsOf(path, ['text', 'status'])}>
       <StepRow
-        isError={isTeacher && status === 'INCORRECT'}
+        // QA #2992: students also see the Favorite No line in red, as the
+        // student PDF already shows it; green rows and marks stay teacher-only.
+        isError={status === 'INCORRECT' && (isTeacher || showTag)}
         isCorrect={isTeacher && status === 'CORRECT'}
         // Figma (qa2 MyFavNo): the chip sits flush in the shaded row, no inset;
         // the tag's right gap matches its top and bottom.
@@ -660,7 +662,7 @@ export function FavoriteNoPanel({
                   isTeacher={isTeacher}
                   path={`content.facilitate.examples[${index}].work[${lineIndex}]`}
                   stepNumber={lineIndex + 1}
-                  showTag={isTeacher && lineIndex === tagIndex}
+                  showTag={lineIndex === tagIndex}
                 />
               ))}
             </Stack>

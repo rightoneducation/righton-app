@@ -11,7 +11,7 @@ import { canonicalCcss } from './ccssCode.mjs';
 const ROUTINES = {
   'spot-the-slip': {
     name: 'Spot the Slip',
-    subtitle: 'Locate the breakdown',
+    subtitle: 'Identify where reasoning first goes off track',
     description:
       'Students examine a worked solution, identify the first step where the reasoning goes off track, explain why the step is invalid, and work together to correct the error.',
   },

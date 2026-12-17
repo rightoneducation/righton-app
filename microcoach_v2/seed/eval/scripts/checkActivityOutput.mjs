@@ -161,6 +161,26 @@ const RULES = [
     },
   },
   {
+    // QA #2993: words, a placeholder or one lone value where the problem's math
+    // should be ("$A hiker starts at$", "$_??$", "$15\frac{1}{4}$"). Mirrors
+    // unusableMath in the generator.
+    id: 'problem math is usable',
+    applies: (t) => EXAMPLE_TYPES.has(t),
+    check: (c) => {
+      for (const ex of c.facilitate.examples ?? []) {
+        const bad = mathSpans(ex.problem).some((m) => {
+          const body = m.replace(/\\text\{[^}]*\}/g, ' ');
+          const bare = body.replace(/\\[a-zA-Z]+/g, ' ');
+          return body.includes('?')
+            || /\b[a-zA-Z]{2,}\s+[a-zA-Z]{2,}\b/.test(bare)
+            || /^-?\d+(?:\.\d+)?$/.test(bare.replace(/[\s{}()]/g, ''));
+        });
+        if (bad) return `"${ex.problem}"`;
+      }
+      return null;
+    },
+  },
+  {
     id: 'prompt contains the math',
     applies: (t) => EXAMPLE_TYPES.has(t),
     check: (c) => {
@@ -219,7 +239,9 @@ const RULES = [
     id: 'examples use different problems',
     applies: (t) => EXAMPLE_TYPES.has(t),
     check: (c) => {
-      const keys = (c.facilitate.examples ?? []).map((e) => mathKey(e.problem));
+      // A word problem with no expression shows its question as the problem, so
+      // several can share it: compare the whole prompt (its situation) instead.
+      const keys = (c.facilitate.examples ?? []).map((e) => mathKey(e.problem.includes('$') ? e.problem : e.prompt));
       return new Set(keys).size === keys.length ? null : 'repeated problem';
     },
   },
