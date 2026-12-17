@@ -458,7 +458,7 @@
     {
       "id": "spot-the-slip",
       "title": "Spot the Slip",
-      "primaryMove": "Locate the breakdown",
+      "primaryMove": "Identify where reasoning first goes off track",
       "primaryMoveLong": "Incorrect Worked Example Analysis",
       "description": "Students examine a worked solution, identify the first step where the reasoning goes off track, explain why the step is invalid, and work together to correct the error.",
       "requiresCatalog": false,

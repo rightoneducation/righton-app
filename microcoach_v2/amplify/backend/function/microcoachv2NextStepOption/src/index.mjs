@@ -64,6 +64,7 @@ import {
   toStoredFacilitate,
   unwrapStoredProblemText,
   incompleteSystems,
+  unusableMath,
   selfCorrectingStrategies,
   normalizeGeneratedMath,
   stripTextLabels,
@@ -856,7 +857,7 @@ Subject: ${classroomContext.subject ?? 'math'} | Class size: ${classroomContext.
 - Every example must show, in its own work, the reasoning the instructional need names. A wrong answer being linked to this misconception is not enough: do not build an example around a different error, however legitimate. Two examples on the need beat three with one off it.
 - Put the example with the strongest instructional fit first. Each example must stand on its own: the teacher may run any one of them without the others.
 - A system's \`math\` looks exactly like {"kind":"SYSTEM","expressions":["$y + x > 2$","$y \\leq 3x - 2$"]}: each equation or inequality is its own string.
-- Each example uses a different problem: a meaningfully different instance of the same need, so the teacher can choose among them. \`task\` is the instruction alone (e.g. "Graph the inequality"), \`math\` the LaTeX alone, one expression per item: SINGLE for one expression, SYSTEM for a system, listing every equation or inequality in it; they are joined into the problem students see. A system's student work and teacher answers may only use equations and inequalities that \`math\` lists, and an instruction that says "system" needs a SYSTEM. Students see no answer choices, so when a source question is multiple choice, restate it as an open problem they can answer without them and without any given value: a "which point" question becomes "Find a solution of the system", a "which graph" question becomes "Graph the inequality" or "Graph the system".` : ''}
+- Each example uses a different problem: a meaningfully different instance of the same need, so the teacher can choose among them. \`task\` is the instruction alone (e.g. "Graph the inequality"), \`math\` the LaTeX alone, one expression per item: SINGLE for one expression, SYSTEM for a system, listing every equation or inequality in it; they are joined into the problem students see. A word problem's situation goes in \`context\` (one or two sentences with every given value), its question in \`task\`; use math NONE when writing the expression would do the modeling students are asked to do, such as choosing a sign from "below sea level". Never put words, a placeholder or a lone given value in \`math\`. A system's student work and teacher answers may only use equations and inequalities that \`math\` lists, and an instruction that says "system" needs a SYSTEM. Students see no answer choices, so when a source question is multiple choice, restate it as an open problem they can answer without them and without any given value: a "which point" question becomes "Find a solution of the system", a "which graph" question becomes "Graph the inequality" or "Graph the system".` : ''}
 - **targets**, **instructionalMove**, **strategyTag**${lvnFactors.length ? ' (use the LVN factors above)' : ''}, **aiReasoning**: as described in the schema.
 
 Every problem, step and number must be mathematically correct and complete: real problems drawn from the evidence above, never placeholders. Where the schema marks a field teacher-only, the student-facing fields must not give it away.
@@ -1197,6 +1198,19 @@ ${rows.map((r, i) => `- r${i} [${rowLabel(r.id)}]: ${JSON.stringify(r.text)}`).j
         && (plannedClassMinutes(retried).total <= MAX_DURATION
           || plannedClassMinutes(retried).total <= plannedClassMinutes(generated).total);
       if (stillSelfCorrecting.length < selfCorrecting.length && noWorse) generated = retried;
+    }
+    // Math a student can't work from: words, a placeholder or a lone value where
+    // the problem should be (QA #2993). Regenerate once, keep the attempt with
+    // fewer, and record both so evaluation can see how often this fired.
+    const unusable = unusableMath(generated.facilitate);
+    if (unusable.length) {
+      const retried = await generateActivity();
+      const stillUnusable = unusableMath(retried.facilitate);
+      recordSubCall('retry-unusable-math', null, null, {
+        before: unusable, after: stillUnusable, fixed: stillUnusable.length === 0,
+      });
+      const noWorse = incompleteSystems(retried.facilitate).length <= incompleteSystems(generated.facilitate).length;
+      if (stillUnusable.length < unusable.length && noWorse) generated = retried;
     }
     const {
       targets, instructionalMove, strategyTag, aiReasoning, ...activity

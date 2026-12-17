@@ -136,7 +136,7 @@
         },
         "microcoachv2NextStepOption": {
           "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",
-          "s3Key": "amplify-builds/microcoachv2NextStepOption-542f4d756b4a666a3354-build.zip"
+          "s3Key": "amplify-builds/microcoachv2NextStepOption-6f633362685369434378-build.zip"
         },
         "microcoachv2RegenEvaluator": {
           "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",
@@ -160,7 +160,7 @@
         },
         "microcoachv2LLMSelectTemplate": {
           "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",
-          "s3Key": "amplify-builds/microcoachv2LLMSelectTemplate-4c5572584a59412f3638-build.zip"
+          "s3Key": "amplify-builds/microcoachv2LLMSelectTemplate-6374456b6c4441713173-build.zip"
         },
         "microcoachv2ScoresCalc": {
           "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",
@@ -180,7 +180,7 @@
         },
         "microcoachv2UploadGenerate": {
           "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",
-          "s3Key": "amplify-builds/microcoachv2UploadGenerate-5a346e734a4261476a38-build.zip"
+          "s3Key": "amplify-builds/microcoachv2UploadGenerate-557733595a4d3375534a-build.zip"
         },
         "microcoachv2EmailTeacher": {
           "deploymentBucketName": "amplify-microcoachv2-dev-144346-deployment",
