@@ -415,6 +415,11 @@
         "title": "You’re one step away.",
         "body": "Both files are added, but they haven’t been submitted yet. Click Continue to send them to MicroCoach. If you leave now, your files won’t be saved.",
         "keep": "Go back and submit"
+      },
+      "review": {
+        "title": "You’re one step away.",
+        "body": "Both files are added, but they haven’t been submitted yet. Click Submit files for analysis to send them to MicroCoach. If you leave now, your files won’t be saved.",
+        "keep": "Stay and submit"
       }
     },
     "close": "Close"

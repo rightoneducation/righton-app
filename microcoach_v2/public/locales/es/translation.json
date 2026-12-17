@@ -415,6 +415,11 @@
         "title": "Estás a un paso.",
         "body": "Ambos archivos están agregados, pero aún no se han enviado. Haz clic en Continuar para enviarlos a MicroCoach. Si sales ahora, tus archivos no se guardarán.",
         "keep": "Volver y enviar"
+      },
+      "review": {
+        "title": "Estás a un paso.",
+        "body": "Ambos archivos están agregados, pero aún no se han enviado. Haz clic en Enviar archivos para análisis para enviarlos a MicroCoach. Si sales ahora, tus archivos no se guardarán.",
+        "keep": "Quedarme y enviar"
       }
     },
     "close": "Cerrar"

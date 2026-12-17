@@ -269,6 +269,8 @@ export default function AppSwitch({ currentScreen }: AppSwitchProps) {
           apiClients={apiClients}
           screenSize={screenSize}
           classrooms={classrooms}
+          sessions={sessions}
+          plan={plan}
         />
       );
       break;
