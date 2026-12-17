@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Box from '@mui/material/Box';
 import {
   Navigate,
   useBlocker,
@@ -25,10 +26,15 @@ import {
   validateUploadFile,
 } from '../lib/UploadModels';
 import { formatSchoolWeek, listedWeekOf, schoolWeeks } from '../lib/weeks';
-import { sessionForWeek, sessionWeek } from '../lib/flowProgress';
+import { FlowStep, sessionForWeek, sessionWeek } from '../lib/flowProgress';
 import { classSessions } from '../lib/selectors';
 import { setSelectionParams } from '../lib/selectionParams';
 import { UseClassroomsResult } from '../hooks/useClassrooms';
+import { UseSessionsResult } from '../hooks/useSessions';
+import { IPlanItemsState } from '../hooks/usePlanItems';
+import { FlowStepperBand } from '../components/FlowHeader';
+import { UnderstandPage } from '../lib/styledcomponents/UnderstandStyledComponents';
+import { ActivityFlowColumn } from '../lib/styledcomponents/ActivityFlowStyledComponents';
 import { useEffectiveSelection, useSelectionPath } from '../hooks/useEffectiveSelection';
 import {
   useMicroCoachDataDispatch,
@@ -56,6 +62,8 @@ interface UploadFlowProps {
   apiClients: IAPIClients;
   screenSize: ScreenSize;
   classrooms: UseClassroomsResult;
+  sessions: UseSessionsResult;
+  plan: IPlanItemsState;
   kind: AssessmentType;
 }
 
@@ -63,6 +71,8 @@ export default function UploadFlow({
   apiClients,
   screenSize,
   classrooms,
+  sessions: classSessionsState,
+  plan,
   kind,
 }: UploadFlowProps) {
   const { t, i18n } = useTranslation();
@@ -214,22 +224,24 @@ export default function UploadFlow({
     teacher: userProfile,
   };
 
-  // rev5 Upload_Leave*: leaving the setup page asks first, worded by how far
-  // the teacher got. Continue to the review stays inside the flow, so it is
-  // not a leave; the review and submitted steps have no frame, so they don't
-  // ask.
+  // rev5 Upload_Leave*: leaving the setup or review step asks first, worded by
+  // how far the teacher got (QA #2873: every way out, now the stepper too).
+  // Moving between the steps stays inside the flow, so it is not a leave; the
+  // submitted step has nothing left to lose, so it doesn't ask.
   const isExemplarReady = isFileReady(upload.exemplar);
   const isResponsesReady = isFileReady(upload.responses);
   const readyCount = Number(isExemplarReady) + Number(isResponsesReady);
-  let leaveVariant: 'none' | 'partial' | 'ready' = 'ready';
-  if (readyCount === 0) leaveVariant = 'none';
+  let leaveVariant: 'none' | 'partial' | 'ready' | 'review' = 'ready';
+  if (step === 'review') leaveVariant = 'review';
+  else if (readyCount === 0) leaveVariant = 'none';
   else if (readyCount === 1) leaveVariant = 'partial';
   // Logging out signs out first, then navigates; that navigation must not
   // stop to ask about an upload the teacher can no longer finish.
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       userStatus === UserStatusType.LOGGEDIN &&
-      currentLocation.pathname === basePath &&
+      (currentLocation.pathname === basePath ||
+        currentLocation.pathname === `${basePath}/review`) &&
       !nextLocation.pathname.startsWith(basePath),
   );
   // A refresh or a closed tab can't be caught by the router, and browsers
@@ -259,26 +271,52 @@ export default function UploadFlow({
     />
   );
 
+  // QA #2873: the flow's stepper stays on every upload step, so the teacher
+  // sees where they are and can leave by it (asking first, above). MIU 1 is
+  // Assess; MIU 2 is Reassess, which stays grey elsewhere until the class
+  // reaches it.
+  const framed = (content: React.ReactNode) => (
+    <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', flexGrow: 1 }}>
+      {/* The flow pages' stepper row, without their bottom padding or growth. */}
+      <UnderstandPage screenSize={screenSize} style={{ flexGrow: 0, paddingBottom: 0 }}>
+        <ActivityFlowColumn>
+          <FlowStepperBand
+            screenSize={screenSize}
+            sessions={classSessionsState}
+            plan={plan}
+            page={kind === AssessmentType.POST_PPQ ? FlowStep.REASSESS : FlowStep.ASSESS}
+          />
+        </ActivityFlowColumn>
+      </UnderstandPage>
+      {content}
+    </Box>
+  );
+
   // Each later step needs what the one before it produced; reached without
   // it (a refresh, a pasted URL), start the flow from the top.
   if (step === 'review') {
     return isFileReady(upload.exemplar) && isFileReady(upload.responses) ? (
-      <UploadMiuReview {...stepProps} />
+      framed(
+        <>
+          <UploadMiuReview {...stepProps} />
+          {leaveDialog}
+        </>,
+      )
     ) : (
       <Navigate to={toFlow(basePath)} replace />
     );
   }
   if (step === 'submitted') {
     return upload.submission ? (
-      <UploadMiuSubmitted {...stepProps} />
+      framed(<UploadMiuSubmitted {...stepProps} />)
     ) : (
       <Navigate to={toFlow(basePath)} replace />
     );
   }
-  return (
+  return framed(
     <>
       <UploadMiu {...stepProps} />
       {leaveDialog}
-    </>
+    </>,
   );
 }
