@@ -6,6 +6,7 @@ import { IPastActivity, IWeeklyClassProgress } from './ActivityListModels';
 import {
   deriveCurrentStep,
   isAwaitingResults,
+  miu2State,
   sessionForWeek,
   sessionWeek,
   sortSessionsLatestFirst,
@@ -187,6 +188,7 @@ export function weekRows(
       step: deriveCurrentStep(session, hasSavedPlan(plan)),
       selectedMisconceptionId: session?.selectedMisconceptionId ?? null,
       isAwaitingResults: isAwaitingResults(session),
+      miu2: miu2State(session),
     };
   });
 }

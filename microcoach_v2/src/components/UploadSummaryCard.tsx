@@ -55,8 +55,13 @@ export default function UploadSummaryCard({
       label: t('upload.week'),
       value: formatSchoolWeek(upload.weekStart, t, i18n.language, 'upload.weekOption'),
     },
-    { label: t('upload.exemplar'), value: upload.exemplar?.name },
-    { label: t('upload.responses'), value: upload.responses?.name },
+    // Absent when a saved upload's record couldn't be read.
+    ...(upload.exemplar
+      ? [{ label: t('upload.exemplar'), value: upload.exemplar.name }]
+      : []),
+    ...(upload.responses
+      ? [{ label: t('upload.responses'), value: upload.responses.name }]
+      : []),
   ];
 
   return (

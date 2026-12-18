@@ -17,6 +17,7 @@ import {
   UploadLayout,
 } from '../lib/styledcomponents/UploadStyledComponents';
 import { useI18nReady } from '../hooks/readiness';
+import { useSelectionPath } from '../hooks/useEffectiveSelection';
 
 /**
  * Files submitted (Figma Upload5): the analysis has started. "Back to
@@ -25,10 +26,20 @@ import { useI18nReady } from '../hooks/readiness';
  * confirms, then cancels this submission; "Upload new classroom" starts a fresh
  * upload and leaves this one running.
  */
-export default function UploadMiuSubmitted(props: UploadStepProps) {
+interface UploadMiuSubmittedProps extends UploadStepProps {
+  // MIU 2's results are published: the page links to them, and offers no new
+  // upload over them.
+  hasResults?: boolean;
+}
+
+export default function UploadMiuSubmitted({
+  hasResults = false,
+  ...props
+}: UploadMiuSubmittedProps) {
   const { screenSize, actions } = props;
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const toFlow = useSelectionPath();
   const theme = useTheme();
   const isI18nReady = useI18nReady();
   const isLarge = screenSize === ScreenSize.LARGE;
@@ -76,7 +87,7 @@ export default function UploadMiuSubmitted(props: UploadStepProps) {
               variant="h1"
               sx={{ color: 'designSystem.surface.atlanticNavy' }}
             >
-              {t('upload.submittedTitle')}
+              {t(hasResults ? 'upload.resultsReadyTitle' : 'upload.submittedTitle')}
             </Typography>
             {/* Figma: a 44px green check beside the title. */}
             <CheckCircleIcon
@@ -92,7 +103,7 @@ export default function UploadMiuSubmitted(props: UploadStepProps) {
               whiteSpace: 'pre-line',
             }}
           >
-            {t('upload.submittedBody')}
+            {t(hasResults ? 'upload.resultsReadyBody' : 'upload.submittedBody')}
           </Typography>
         </Box>
 
@@ -111,16 +122,16 @@ export default function UploadMiuSubmitted(props: UploadStepProps) {
           <GhostAction
             disableElevation
             startIcon={<ArrowBackIcon fontSize="small" />}
-            onClick={() => setIsConfirming(true)}
+            onClick={() => (hasResults ? navigate('/dashboard') : setIsConfirming(true))}
           >
-            {t('upload.startOver')}
+            {t(hasResults ? 'upload.backToHome' : 'upload.startOver')}
           </GhostAction>
           <SignUpCta
             disableElevation
-            onClick={() => navigate('/dashboard')}
+            onClick={() => navigate(hasResults ? toFlow('/reflect') : '/dashboard')}
             sx={{ width: 'auto' }}
           >
-            {t('upload.backToHome')}
+            {t(hasResults ? 'myActivity.reflect' : 'upload.backToHome')}
           </SignUpCta>
         </Box>
       </ContentRow>

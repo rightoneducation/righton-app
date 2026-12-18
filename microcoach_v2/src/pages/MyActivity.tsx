@@ -1,10 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { alpha } from '@mui/material/styles';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import ChangeActivityDialog from '../components/ChangeActivityDialog';
 import { FlowStepperBand } from '../components/FlowHeader';
-import { FlowStep } from '../lib/flowProgress';
+import { FlowStep, Miu2State, miu2State } from '../lib/flowProgress';
 import LoadingSlot from '../components/LoadingSlot';
 import { SavedActivitySkeleton } from '../components/skeletons/ActivityFlowSkeletons';
 import { IMicroCoachActivity } from '../api/Models/IMicroCoachActivity';
@@ -46,12 +48,14 @@ const CARD_HEIGHT = 310;
 interface SavedActivityCardProps {
   activity: IMicroCoachActivity;
   misconception: IMicroCoachMisconception;
+  miu2: Miu2State;
   onChangeActivity: () => void;
 }
 
 function SavedActivityCard({
   activity,
   misconception,
+  miu2,
   onChangeActivity,
 }: SavedActivityCardProps) {
   const { t } = useTranslation();
@@ -93,9 +97,38 @@ function SavedActivityCard({
         >
           {t('chooseActivity.viewDetails')}
         </CardAction>
-        <CardAction isPrimary disableElevation onClick={() => navigate(toFlow('/upload-reassess'))}>
-          {t('myActivity.uploadMiu')}
-        </CardAction>
+        {miu2 === Miu2State.NONE ? (
+          <CardAction isPrimary disableElevation onClick={() => navigate(toFlow('/upload-reassess'))}>
+            {t('myActivity.uploadMiu')}
+          </CardAction>
+        ) : (
+          // Reflect has nothing to show until the results are published. A
+          // disabled button fires no hover, so the tooltip sits on a span.
+          <Tooltip
+            title={miu2 === Miu2State.READY ? '' : t('weeklyProgress.status.AWAITING')}
+            placement="top"
+            arrow
+          >
+            <span>
+              <CardAction
+                isPrimary
+                disableElevation
+                disabled={miu2 !== Miu2State.READY}
+                onClick={() => navigate(toFlow('/reflect'))}
+                sx={(theme) => ({
+                  width: '100%',
+                  // As the My Activity button's grey.
+                  '&.Mui-disabled': {
+                    backgroundColor: alpha(theme.palette.designSystem.surface.ashyGray, 0.5),
+                    color: theme.palette.designSystem.surface.white,
+                  },
+                })}
+              >
+                {t('myActivity.reflect')}
+              </CardAction>
+            </span>
+          </Tooltip>
+        )}
       </MyActivityActions>
     </MyActivityCardSurface>
   );
@@ -173,6 +206,7 @@ export default function MyActivity({ screenSize, sessions, plan }: MyActivityPro
             key={activity.id}
             activity={activity}
             misconception={misconception}
+            miu2={miu2State(sessions.selectedSession)}
             onChangeActivity={() => setChangingId(misconception.id)}
           />
         ))}

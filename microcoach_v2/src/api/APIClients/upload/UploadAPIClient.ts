@@ -1,15 +1,23 @@
 import { getUrl, uploadData } from "aws-amplify/storage";
 import { BaseAPIClient, GraphQLOptions } from "../base/BaseAPIClient";
 import {
+  AssessmentType,
   CreateMicroCoachUploadMutation,
   CreateMicroCoachUploadMutationVariables,
+  MicroCoachUploadsBySessionIdQuery,
+  MicroCoachUploadsBySessionIdQueryVariables,
   UploadStatus,
 } from "../../../AWSAPI";
 import { createMicroCoachUpload } from "../../../graphql/mutations";
-import { IRecordUploadInput, IUploadAPIClient } from "./interfaces/IUploadAPIClient";
+import { microCoachUploadsBySessionId } from "../../../graphql/queries";
+import { IRecordUploadInput, ISavedUpload, IUploadAPIClient } from "./interfaces/IUploadAPIClient";
 
 // Spaces and symbols in a teacher's file name would otherwise end up in the key.
 const safeName = (name: string) => name.replace(/[^A-Za-z0-9._-]+/g, "_");
+
+// The name back out of an uploadFile key: its last part, less the timestamp.
+const nameFromKey = (key: string) =>
+  (key.split("/").pop() ?? "").replace(/^\d+-/, "");
 
 export class UploadAPIClient extends BaseAPIClient implements IUploadAPIClient {
   /*
@@ -69,5 +77,24 @@ export class UploadAPIClient extends BaseAPIClient implements IUploadAPIClient {
     const id = res?.data?.createMicroCoachUpload?.id;
     if (!id) throw new Error("createMicroCoachUpload returned no row");
     return id;
+  }
+
+  async getLatestReassessUpload(sessionId: string): Promise<ISavedUpload | null> {
+    const variables: MicroCoachUploadsBySessionIdQueryVariables = { sessionId };
+    const res = await this.callGraphQL<MicroCoachUploadsBySessionIdQuery>(
+      microCoachUploadsBySessionId,
+      variables as unknown as GraphQLOptions,
+    );
+    const [latest] = (res?.data?.microCoachUploadsBySessionId?.items ?? [])
+      .flatMap((row) =>
+        row?.assessmentType === AssessmentType.POST_PPQ ? [row] : [],
+      )
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    if (!latest) return null;
+    return {
+      weekStart: latest.weekStart ?? null,
+      docxName: nameFromKey(latest.docxKey),
+      xlsxName: nameFromKey(latest.xlsxKey),
+    };
   }
 }

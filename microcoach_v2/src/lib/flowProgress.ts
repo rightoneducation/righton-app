@@ -46,6 +46,26 @@ export function isHeldForReview(session: IMicroCoachSession | null): boolean {
   );
 }
 
+/** Where MIU 2 stands: not uploaded, with the pipeline or reviewer, or published. */
+export enum Miu2State {
+  NONE = 'NONE',
+  ANALYZING = 'ANALYZING',
+  READY = 'READY',
+}
+
+export function miu2State(session: IMicroCoachSession | null): Miu2State {
+  // First: files uploaded again after results keep the old postPpqAssessmentId.
+  if (session?.status === SessionStatus.REASSESS_INGESTED) return Miu2State.ANALYZING;
+  if (!session?.postPpqAssessmentId) return Miu2State.NONE;
+  return isHeldForReview(session) ? Miu2State.ANALYZING : Miu2State.READY;
+}
+
+// Steps MIU 2 opens whatever page the teacher is on: Reassess shows the files
+// once they are uploaded, Reflect the results once they are published.
+const isOpenedByMiu2 = (step: FlowStep, miu2: Miu2State) =>
+  (step === FlowStep.REASSESS && miu2 !== Miu2State.NONE) ||
+  (step === FlowStep.REFLECT && miu2 === Miu2State.READY);
+
 export function deriveCurrentStep(
   session: IMicroCoachSession | null,
   // Whether a plan has been saved for this session (usePlanItems scopes its
@@ -120,7 +140,11 @@ const STEP_PATH: Record<Exclude<FlowStep, FlowStep.DONE>, string> = {
   [FlowStep.REFLECT]: '/reflect',
 };
 
-export function buildFlowSteps(current: FlowStep, t: Translate): IFlowStep[] {
+export function buildFlowSteps(
+  current: FlowStep,
+  t: Translate,
+  miu2: Miu2State = Miu2State.NONE,
+): IFlowStep[] {
   const currentIndex =
     current === FlowStep.DONE ? FLOW_ORDER.length : FLOW_ORDER.indexOf(current);
   return FLOW_ORDER.map((step, index) => {
@@ -132,7 +156,10 @@ export function buildFlowSteps(current: FlowStep, t: Translate): IFlowStep[] {
       label: t(`dashboard.steps.${step}`),
       state,
       path: STEP_PATH[step as Exclude<FlowStep, FlowStep.DONE>],
-      isClickable: state === 'COMPLETE' || step === FlowStep.ASSESS,
+      isClickable:
+        state === 'COMPLETE' ||
+        step === FlowStep.ASSESS ||
+        isOpenedByMiu2(step, miu2),
     };
   });
 }
@@ -141,19 +168,21 @@ export function buildFlowSteps(current: FlowStep, t: Translate): IFlowStep[] {
  * The flow pages' track follows the teacher (dev QA 2026-10-27): the page they
  * are on is current and everything before it complete, while steps after it
  * stay complete if the class has already been through them, so they still
- * link forward.
+ * link forward. So do the steps MIU 2 has opened: grey means not reachable.
  */
 export function buildFlowStepsForPage(
   page: FlowStep,
   progress: FlowStep,
   t: Translate,
+  miu2: Miu2State = Miu2State.NONE,
 ): IFlowStep[] {
   const stepIndex = (step: FlowStep) =>
     step === FlowStep.DONE ? FLOW_ORDER.length : FLOW_ORDER.indexOf(step);
   const pageIndex = stepIndex(page);
   const progressIndex = stepIndex(progress);
-  return buildFlowSteps(page, t).map((step, index) => {
-    if (index <= pageIndex || index >= progressIndex) return step;
+  return buildFlowSteps(page, t, miu2).map((step, index) => {
+    const isOpen = index < progressIndex || isOpenedByMiu2(FLOW_ORDER[index], miu2);
+    if (index <= pageIndex || !isOpen) return step;
     return {
       ...step,
       state: 'COMPLETE',

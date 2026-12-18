@@ -26,12 +26,19 @@ import {
   validateUploadFile,
 } from '../lib/UploadModels';
 import { formatSchoolWeek, listedWeekOf, schoolWeeks } from '../lib/weeks';
-import { FlowStep, sessionForWeek, sessionWeek } from '../lib/flowProgress';
+import {
+  FlowStep,
+  Miu2State,
+  miu2State,
+  sessionForWeek,
+  sessionWeek,
+} from '../lib/flowProgress';
 import { classSessions } from '../lib/selectors';
 import { setSelectionParams } from '../lib/selectionParams';
 import { UseClassroomsResult } from '../hooks/useClassrooms';
 import { UseSessionsResult } from '../hooks/useSessions';
 import { IPlanItemsState } from '../hooks/usePlanItems';
+import useSavedUpload from '../hooks/useSavedUpload';
 import { FlowStepperBand } from '../components/FlowHeader';
 import { UnderstandPage } from '../lib/styledcomponents/UnderstandStyledComponents';
 import { ActivityFlowColumn } from '../lib/styledcomponents/ActivityFlowStyledComponents';
@@ -40,6 +47,7 @@ import {
   useMicroCoachDataDispatch,
   useMicroCoachDataState,
 } from '../hooks/context/useMicroCoachDataContext';
+import LoadingSlot from '../components/LoadingSlot';
 import UploadConfirmDialog from '../components/UploadConfirmDialog';
 import UploadMiu from '../pages/UploadMiu';
 import UploadMiuReview from '../pages/UploadMiuReview';
@@ -56,7 +64,14 @@ import UploadMiuSubmitted from '../pages/UploadMiuSubmitted';
  * MicroCoachUpload row, which is what starts ingest. S3 is one way: nothing
  * here deletes an uploaded file, so a failed pipeline run can always be
  * redone by hand from the recorded keys.
+ *
+ * Once a session's MIU 2 is in, /upload-reassess opens on those files (read
+ * back from the MicroCoachUpload row) instead of an empty form. Start over
+ * brings the form back until the results are published.
  */
+
+// What the spinner holds open while the submitted files load.
+const SAVED_UPLOAD_HEIGHT = 450;
 
 interface UploadFlowProps {
   apiClients: IAPIClients;
@@ -113,6 +128,40 @@ export default function UploadFlow({
     return emptyUploadState(initialWeek ?? '');
   });
   const classId = classrooms.selectedClassroomId ?? '';
+
+  // The session whose submitted MIU 2 the teacher chose to replace (Start over).
+  const [replacingId, setReplacingId] = useState<string | null>(null);
+  const { selectedSession } = classSessionsState;
+  const miu2 =
+    kind === AssessmentType.POST_PPQ ? miu2State(selectedSession) : Miu2State.NONE;
+  // Files picked and not yet sent: the form is in use, so it stays. That
+  // includes a submit that set the session's status and then failed.
+  const hasUnsentFile =
+    !upload.submission && (!!upload.exemplar || !!upload.responses);
+  const wantsSaved =
+    miu2 !== Miu2State.NONE &&
+    !hasUnsentFile &&
+    !!selectedSession &&
+    replacingId !== selectedSession.id;
+  const savedUpload = useSavedUpload(
+    apiClients,
+    wantsSaved && step !== 'review' && selectedSession ? selectedSession.id : null,
+  );
+  // Still analyzing with no upload recorded: that submit failed, so the form.
+  const showsSaved =
+    wantsSaved &&
+    !(
+      miu2 === Miu2State.ANALYZING &&
+      savedUpload.status === MicroCoachDataStatus.READY &&
+      !savedUpload.upload
+    );
+  // Until the session is known, whether to show the form or the files isn't.
+  const isSessionPending =
+    kind === AssessmentType.POST_PPQ &&
+    !selectedSession &&
+    !hasUnsentFile &&
+    (classrooms.status === MicroCoachDataStatus.LOADING ||
+      classSessionsState.status === MicroCoachDataStatus.LOADING);
 
   const actions: IUploadActions = {
     // Picking a class here edits the form, so it replaces the history entry
@@ -201,11 +250,13 @@ export default function UploadFlow({
       }
 
       setUpload((s) => ({ ...s, submitStatus: 'IDLE', submission: keys }));
+      setReplacingId(null);
       // The caller opens the submitted step on it, in the URL.
       return sessionId;
     },
     // Only resets the form: the submitted files and their record stay.
     startOver: async () => {
+      setReplacingId(selectedSession?.id ?? null);
       setUpload((s) => emptyUploadState(s.weekStart));
       navigate(toFlow(basePath), { replace: true });
     },
@@ -240,6 +291,8 @@ export default function UploadFlow({
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       userStatus === UserStatusType.LOGGEDIN &&
+      // Submitted files, or still finding out: nothing to lose.
+      !(currentLocation.pathname === basePath && (showsSaved || isSessionPending)) &&
       (currentLocation.pathname === basePath ||
         currentLocation.pathname === `${basePath}/review`) &&
       !nextLocation.pathname.startsWith(basePath),
@@ -306,13 +359,32 @@ export default function UploadFlow({
       <Navigate to={toFlow(basePath)} replace />
     );
   }
-  if (step === 'submitted') {
-    return upload.submission ? (
-      framed(<UploadMiuSubmitted {...stepProps} />)
-    ) : (
-      <Navigate to={toFlow(basePath)} replace />
+  const hasResults = miu2 === Miu2State.READY;
+  if (step === 'submitted' && upload.submission) {
+    return framed(<UploadMiuSubmitted {...stepProps} hasResults={hasResults} />);
+  }
+  if (isSessionPending || (showsSaved && savedUpload.status === MicroCoachDataStatus.LOADING)) {
+    return framed(
+      <LoadingSlot isLoading minHeight={SAVED_UPLOAD_HEIGHT} label={t('upload.loadingSaved')} />,
     );
   }
+  if (showsSaved && selectedSession) {
+    const savedFile = (name?: string) =>
+      name ? { name, file: null, error: null } : null;
+    return framed(
+      <UploadMiuSubmitted
+        {...stepProps}
+        upload={{
+          ...stepProps.upload,
+          weekStart: savedUpload.upload?.weekStart ?? sessionWeek(selectedSession),
+          exemplar: savedFile(savedUpload.upload?.docxName),
+          responses: savedFile(savedUpload.upload?.xlsxName),
+        }}
+        hasResults={hasResults}
+      />,
+    );
+  }
+  if (step === 'submitted') return <Navigate to={toFlow(basePath)} replace />;
   return framed(
     <>
       <UploadMiu {...stepProps} />
