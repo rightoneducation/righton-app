@@ -1,4 +1,4 @@
-import { FlowStep } from './flowProgress';
+import { FlowStep, Miu2State } from './flowProgress';
 import { weekOf } from './weeks';
 
 // The rows behind This Week and Past Activities, assembled across every class
@@ -16,6 +16,8 @@ export interface IWeeklyClassProgress {
   selectedMisconceptionId: string | null;
   // Files are in but the pipeline has not reported back yet.
   isAwaitingResults: boolean;
+  // Opens Reassess (and Reflect) on Home's stepper.
+  miu2: Miu2State;
 }
 
 /** One session, finished or not (v2 Dashboard3, rev4 Incomplete). */

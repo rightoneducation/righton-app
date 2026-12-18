@@ -131,7 +131,9 @@ export default function Dashboard({
       sessionId: classRow?.sessionId ?? null,
     });
   const flowSteps = (
-    isStepKnown ? buildFlowSteps(currentStep, t) : buildPendingFlowSteps(t)
+    isStepKnown
+      ? buildFlowSteps(currentStep, t, classRow?.miu2)
+      : buildPendingFlowSteps(t)
   ).map((step) => (step.path ? { ...step, path: toWeekSession(step.path) } : step));
   const cta = stepCta(currentStep, classRow?.selectedMisconceptionId);
   // The pipeline is still on this week's upload (or its results are held for

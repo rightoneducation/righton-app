@@ -7,6 +7,7 @@ import {
   deriveCurrentStep,
   FlowStep,
   hasChosenActivity,
+  miu2State,
 } from '../lib/flowProgress';
 import {
   MyActivityButton,
@@ -50,9 +51,12 @@ export function FlowStepperBand({
   // The track follows the teacher: the page they are on is current, and steps
   // past it the class has already done stay complete (buildFlowStepsForPage).
   // Its links keep this page's class and session.
-  const flowSteps = buildFlowStepsForPage(page, currentStep, t).map((step) =>
-    step.path ? { ...step, path: toFlow(step.path) } : step,
-  );
+  const flowSteps = buildFlowStepsForPage(
+    page,
+    currentStep,
+    t,
+    miu2State(sessions.selectedSession),
+  ).map((step) => (step.path ? { ...step, path: toFlow(step.path) } : step));
 
   return (
     <StepperBand screenSize={screenSize}>

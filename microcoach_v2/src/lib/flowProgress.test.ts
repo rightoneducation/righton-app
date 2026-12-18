@@ -10,6 +10,8 @@ import {
   hasChosenActivity,
   isAwaitingResults,
   isHeldForReview,
+  Miu2State,
+  miu2State,
   resumePath,
   sessionForWeek,
   sortSessionsLatestFirst,
@@ -143,6 +145,52 @@ describe('deriveCurrentStep', () => {
         true,
       ),
     ).toBe(FlowStep.DONE);
+  });
+});
+
+describe('miu2State', () => {
+  it('is NONE until MIU 2 is uploaded', () => {
+    expect(miu2State(null)).toBe(Miu2State.NONE);
+    expect(miu2State(session())).toBe(Miu2State.NONE);
+  });
+
+  it('is ANALYZING while the pipeline has it or it is held for review', () => {
+    expect(miu2State(session({ status: SessionStatus.REASSESS_INGESTED }))).toBe(
+      Miu2State.ANALYZING,
+    );
+    expect(
+      miu2State(session({ publishStatus: PublishStatus.DRAFT, postPpqAssessmentId: 'a2' })),
+    ).toBe(Miu2State.ANALYZING);
+  });
+
+  it('is ANALYZING again when files are re-uploaded after results', () => {
+    expect(
+      miu2State(
+        session({ status: SessionStatus.REASSESS_INGESTED, postPpqAssessmentId: 'a2' }),
+      ),
+    ).toBe(Miu2State.ANALYZING);
+  });
+
+  it('is READY once the results are published', () => {
+    expect(miu2State(session({ postPpqAssessmentId: 'a2' }))).toBe(Miu2State.READY);
+  });
+});
+
+describe('steps opened by MIU 2', () => {
+  const onMyActivity = (progress: FlowStep, miu2: Miu2State) =>
+    buildFlowStepsForPage(FlowStep.CHOOSE, progress, t, miu2)
+      .slice(3)
+      .map((step) => step.isClickable);
+
+  it('opens Reassess once uploaded, and Reflect once published', () => {
+    expect(onMyActivity(FlowStep.REASSESS, Miu2State.NONE)).toEqual([false, false]);
+    expect(onMyActivity(FlowStep.REASSESS, Miu2State.ANALYZING)).toEqual([true, false]);
+    expect(onMyActivity(FlowStep.REFLECT, Miu2State.READY)).toEqual([true, true]);
+  });
+
+  it("links Home's current Reassess step while MIU 2 is analyzed", () => {
+    const step = buildFlowSteps(FlowStep.REASSESS, t, Miu2State.ANALYZING)[3];
+    expect(step).toMatchObject({ state: 'CURRENT', isClickable: true });
   });
 });
 
