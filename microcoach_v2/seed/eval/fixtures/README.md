@@ -22,7 +22,7 @@ wrong-answer links or student confidence is unscoreable there.
 
 `synthetic-w11` is the Wave 2 tester quiz (`Monday_Synthetic.xlsx` + `MIUClean_SYNTHETIC.docx`),
 exported 2026-12-14 from the MIU 1 the app ingested for a QA tester. The students are
-synthetic. It has no archived graph, so run it with `--live-graph`.
+synthetic. It has no archived graph; `seed:eval` queries the graph live.
 
 ## Why these and not the database
 

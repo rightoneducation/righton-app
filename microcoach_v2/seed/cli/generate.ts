@@ -72,12 +72,12 @@ const VERSION: string | undefined = (() => {
 // Additive and inert when false, so CLI runs are unaffected.
 const WANT_TRACE = EVAL_MODE;
 
-// `--graph live` re-queries Learning Commons instead of replaying the archived
-// response. Eval mode only; a CLI run always queries live.
+// The graph is queried live from Learning Commons unless `--graph fixture` asks
+// for the fixture's archived response. Eval mode only; a CLI run always queries live.
 const GRAPH_SOURCE: 'fixture' | 'live' = (() => {
   const i = process.argv.indexOf('--graph');
   const v = i > -1 && process.argv[i + 1] ? process.argv[i + 1] : null;
-  return v === 'live' ? 'live' : 'fixture';
+  return v === 'fixture' ? 'fixture' : 'live';
 })();
 
 // `--analysis-only` stops after the misconception analysis: no instructional
@@ -1482,7 +1482,7 @@ async function main() {
   // Runs against the four March 2026 pilot sessions held in eval/fixtures. Reads
   // no session data from DynamoDB and writes only to the TEMPORARY
   // MicroCoachPipelineRun table; the other remote calls are to the LLM Lambdas (and
-  // the graph Lambda when --graph live is set).
+  // the graph Lambda, unless --graph fixture is set).
   if (FIXTURE_ARG) {
     // Exactly one session per invocation. `yarn eval` decides which sessions run and
     // spawns one process each, so session selection lives there rather than in two

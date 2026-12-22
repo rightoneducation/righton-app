@@ -86,14 +86,16 @@ function main(): void {
     throw new Error(`--version "${version}" contains no alphanumeric characters.`);
   }
 
-  const graph = has('--live-graph') ? 'live' : 'fixture';
+  // Always live, as on a real upload: replaying an archive that lacks a class's
+  // standards silently ran it with no graph data (synthetic-w11, v87-v90).
+  const graph = 'live';
   const analysisOnly = has('--analysis-only');
   const total = targets.length * conditions.length;
 
   console.log('=== MicroCoach Eval ===');
   console.log(`  sessions   : ${targets.join(', ')}`);
   console.log(`  conditions : ${conditions.join(', ')}`);
-  console.log(`  graph      : ${graph}${graph === 'live' ? '  (re-querying Learning Commons)' : '  (replaying archive)'}`);
+  console.log(`  graph      : ${graph}  (querying Learning Commons)`);
   if (version !== null) console.log(`  version    : ${version}`);
   if (analysisOnly) console.log('  stop after : analysis  (no instructional needs, planner or activities)');
   console.log(`  runs       : ${total}\n`);

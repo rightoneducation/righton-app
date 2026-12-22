@@ -1166,7 +1166,7 @@ function ReflectionResultCard({
 
 /**
  * Check math, beside Publish. Grey to start a check, a spinner while it runs,
- * green and disabled once it comes back clean, red "View Errors" when it finds
+ * green "Re-check math" once it comes back clean, red "View Errors" when it finds
  * issues, which reopens the results (where Regen and hand edits are). A check
  * that failed, or left parts unchecked, goes back to grey so it can be run
  * again: neither is a pass.
@@ -1216,10 +1216,11 @@ function CheckMathButton({ review }: { review: PrepublishSessionState }) {
       <button
         type="button"
         className="p2-btn"
-        disabled
-        style={{ ...base, background: status.success, borderColor: status.success, cursor: 'default' }}
+        onClick={checkMath}
+        title="No math issues were found. Click to check again."
+        style={{ ...base, background: status.success, borderColor: status.success }}
       >
-        Check math
+        Re-check math
       </button>
     );
   }

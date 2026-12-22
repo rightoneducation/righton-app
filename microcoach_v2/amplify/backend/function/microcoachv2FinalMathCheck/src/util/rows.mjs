@@ -1,5 +1,9 @@
 /**
- * What the math check reads from session.pipelineOutput.
+ * What the math check and the correction read from session.pipelineOutput.
+ *
+ * microcoachv2FinalMathCheck and microcoachv2FinalMathCorrect each hold a copy
+ * of this file (lambdas can't share code): change both together. A test in
+ * FinalMathCorrect fails when they differ.
  *
  * Deliberately generic: every value is a row — text, numbers and labels alike —
  * found by walking the object, so a new template or field is checked with no
@@ -93,14 +97,40 @@ export function activityProblems(content) {
 export function misconceptionProblems(misconception, questions = []) {
   const linked = new Set((misconception?.wrongAnswers ?? []).map((w) => Number(w.questionNumber)));
   const chosen = questions.filter((q) => linked.has(Number(q.questionNumber)));
-  return (chosen.length ? chosen : questions).map((q) => {
-    const options = (q.answerChoices ?? [])
-      .map((o) => `  ${o.letter}) ${o.content ?? ''}`)
-      .join('\n');
-    const keyed = q.correctAnswer ? `\nKeyed answer: ${q.correctAnswer}` : '';
-    return {
-      kind: 'QUESTION',
-      text: `Question ${q.questionNumber}: ${q.questionText ?? '(no text)'}${options ? `\nOptions:\n${options}` : ''}${keyed}`,
-    };
-  });
+  return (chosen.length ? chosen : questions).map((q) => ({ kind: 'QUESTION', text: questionText(q) }));
+}
+
+/** One assessment question as text, with its options and keyed answer. */
+function questionText(q) {
+  const options = (q.answerChoices ?? [])
+    .map((o) => `  ${o.letter}) ${o.content ?? ''}`)
+    .join('\n');
+  const keyed = q.correctAnswer ? `\nKeyed answer: ${q.correctAnswer}` : '';
+  return `Question ${q.questionNumber}: ${q.questionText ?? '(no text)'}${options ? `\nOptions:\n${options}` : ''}${keyed}`;
+}
+
+/**
+ * Everything generated for the session, as text: every assessment question,
+ * then every misconception with its activities. The same for every item, so
+ * each one is read against all the others.
+ */
+export function sessionContext(output, questions = []) {
+  return `### Every assessment question
+${questions.map(questionText).join('\n\n') || '(none stored)'}
+
+### Every misconception, with its activities
+${JSON.stringify(shown(output?.misconceptions ?? []))}`;
+}
+
+/**
+ * What a misconception's material has to agree with: the misconception, the
+ * answers students chose, and the questions they chose them on.
+ */
+export function misconceptionFocus(misconception, questions = []) {
+  const { title, description, wrongAnswers } = misconception ?? {};
+  return `Misconception: ${title ?? ''}
+Description: ${description ?? ''}
+Answers students chose: ${(wrongAnswers ?? []).map((w) => `Question ${w.questionNumber}, option ${w.letter}`).join('; ') || '(none linked)'}
+
+${misconceptionProblems(misconception, questions).map((q) => q.text).join('\n\n')}`;
 }

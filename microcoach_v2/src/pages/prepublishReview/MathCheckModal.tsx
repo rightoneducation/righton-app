@@ -12,7 +12,7 @@ import {
   MODAL_INSET_Y,
   MODAL_MAX_WIDTH,
 } from '../../lib/styledcomponents/MisconceptionModalStyledComponents';
-import { IMathCheckIssue, IMathCorrect, PrepublishSessionState, issueKey } from './shared';
+import { IMathCheckIssue, IMathCorrect, IMathReference, PrepublishSessionState, issueKey } from './shared';
 
 /**
  * Check math's results on /prepublishreview: the summary, then every issue the
@@ -201,6 +201,65 @@ export function MathIssueList({
   );
 }
 
+/**
+ * The answers the check worked out blind for each problem, so the reviewer can
+ * confirm an example against them instead of solving it again. Work that does
+ * not match the reference's version of the misconception's mistake is listed
+ * to confirm (the model applies a mistake inconsistently, so it is not an
+ * issue), and the list opens when there is any. What code could not compare is
+ * listed in red: it was not counted as agreeing.
+ */
+function ReferenceList({
+  references,
+  whereOf,
+}: {
+  references: IMathReference[];
+  whereOf: (issue: IMathCheckIssue) => string;
+}) {
+  const theme = useTheme();
+  const { designSystem } = theme.palette;
+  if (references.length === 0) return null;
+  const notCompared = references.filter((r) => (r.unchecked ?? []).length > 0).length;
+  const toConfirm = references.reduce((n, r) => n + (r.toConfirm ?? []).length, 0);
+  return (
+    <details open={toConfirm > 0}>
+      <summary style={{ cursor: 'pointer', fontSize: 13, color: designSystem.surface.atlanticNavy }}>
+        Reference answers ({references.length})
+        {toConfirm > 0 ? `, ${toConfirm} to confirm` : ''}
+        {notCompared > 0 ? `, ${notCompared} not fully compared` : ''}
+      </summary>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: `${theme.sizing.space2}px`, marginTop: `${theme.sizing.space2}px` }}>
+        {references.map((r) => (
+          <Box
+            key={`${r.kind}|${r.misconceptionIndex}|${r.activityIndex ?? ''}|${r.id}`}
+            sx={{ fontSize: 12, color: designSystem.surface.atlanticNavy, minWidth: 0, overflowWrap: 'anywhere' }}
+          >
+            <Box sx={{ fontWeight: 700 }}>{whereOf({ ...r, rowId: r.id, rowLabel: r.label, text: '', why: '' })}</Box>
+            {r.correct ? (
+              <Box>
+                Worked from the problem alone: <code>{r.expression}</code> = <code>{r.correct}</code>
+              </Box>
+            ) : null}
+            {r.correct ? (
+              <Box>
+                {r.mistakeApplies
+                  ? <>This misconception&apos;s mistake: <code>{(r.mistake ?? []).join('; ')}</code> → <code>{r.mistakeAnswer}</code></>
+                  : 'This misconception\'s mistake does not apply to these numbers.'}
+              </Box>
+            ) : null}
+            {(r.toConfirm ?? []).map((c) => (
+              <Box key={c} sx={{ fontWeight: 700 }}>To confirm: {c}</Box>
+            ))}
+            {(r.unchecked ?? []).map((u) => (
+              <Box key={u} sx={{ color: designSystem.status.errorStroke }}>{u}</Box>
+            ))}
+          </Box>
+        ))}
+      </Box>
+    </details>
+  );
+}
+
 /** How the last Regen went. */
 function CorrectionStatus({
   correction,
@@ -234,7 +293,10 @@ function CorrectionStatus({
     );
   }
   if (correction.status === 'FAILED') {
-    return line(`Regen failed${correction.error ? `: ${correction.error}` : ''}. Nothing was changed.`, true);
+    const written = correction.changed
+      ? 'Some values were changed but not re-checked. Run the check again.'
+      : 'Nothing was changed.';
+    return line(`Regen failed${correction.error ? `: ${correction.error}` : ''}. ${written}`, true);
   }
   const parts = [
     `${correction.fixed.length} fixed`,
@@ -251,6 +313,20 @@ function CorrectionStatus({
           Not changed — {whereOf(c)}: {c.reason ?? ''}
         </Typography>
       ))}
+      {correction.alsoChanged.length > 0 && (
+        <Box component="details" sx={{ fontSize: 12, color: surface.atlanticNavy }}>
+          <Box component="summary" sx={{ cursor: 'pointer' }}>
+            {`${correction.alsoChanged.length} other value${correction.alsoChanged.length === 1 ? '' : 's'} changed to match`}
+          </Box>
+          {correction.alsoChanged.map((c) => (
+            <Box key={issueKey(c)} sx={{ marginTop: `${theme.sizing.space1}px`, overflowWrap: 'anywhere' }}>
+              <Box sx={{ fontWeight: 700 }}>{whereOf(c)}</Box>
+              <Box sx={{ opacity: 0.7 }}>Was: <MathText text={c.before ?? ''} /></Box>
+              <Box>Now: <MathText text={c.after ?? ''} /></Box>
+            </Box>
+          ))}
+        </Box>
+      )}
     </Box>
   );
 }
@@ -379,6 +455,7 @@ export default function MathCheckModal({
             ) : (
               <MathIssueList issues={check.issues} whereOf={whereOf} controlsFor={controlsFor} />
             )}
+            <ReferenceList references={Array.isArray(check.references) ? check.references : []} whereOf={whereOf} />
           </Box>
 
           {check.issues.length > 0 && (

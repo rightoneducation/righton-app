@@ -106,6 +106,31 @@ export interface IMathCheckIssue {
   why: string;
 }
 
+/**
+ * One problem the check worked out blind, from its situation and the
+ * misconception alone, before comparing it with what was written.
+ */
+export interface IMathReference {
+  kind: 'misconception' | 'activity';
+  misconceptionIndex: number;
+  activityIndex: number | null;
+  misconceptionTitle: string;
+  templateId: string;
+  // The problem's path in the item, e.g. content.facilitate.examples[0].
+  id: string;
+  label: string;
+  expression?: string;
+  correct?: string;
+  mistakeApplies?: boolean;
+  mistake?: string[];
+  mistakeAnswer?: string;
+  // What code could not compare, so is not counted as agreeing.
+  unchecked?: string[];
+  // Work that does not match the reference's version of the mistake: for the
+  // reviewer to confirm, not counted as an issue.
+  toConfirm?: string[];
+}
+
 export interface IMathCheck {
   status: 'RUNNING' | 'DONE' | 'FAILED';
   startedAt?: string;
@@ -115,6 +140,7 @@ export interface IMathCheck {
   itemsChecked?: number;
   itemsUnchecked?: number;
   issues: IMathCheckIssue[];
+  references?: IMathReference[];
 }
 
 /** session.mathCheck → its object; null when there is none or it won't parse. */
@@ -165,6 +191,11 @@ export interface IMathCorrect {
   stillFlagged: IMathCorrection[];
   notRechecked: IMathCorrection[];
   notFixed: IMathCorrection[];
+  // Unflagged values changed so the fixes agree with what is around them, such
+  // as the other steps of a reworked example.
+  alsoChanged: IMathCorrection[];
+  // On a FAILED correction: how many values were written before it stopped.
+  changed?: number;
 }
 
 export function parseMathCorrect(raw: string | null | undefined): IMathCorrect | null {
@@ -188,6 +219,7 @@ export function parseMathCorrect(raw: string | null | undefined): IMathCorrect |
     stillFlagged: list(c.stillFlagged),
     notRechecked: list(c.notRechecked),
     notFixed: list(c.notFixed),
+    alsoChanged: list(c.alsoChanged),
   };
 }
 

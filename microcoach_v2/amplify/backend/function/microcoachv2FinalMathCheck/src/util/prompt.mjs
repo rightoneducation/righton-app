@@ -1,40 +1,64 @@
 /**
- * The math check's prompt: one expert review of one piece of material, which
- * reports only the errors it finds. It states a method, not a list of past
- * errors: known errors belong in the test set, not here.
+ * The math check's two prompts. Both state a method, never a list of past errors.
  *
- * "Material" is one part of a session's generated results: a misconception
- * analysis, or one classroom activity written for it.
+ *   referencePromptFor  one problem, worked out blind: the situation and the
+ *                       misconception only, never the material's work or answers
+ *   narrowPromptFor     yes/no questions about the values that need judgement,
+ *                       each about one value, with code having decided what
+ *                       each value is for (statements.mjs)
+ *
+ * Background: ~/Desktop/claudemds/math-check-reliability-research.md.
  */
+import { WRONG_ON_PURPOSE } from './statements.mjs';
 
 /**
- * @param what      what the material is, in a few words
- * @param guide     how this kind of material is built (templateGuide.mjs)
- * @param questions the assessment questions the material is about, if any
- * @param rows      every value in the material, from rowsOf
+ * @param situation      the problem as a student is given it, without the material's expression
+ * @param misconception  { title, description }
  */
-export const reviewPromptFor = ({ what, guide, questions = [], rows }) => `
-You are an expert mathematics reviewer giving generated teaching material its last check before a teacher uses it. The material is ${what}.
+export const referencePromptFor = ({ situation, misconception }) => `
+You are working out one math problem from scratch. Nobody's work on it is shown to you.
 
-Read it the way a careful mathematician would read a colleague's lesson: work the problems yourself, follow each argument, and check that every answer, label and conclusion is right. Report the errors you find.
+## The problem
+${situation}
 
-## How this material is built
-${guide}
-${questions.length ? `
-## The assessment questions it is about
-${questions.map((q) => q.text).join('\n\n')}
-` : ''}
-## How to report
-- Report only errors in the mathematics or the mathematical reasoning. Wording, teaching choices, timing and formatting are not your concern.
-- Report an error only when you have worked it out and can show it. Something merely unclear, or open to more than one reading, is not an error.
-- Report the value that needs fixing, once. Do not also report the values that follow from it.
-- A label (a verdict, stance, status or annotation) is a claim about the thing it labels. When a label and its text disagree, report the label.
-- Work the description above says is wrong by design is an error only when it is not the error its labels and notes describe, or when it does not follow from the lines before it.
-- A statement put to students to argue about is not asserted by the material. Judge the material's answer about it, not the statement.
-- Give each error's row id and, in one or two sentences a teacher can act on, what is wrong and what is right.
-- An empty list is a correct answer when there are no errors.
+## A misconception some students have
+${misconception.title}: ${misconception.description}
 
+## What to do
+1. expression: the single calculation that answers the problem, set up exactly as the situation means it. A position below zero or below sea level, a loss, a debt or a decrease is negative.
+2. correct: the value of that calculation.
+3. mistake: carry out this misconception's mistake on this problem's own numbers, step by step, the way a student who has it would. mistakeAnswer is where those steps end. Set mistakeApplies to false, with no steps, only when this mistake cannot be made on this problem.
+
+## How to write numbers
+expression, correct, each step's value and mistakeAnswer are compared by a program, so write them as plain arithmetic: integers, decimals and fractions a/b, a mixed number in brackets as (15+1/4) and its negative as -(15+1/4), * for times, / for divide, brackets where needed. No units, no words, no LaTeX. In a step, work is the calculation and value is its result. Write "none" for correct or mistakeAnswer when the answer is not a single number.
+`.trim();
+
+/**
+ * @param what       what the material is, in a few words
+ * @param focus      the misconception, the answers students chose, and their questions (misconceptionFocus)
+ * @param material   the material as text (activityParts), or '' when the statements carry it
+ * @param statements [{ ask }], from statements.mjs
+ */
+export const narrowPromptFor = ({ what, focus, material, statements }) => `
+You are a mathematics reviewer giving generated teaching material its last check before a teacher uses it. The material is ${what}.
+
+## The misconception it is written for
+${focus}
+${material ? `
 ## The material
-Each row is one value from the material, at the path shown.
-${rows.map((r, i) => `- r${i} [${r.rowId}]: ${JSON.stringify(r.text)}`).join('\n')}
+${material}
+` : ''}
+## How to judge
+Each statement below is one question about one value. Answer each on its own: work it out from the problem, the work as written, and the reference where one is given, before you decide.
+- holds is true when you have checked it and it is right.
+- holds is false when you can show what is wrong: a number, sign, operation or direction that is wrong; a description that does not match the work as it is written; a rule stated more generally than it is true; a label that does not fit what it labels.
+- Work marked as the student's error is wrong on purpose. It is checked separately; never count it as a failure. Judge only what each statement asks.${material.includes(`### ${WRONG_ON_PURPOSE}`) ? `
+- Other text, such as the steps for running the activity, may quote or retell the work listed under "${WRONG_ON_PURPOSE}", to show it to students. That quoted work is wrong on purpose too: never fail a statement because the quoted work is wrong. Fail it only when the quote does not match that work as written there (a different number, sign or step), or when the text presents that work as correct.` : ''}
+- Judge each value on its own. A statement that is right in itself holds even when a value it relies on is wrong elsewhere: that other value is the one that fails.
+- Counts, percentages and confidence figures from the class's responses are not all shown here. Never fail a statement only because such a figure is not shown; fail it only when it contradicts a figure that is.
+- Wording, style and teaching choices never make a statement fail.
+- why: when holds is false, one or two sentences a teacher can act on, saying what is wrong and what is right. Empty when it holds.
+
+## The statements
+${statements.map((s, n) => `- s${n}: ${s.ask}`).join('\n')}
 `.trim();

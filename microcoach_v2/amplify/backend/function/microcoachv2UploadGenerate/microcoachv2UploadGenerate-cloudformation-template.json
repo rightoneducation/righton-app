@@ -299,7 +299,7 @@
             "Arn"
           ]
         },
-        "Runtime": "nodejs20.x",
+        "Runtime": "nodejs22.x",
         "Layers": [],
         "Timeout": 900,
         "MemorySize": 512

@@ -20,12 +20,13 @@ Amplify Params - DO NOT EDIT */
  *   - AppSync `correctSessionMath(sessionId, issues)` (Admins): marks the
  *     session's mathCorrect RUNNING, invokes itself asynchronously with
  *     { run: 'correct' } and returns at once. The page polls the session.
- *   - { run: 'correct' } (itself): per item with chosen issues, in parallel, one
- *     model call returns a replacement for each flagged value and nothing else.
- *     The replacements are written into session.pipelineOutput and the
- *     teacher's rows in one pass, each changed item is re-checked through the
- *     check lambda's own `item` step, and session.mathCheck's issues for those
- *     items are swapped for the fresh ones.
+ *   - { run: 'correct' } (itself): per item with chosen issues, one model call
+ *     that reads the whole session and returns every value the fix needs
+ *     changed: one line, or a whole example when the problem runs through it.
+ *     Misconceptions go first, then activities. The changes are written into
+ *     session.pipelineOutput and the teacher's rows, the misconception and all
+ *     its activities are re-checked through the check lambda's own `item`
+ *     step, and session.mathCheck's issues are updated.
  *   - AppSync `applySessionEdits(sessionId, edits)` (Admins): the reviewer's
  *     hand edits, written when they click Publish. No model, so it returns
  *     within AppSync's limit. Only text values can be hand-edited; anything
@@ -37,7 +38,8 @@ Amplify Params - DO NOT EDIT */
  *
  * session.mathCorrect (AWSJSON, stored as a string):
  *   { status: RUNNING | DONE | FAILED, runId, startedAt, finishedAt, requested,
- *     fixed: [issue + { before, after }], stillFlagged: [same], notFixed: [issue + { reason }], error? }
+ *     fixed: [issue + { before, after }], stillFlagged: [same], notFixed: [issue + { reason }],
+ *     alsoChanged: [{ item, rowId, rowLabel, before, after }], changed?, error? }
  */
 import { readFileSync } from 'node:fs';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
@@ -49,6 +51,8 @@ import { z } from 'zod';
 import { loadSecret } from './util/loadsecrets.mjs';
 import { getAt, setAt, coerceLike } from './util/paths.mjs';
 import { correctPromptFor } from './util/prompt.mjs';
+import { sessionContext, misconceptionFocus } from './util/rows.mjs';
+import { changeableRows, readChanges, mergeIssues } from './util/changes.mjs';
 import {
   findMisconceptionRow, findActivityRow, applyToMisconceptionRow, applyToActivityRow,
 } from './util/teacherRows.mjs';
@@ -74,9 +78,10 @@ const REVIEWER_GROUP = 'Admins';
 // A RUNNING correction older than this is taken to have died (the Lambda
 // itself stops at 15 minutes), so a new one may start.
 const STALE_AFTER_MS = 16 * 60 * 1000;
-// The knowledge graph's strategies: reference data nobody is shown, left out
-// of what the model reads, as the check does.
-const NOT_SHOWN = new Set(['lvnFactors']);
+// Re-checks running at once: each one reads the whole session.
+// All at once: on high reasoning a re-check can take minutes, and two
+// misconceptions' worth in batches of three could outlast this Lambda's 15.
+const RECHECKS_AT_ONCE = 9;
 
 const db = DynamoDBDocumentClient.from(new DynamoDBClient({ region: REGION }), {
   marshallOptions: { removeUndefinedValues: true },
@@ -290,33 +295,20 @@ async function structuredCall(label, prompt, schema, name) {
   return schema.parse(JSON.parse(raw));
 }
 
-const Replacement = z.object({
-  fixed: z.boolean().describe('False when the value cannot be made correct on its own'),
-  value: z.string().describe('The corrected value, or the original when fixed is false'),
-  note: z.string().describe('What was changed and why, in one sentence'),
+const Outcome = z.object({
+  fixed: z.boolean().describe('False when the problem cannot be fixed within the rules, or is not a problem'),
+  note: z.string().describe('What was changed and why, or why it was not, in one sentence'),
+});
+const Change = z.object({
+  row: z.string().describe('The id of the value to change, as listed, e.g. r12'),
+  value: z.string().describe('The whole new value'),
 });
 
-function shown(value) {
-  if (Array.isArray(value)) return value.map(shown);
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value)
-      .filter(([key]) => !NOT_SHOWN.has(key))
-      .map(([key, child]) => [key, shown(child)]));
-  }
-  return value;
-}
-
-/** The assessment questions a misconception links to, as text, for context. */
-async function questionsFor(session, m) {
-  if (!session.ppqAssessmentId) return '';
+/** The MIU 1 assessment's questions: what everything generated is about. */
+async function assessmentQuestions(session) {
+  if (!session.ppqAssessmentId) return [];
   const { Item } = await db.send(new GetCommand({ TableName: TABLES.assessment, Key: { id: session.ppqAssessmentId } }));
-  const questions = Item?.questions ?? [];
-  const linked = new Set((m.wrongAnswers ?? []).map((w) => Number(w.questionNumber)));
-  const chosen = questions.filter((q) => linked.has(Number(q.questionNumber)));
-  return (chosen.length ? chosen : questions).map((q) => {
-    const options = (q.answerChoices ?? []).map((o) => `  ${o.letter}) ${o.content ?? ''}`).join('\n');
-    return `Question ${q.questionNumber}: ${q.questionText ?? ''}${options ? `\n${options}` : ''}${q.correctAnswer ? `\nKeyed answer: ${q.correctAnswer}` : ''}`;
-  }).join('\n\n');
+  return Item?.questions ?? [];
 }
 
 // ── Correct ──────────────────────────────────────────────────────────────────
@@ -354,48 +346,53 @@ async function startCorrect(event, context) {
   return updated;
 }
 
-/** One item's replacements from the model: [{ issue, value, before, note }] and what it couldn't fix. */
-async function correctItem(session, output, issues) {
+/**
+ * One item's corrections from the model: the flagged issues it fixed, those it
+ * didn't, and every value to change, which can be more than the flagged ones.
+ */
+async function correctItem(output, questions, issues) {
   const first = issues[0];
   const item = itemOf(output, first);
   const m = output.misconceptions[first.misconceptionIndex];
   const isMisconception = first.kind === 'misconception';
-  let material = item;
-  if (isMisconception) {
-    const { activities, ...analysis } = item;
-    material = analysis;
-  }
-  const values = issues.map((issue) => ({ rowId: issue.rowId, text: String(getAt(item, issue.rowId) ?? issue.text), why: issue.why }));
-  const label = `${first.kind} ${first.misconceptionIndex}-${first.activityIndex ?? ''}`;
-  const schema = z.object(Object.fromEntries(values.map((_, n) => [`v${n}`, Replacement])));
-  const answer = await structuredCall(label, correctPromptFor({
+  const { misconceptionIndex, activityIndex = null, kind } = first;
+  const { activities, ...analysis } = item;
+  const material = isMisconception ? analysis : item;
+
+  const present = issues.filter((issue) => getAt(item, issue.rowId) !== undefined);
+  const notFixed = issues.filter((issue) => !present.includes(issue))
+    .map((issue) => ({ ...issue, reason: 'The value is no longer there' }));
+  if (present.length === 0) return { fixed: [], changes: [], notFixed };
+
+  const rows = changeableRows(kind, material, present.map((issue) => issue.rowId));
+  const flagged = present.map((issue) => ({ row: rows.findIndex((r) => r.rowId === issue.rowId), why: issue.why }));
+  const where = isMisconception
+    ? `misconceptions[${misconceptionIndex}], without its activities`
+    : `misconceptions[${misconceptionIndex}].activities[${activityIndex}]`;
+  const answer = await structuredCall(`${kind} ${misconceptionIndex}-${activityIndex ?? ''}`, correctPromptFor({
+    context: sessionContext(output, questions),
     what: isMisconception
       ? 'the analysis of one misconception found in a class\'s answers to a multiple-choice assessment'
       : `a classroom activity written to address the misconception "${m.title ?? ''}"`,
-    material: shown(material),
-    questions: isMisconception ? await questionsFor(session, m) : '',
-    values,
-  }), schema, 'corrections');
+    where,
+    focus: misconceptionFocus(m, questions),
+    rows,
+    flagged,
+  }), z.object({
+    outcomes: z.object(Object.fromEntries(present.map((_, n) => [`v${n}`, Outcome]))),
+    changes: z.array(Change).describe('Every value to change, flagged or not; empty when nothing was fixed'),
+  }), 'corrections');
 
-  const changes = [];
-  const notFixed = [];
-  issues.forEach((issue, n) => {
-    const reply = answer[`v${n}`];
-    const original = getAt(item, issue.rowId);
-    if (original === undefined) {
-      notFixed.push({ ...issue, reason: 'The value is no longer there' });
-    } else if (!reply.fixed || reply.value === String(original)) {
-      notFixed.push({ ...issue, reason: reply.note || 'The corrector left it unchanged' });
-    } else {
-      try {
-        const value = coerceLike(original, reply.value, issue.rowId);
-        changes.push({ ...issue, value, before: original, note: reply.note });
-      } catch (err) {
-        notFixed.push({ ...issue, reason: err.message });
-      }
-    }
+  const changes = readChanges(material, rows, answer.changes)
+    .map((c) => ({ ...c, kind, misconceptionIndex, activityIndex, misconceptionTitle: m.title ?? '', templateId: first.templateId ?? '' }));
+  const fixed = [];
+  present.forEach((issue, n) => {
+    const { fixed: isFixed, note } = answer.outcomes[`v${n}`];
+    if (isFixed && changes.length > 0) fixed.push({ ...issue, note });
+    else notFixed.push({ ...issue, reason: note || 'The corrector left it unchanged' });
   });
-  return { changes, notFixed };
+  // Changes with nothing fixed have no reason to be made.
+  return { fixed, changes: fixed.length > 0 ? changes : [], notFixed };
 }
 
 /** The check lambda's own `item` step, on an item that changed. */
@@ -420,6 +417,20 @@ function summaryAfter(check) {
   return unchecked > 0 ? `${base}; ${unchecked} not checked` : base;
 }
 
+/** `fn` over `items`, at most `limit` at a time, results in order. */
+async function mapLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const n = next;
+      next += 1;
+      results[n] = await fn(items[n]);
+    }
+  }));
+  return results;
+}
+
 async function runCorrect({ sessionId, runId, issues }) {
   const finish = async (fields) => {
     const current = parseJson((await getSession(sessionId)).mathCorrect);
@@ -428,51 +439,98 @@ async function runCorrect({ sessionId, runId, issues }) {
       mathCorrect: JSON.stringify({ ...current, ...fields, finishedAt: new Date().toISOString() }),
     });
   };
+  let changed = 0;
   try {
     const session = await getSession(sessionId);
-    const output = loadOutput(session);
+    const questions = await assessmentQuestions(session);
+    let output = loadOutput(session);
     const byItem = new Map();
     issues.forEach((issue) => byItem.set(itemKey(issue), [...(byItem.get(itemKey(issue)) ?? []), issue]));
 
-    const results = await Promise.all([...byItem.values()].map((group) => correctItem(session, output, group)
-      .catch((err) => ({ changes: [], notFixed: group.map((issue) => ({ ...issue, reason: err.message })) }))));
+    // Misconceptions first, so their activities are corrected against the
+    // corrected analysis.
+    const results = [];
+    for (const kind of ['misconception', 'activity']) {
+      const groups = [...byItem.values()].filter((group) => group[0].kind === kind);
+      const current = output;
+      const batch = await Promise.all(groups.map((group) => correctItem(current, questions, group)
+        .catch((err) => ({ fixed: [], changes: [], notFixed: group.map((issue) => ({ ...issue, reason: err.message })) }))));
+      results.push(...batch);
+      const batchChanges = batch.flatMap((r) => r.changes);
+      if (batchChanges.length > 0) {
+        output = await applyValues(sessionId, batchChanges);
+        changed += batchChanges.length;
+      }
+    }
     const changes = results.flatMap((r) => r.changes);
+    const fixed = results.flatMap((r) => r.fixed);
     const notFixed = results.flatMap((r) => r.notFixed);
-    if (changes.length > 0) await applyValues(sessionId, changes);
-    console.log(`Correction ${runId}: ${changes.length} values changed, ${notFixed.length} not fixed`);
+    console.log(`Correction ${runId}: ${fixed.length} issues fixed with ${changes.length} values changed, ${notFixed.length} not fixed`);
 
-    // Re-check every item that changed, then put its fresh issues in place of its old ones.
-    const changedItems = [...new Map(changes.map((c) => [itemKey(c), c])).values()];
-    const rechecks = await Promise.all(changedItems.map((x) => recheck(sessionId, x)
+    // A change can put the rest of its misconception out of step, so the
+    // analysis and every activity are re-checked, not just what changed.
+    const changedItems = new Set(changes.map(itemKey));
+    const toCheck = [...new Set(changes.map((c) => c.misconceptionIndex))].flatMap((i) => [
+      { kind: 'misconception', misconceptionIndex: i, activityIndex: null },
+      ...(output.misconceptions[i].activities ?? [])
+        .map((a, j) => (a ? { kind: 'activity', misconceptionIndex: i, activityIndex: j } : null))
+        .filter(Boolean),
+    ]);
+    const rechecks = await mapLimit(toCheck, RECHECKS_AT_ONCE, (x) => recheck(sessionId, x)
       .then((result) => ({ x, result }))
-      .catch((err) => ({ x, error: err.message }))));
+      .catch((err) => {
+        console.error(`Re-check of ${itemKey(x)} failed:`, err);
+        return { x, error: err.message };
+      }));
     const check = parseJson((await getSession(sessionId)).mathCheck) ?? { issues: [] };
-    const rechecked = new Set(rechecks.filter((r) => r.result).map((r) => itemKey(r.x)));
     const fresh = rechecks.filter((r) => r.result).flatMap(({ x, result }) => (result.issues ?? []).map((issue) => ({
       kind: x.kind,
       misconceptionIndex: x.misconceptionIndex,
       activityIndex: x.activityIndex ?? null,
-      misconceptionTitle: result.misconceptionTitle ?? x.misconceptionTitle ?? '',
-      templateId: result.templateId ?? x.templateId ?? '',
+      misconceptionTitle: result.misconceptionTitle ?? '',
+      templateId: result.templateId ?? '',
       ...issue,
     })));
-    check.issues = [...check.issues.filter((issue) => !rechecked.has(itemKey(issue))), ...fresh];
+    const replaced = new Set(rechecks.filter((r) => r.result).map((r) => itemKey(r.x)).filter((key) => changedItems.has(key)));
+    check.issues = mergeIssues(check.issues ?? [], fresh, replaced, itemKey, issueKey);
+    // The reference answers of every item re-checked are replaced by the new ones.
+    const rechecked = rechecks.filter((r) => r.result);
+    const recheckedKeys = new Set(rechecked.map((r) => itemKey(r.x)));
+    check.references = [
+      ...(check.references ?? []).filter((ref) => !recheckedKeys.has(itemKey(ref))),
+      ...rechecked.flatMap(({ x, result }) => (result.references ?? []).map((ref) => ({
+        kind: x.kind,
+        misconceptionIndex: x.misconceptionIndex,
+        activityIndex: x.activityIndex ?? null,
+        misconceptionTitle: result.misconceptionTitle ?? '',
+        templateId: result.templateId ?? '',
+        ...ref,
+      }))),
+    ];
     check.summary = summaryAfter(check);
     await setSessionFields(sessionId, { mathCheck: JSON.stringify(check) });
 
     const flaggedAgain = new Set(fresh.map(issueKey));
     const recheckFailed = new Set(rechecks.filter((r) => r.error).map((r) => itemKey(r.x)));
-    const strip = ({ value, ...c }) => ({ ...c, before: String(c.before), after: String(value) });
+    const changeOf = new Map(changes.map((c) => [issueKey(c), c]));
+    // The flagged value itself may be unchanged, when the fix was around it.
+    const withValues = (issue) => {
+      const c = changeOf.get(issueKey(issue));
+      return c ? { ...issue, before: String(c.before), after: String(c.value) } : issue;
+    };
+    const fixedKeys = new Set(fixed.map(issueKey));
     await finish({
       status: 'DONE',
-      fixed: changes.filter((c) => !flaggedAgain.has(issueKey(c)) && !recheckFailed.has(itemKey(c))).map(strip),
-      stillFlagged: changes.filter((c) => flaggedAgain.has(issueKey(c))).map(strip),
-      notRechecked: changes.filter((c) => recheckFailed.has(itemKey(c))).map(strip),
+      fixed: fixed.filter((c) => !flaggedAgain.has(issueKey(c)) && !recheckFailed.has(itemKey(c))).map(withValues),
+      stillFlagged: fixed.filter((c) => flaggedAgain.has(issueKey(c))).map(withValues),
+      notRechecked: fixed.filter((c) => !flaggedAgain.has(issueKey(c)) && recheckFailed.has(itemKey(c))).map(withValues),
       notFixed,
+      alsoChanged: changes.filter((c) => !fixedKeys.has(issueKey(c)))
+        .map(({ value, before, ...c }) => ({ ...c, before: String(before), after: String(value) })),
     });
   } catch (err) {
     console.error(`Correction ${runId} FAILED:`, err);
-    await finish({ status: 'FAILED', error: String(err?.message ?? err).slice(0, 1000) });
+    await finish({ status: 'FAILED', changed, error: String(err?.message ?? err).slice(0, 1000) });
   }
 }
 
