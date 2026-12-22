@@ -207,5 +207,18 @@
         "microcoachv2MathCheckPipeline": {}
       }
     }
+  },
+  "main": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-microcoachv2-main-130302-authRole",
+      "UnauthRoleArn": "arn:aws:iam::484006752749:role/amplify-microcoachv2-main-130302-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::484006752749:role/amplify-microcoachv2-main-130302-authRole",
+      "Region": "us-east-1",
+      "DeploymentBucketName": "amplify-microcoachv2-main-130302-deployment",
+      "UnauthRoleName": "amplify-microcoachv2-main-130302-unauthRole",
+      "StackName": "amplify-microcoachv2-main-130302",
+      "StackId": "arn:aws:cloudformation:us-east-1:484006752749:stack/amplify-microcoachv2-main-130302/ef09b740-fe31-11f1-a85b-0e765133f371",
+      "AmplifyAppId": "d23o98fv9pytkq"
+    }
   }
 }
