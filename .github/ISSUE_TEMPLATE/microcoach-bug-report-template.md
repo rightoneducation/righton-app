@@ -2,13 +2,13 @@
 name: MicroCoach Bug Report Template
 about: Create a report for an issue in MicroCoach
 title: "[MicroCoach] - [Add Descriptive Title] - [Assign Priority of P1-P4]"
-labels: microcoach
+labels: 'microcoach - cross-team qa #3 bug'
 assignees: drewjhart
 type: Bug
 
 ---
 
-**Describe the bug**
+*Describe the bug**
 A clear and concise description of what the bug is.
 
 **To Reproduce**

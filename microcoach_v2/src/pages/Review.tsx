@@ -1,179 +1,292 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
-import Stack from '@mui/material/Stack';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
-import CloseIcon from '@mui/icons-material/Close';
-import AppContentRow from '../components/AppContentRow';
-import FlowNav, { FlowTabId } from '../components/FlowNav';
+import CancelIcon from '@mui/icons-material/Cancel';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import { FlowStepperBand } from '../components/FlowHeader';
+import { FlowStep } from '../lib/flowProgress';
+import LoadingSlot from '../components/LoadingSlot';
+import MisconceptionCardsSkeleton from '../components/skeletons/MisconceptionCardsSkeleton';
 import MisconceptionCard from '../components/MisconceptionCard';
-import MisconceptionDetailModal from '../components/MisconceptionDetailModal';
-import ReviewSkeleton from '../components/ReviewSkeleton';
-import { ScreenSize } from '../lib/MicroCoachModels';
+import MisconceptionDetailModal, {
+  MisconceptionDetailSelection,
+} from '../components/MisconceptionDetailModal';
+import { MicroCoachDataStatus, ScreenSize } from '../lib/MicroCoachModels';
 import {
-  ResultsBanner,
-  CountChip,
-  StrongUnderstandingBar,
+  BannerOverlay,
+  CardRow,
+  CorrectSection,
+  ReviewBody,
+  ReviewFooter,
+  ReviewIntro,
+  QuestionTile,
+  ResultsBannerBox,
+  TilePercent,
+  TileRow,
+  TitleGroup,
+  TitleRow,
+  UnderstandColumn,
+  UnderstandPage,
+  ViewMiuLink,
+  WorksPill,
   ScreenSizeProps,
-} from '../lib/styledcomponents/ReviewStyledComponents';
-import { useAllReady, useI18nReady } from '../hooks/readiness';
-import { useMisconceptions } from '../hooks/useMisconceptions';
+} from '../lib/styledcomponents/UnderstandStyledComponents';
+import { continueTooltipSx } from '../lib/styledcomponents/UploadStyledComponents';
+import {
+  EmptyState,
+  EmptyStateButton,
+  EmptyStateText,
+} from '../lib/styledcomponents/ActivityListStyledComponents';
+import { useI18nReady } from '../hooks/readiness';
+import { useSessionMisconceptions } from '../hooks/useSessionMisconceptions';
+import { useSelectionPath } from '../hooks/useEffectiveSelection';
+import { UseSessionsResult } from '../hooks/useSessions';
+import { IPlanItemsState } from '../hooks/usePlanItems';
+import MathText from '../components/MathText';
 
-export default function Review({ screenSize }: ScreenSizeProps) {
+// One card's height: what the loading spinner holds open (Figma: 544).
+const CARD_HEIGHT = 544;
+// Figma: three 366-wide cards. The pipeline can carry a fourth forward (its
+// Highest Frequency pick, outside the top 3); Review shows the top 3 only.
+const CARDS_SHOWN = 3;
+
+interface ReviewProps extends ScreenSizeProps {
+  sessions: UseSessionsResult;
+  plan: IPlanItemsState;
+}
+
+/**
+ * Understand Your Students' Thinking (microcoach-assets/Misconceptions): the
+ * misconceptions the pipeline surfaced for the selected session, one to pick
+ * as this week's focus, and how the class did on each MIU question.
+ *
+ * The page renders at once; only the cards wait on the misconceptions query.
+ * The per-question tiles and the response evidence render when the session
+ * and misconceptions carry them (questionStats / responseEvidence).
+ */
+export default function Review({ screenSize, sessions, plan }: ReviewProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
-  const isLarge = screenSize === ScreenSize.LARGE;
+  const toFlow = useSelectionPath();
+  const isI18nReady = useI18nReady();
+  const { misconceptions, status: misconceptionsStatus } = useSessionMisconceptions(
+    sessions.selectedSession,
+  );
+  const session = sessions.selectedSession;
+  const sessionId = session?.id ?? null;
 
-  const { session, misconceptions, isReady: dataReady } = useMisconceptions();
-  const isReady = useAllReady(useI18nReady(), dataReady);
+  const [selected, setSelected] = React.useState<MisconceptionDetailSelection | null>(null);
+  const [dismissedFor, setDismissedFor] = React.useState<string | null>(null);
+  const showBanner =
+    !!sessionId &&
+    isI18nReady &&
+    misconceptions.length > 0 &&
+    (session?.selectedMisconceptionId ?? null) === null &&
+    dismissedFor !== sessionId;
 
-  const [isBannerOpen, setIsBannerOpen] = React.useState(true);
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
-
-  if (!isReady) {
-    return <ReviewSkeleton screenSize={screenSize} />;
-  }
-
-  const handleViewDetails = (misconceptionId: string) => {
-    setSelectedId(misconceptionId);
+  const dismissBanner = () => {
+    if (!sessionId) return;
+    setDismissedFor(sessionId);
   };
 
-  const handleChooseActivity = (misconceptionId: string) => {
+  if (!isI18nReady) return null;
+
+  const isLoading =
+    misconceptionsStatus === MicroCoachDataStatus.LOADING ||
+    misconceptionsStatus === MicroCoachDataStatus.IDLE;
+  const hasFailed = misconceptionsStatus === MicroCoachDataStatus.ERROR;
+
+  const questionStats = session?.questionStats ?? [];
+  // The MIU PDF behind "View Mix It Up" (rev2 Misconceptions). No session or
+  // assessment field holds one yet (the schema is the intern's workstream), so
+  // the link stays hidden until one does; point this at that field.
+  const miuPdfUrl: string | null = null;
+  const selectedMisconception =
+    misconceptions.find((item) => item.id === selected?.id) ?? null;
+
+  const handleSelect = (misconceptionId: string) => {
+    // Saved on the session, so Home and the stepper place the class at Select
+    // Activity, and its CTA comes back to this misconception's activities.
+    sessions.selectMisconception(misconceptionId);
     // Close before navigating so react-modal runs its own close path and
     // restores #root's aria-hidden, rather than being torn down mid-flight.
-    setSelectedId(null);
-    navigate(`/review/${misconceptionId}/activities`);
-  };
-
-  const selectedMisconception =
-    misconceptions.find((item) => item.id === selectedId) ?? null;
-
-  const handleTabSelect = (tabId: FlowTabId) => {
-    if (tabId === 'prepare') navigate('/myplan');
-    if (tabId === 'reflect') navigate('/reflect');
-  };
-
-  const handleAction = () => {
-    navigate('/myplan');
+    setSelected(null);
+    navigate(toFlow(`/review/${misconceptionId}/activities`));
   };
 
   return (
-    <AppContentRow
-      screenSize={screenSize}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: `${theme.sizing.space6}px`,
-        pt: isLarge ? `${theme.sizing.space8}px` : `${theme.sizing.space6}px`,
-        pb: isLarge ? `${theme.sizing.space14}px` : `${theme.sizing.space11}px`,
-      }}
-    >
-      <FlowNav
-        screenSize={screenSize}
-        activeTabId="understand-act"
-        onTabSelect={handleTabSelect}
-        onAction={handleAction}
-      />
+    <UnderstandPage screenSize={screenSize}>
+      <UnderstandColumn>
+        <FlowStepperBand
+          screenSize={screenSize}
+          sessions={sessions}
+          plan={plan}
+          page={FlowStep.UNDERSTAND}
+        />
 
-      {isBannerOpen && (
-        <ResultsBanner
-          elevation={3}
-          sx={{ alignSelf: isLarge ? 'center' : 'stretch' }}
-        >
-          <Typography
-            variant="rubikBodyBold"
-            sx={{ color: 'designSystem.surface.atlanticNavy' }}
-          >
-            {t('review.banner')}
-          </Typography>
-          <IconButton
-            size="small"
-            aria-label={t('review.dismissBanner')}
-            onClick={() => setIsBannerOpen(false)}
-            sx={{ ml: 'auto', color: 'designSystem.surface.ashyGray' }}
-          >
-            <CloseIcon sx={{ fontSize: 18 }} />
-          </IconButton>
-        </ResultsBanner>
-      )}
+        <ReviewBody screenSize={screenSize}>
+          <ReviewIntro screenSize={screenSize}>
+            <TitleGroup>
+              <TitleRow>
+                <Typography
+                  variant="appTitle"
+                  component="h1"
+                  sx={{ color: 'designSystem.surface.atlanticNavy' }}
+                >
+                  {t('review.title')}
+                </Typography>
+                {session?.studentWorksAnalyzed != null && (
+                  <WorksPill>
+                    {t('review.worksAnalyzed', { count: session.studentWorksAnalyzed })}
+                  </WorksPill>
+                )}
+                {miuPdfUrl && (
+                  <ViewMiuLink href={miuPdfUrl} target="_blank" rel="noopener noreferrer">
+                    <DescriptionOutlinedIcon fontSize="small" aria-hidden />
+                    {t('review.viewMiu')}
+                  </ViewMiuLink>
+                )}
+              </TitleRow>
+              <Typography
+                variant="uploadLabel"
+                sx={{ color: 'designSystem.surface.atlanticNavy' }}
+              >
+                {t('review.subtitle')}
+              </Typography>
+              {showBanner && (
+                <BannerOverlay>
+                  <ResultsBannerBox role="status">
+                    {t('review.banner')}
+                    <IconButton
+                      size="small"
+                      aria-label={t('review.dismissBanner')}
+                      onClick={dismissBanner}
+                      sx={{ color: 'designSystem.foreground.mutedGrey' }}
+                    >
+                      <CancelIcon fontSize="small" />
+                    </IconButton>
+                  </ResultsBannerBox>
+                </BannerOverlay>
+              )}
+            </TitleGroup>
 
-      <Box>
-        <Typography
-          variant="appTitle"
-          sx={{
-            color: 'designSystem.surface.atlanticNavy',
-            mb: `${theme.sizing.space2}px`,
-          }}
-        >
-          {t('review.title')}
-        </Typography>
+            <LoadingSlot
+              isLoading={isLoading}
+              minHeight={screenSize === ScreenSize.LARGE ? CARD_HEIGHT : 0}
+              label={t('review.loading')}
+              skeleton={<MisconceptionCardsSkeleton screenSize={screenSize} />}
+            >
+              {hasFailed ? (
+                <Typography
+                  variant="rubikBody"
+                  role="alert"
+                  sx={{ color: 'designSystem.status.errorStroke' }}
+                >
+                  {t('review.loadError')}
+                </Typography>
+              ) : null}
+              {/* Nothing surfaced (most students answered correctly): say so
+                  and offer the way back, rather than an empty card area. */}
+              {!hasFailed && misconceptions.length === 0 && (
+                <EmptyState>
+                  <EmptyStateText>
+                    <Typography variant="emptyStateTitle">
+                      {t('review.noMisconceptionsTitle')}
+                    </Typography>
+                    <Typography variant="h4">{t('review.noMisconceptionsBody')}</Typography>
+                  </EmptyStateText>
+                  <EmptyStateButton disableElevation onClick={() => navigate('/dashboard')}>
+                    {t('pastActivities.backToHome')}
+                  </EmptyStateButton>
+                </EmptyState>
+              )}
+              {!hasFailed && misconceptions.length > 0 && (
+                <CardRow screenSize={screenSize}>
+                  {misconceptions.slice(0, CARDS_SHOWN).map((misconception) => (
+                    <MisconceptionCard
+                      key={misconception.id}
+                      isAligned={screenSize === ScreenSize.LARGE}
+                      misconception={misconception}
+                      onViewDetails={(id) => setSelected({ id })}
+                      onSelect={handleSelect}
+                    />
+                  ))}
+                </CardRow>
+              )}
+            </LoadingSlot>
+          </ReviewIntro>
 
-        <Stack
-          direction={isLarge ? 'row' : 'column'}
-          alignItems={isLarge ? 'center' : 'flex-start'}
-          spacing={`${theme.sizing.space2}px`}
-        >
-          <Typography
-            variant="uploadLabel"
-            sx={{ color: 'designSystem.surface.atlanticNavy' }}
-          >
-            {t('review.subtitle')}
-          </Typography>
-          <CountChip>
-            {t('review.worksAnalyzed', {
-              count: session.studentWorksAnalyzed,
-            })}
-          </CountChip>
-        </Stack>
-      </Box>
+          <ReviewFooter>
+            {questionStats.length > 0 && (
+              <CorrectSection>
+                <Typography
+                  variant="headingLg"
+                  component="h2"
+                  sx={{ color: 'designSystem.surface.atlanticNavy' }}
+                >
+                  {t('review.correctResponsesTitle', { count: questionStats.length })}
+                </Typography>
+                <TileRow>
+                  {questionStats.map((stat) => {
+                    const label = t('review.questionLabel', { number: stat.questionNumber });
+                    return (
+                      // The tooltip anchors on the tile's content, not the tile,
+                      // so its arrow sits under "Correct" rather than the border.
+                      <QuestionTile key={stat.questionNumber}>
+                        <Tooltip
+                          title={
+                            stat.questionText ? (
+                              <>
+                                {`${label}. `}
+                                <MathText text={stat.questionText} inline />
+                              </>
+                            ) : (
+                              ''
+                            )
+                          }
+                          placement="bottom"
+                          arrow
+                          slotProps={continueTooltipSx}
+                        >
+                          <Box
+                            tabIndex={stat.questionText ? 0 : undefined}
+                            sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+                          >
+                            <Typography variant="rubikBody">{label}</Typography>
+                            <TilePercent>{`${Math.round(stat.percentCorrect * 100)}%`}</TilePercent>
+                            <Typography
+                              variant="rubikBody"
+                              sx={{ color: 'designSystem.status.correctGreen' }}
+                            >
+                              {t('review.correct')}
+                            </Typography>
+                          </Box>
+                        </Tooltip>
+                      </QuestionTile>
+                    );
+                  })}
+                </TileRow>
+              </CorrectSection>
+            )}
 
-      <Stack
-        direction={isLarge ? 'row' : 'column'}
-        spacing={
-          isLarge ? `${theme.sizing.space8}px` : `${theme.sizing.space5}px`
-        }
-        alignItems="stretch"
-      >
-        {misconceptions.map((misconception) => (
-          <Box
-            key={misconception.id}
-            sx={{
-              flex: '1 1 0',
-              minWidth: 0,
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <MisconceptionCard
-              misconception={misconception}
-              screenSize={screenSize}
-              onViewDetails={handleViewDetails}
-            />
-          </Box>
-        ))}
-      </Stack>
-
-      <StrongUnderstandingBar elevation={4}>
-        <Typography
-          variant="headingMd"
-          sx={{ color: 'designSystem.surface.atlanticNavy' }}
-        >
-          {t('review.strongUnderstanding', {
-            count: session.studentsWithStrongUnderstanding,
-          })}
-        </Typography>
-      </StrongUnderstandingBar>
+            <Typography variant="bodyText" sx={{ color: 'designSystem.surface.atlanticNavy' }}>
+              {t('review.disclaimer')}
+            </Typography>
+          </ReviewFooter>
+        </ReviewBody>
+      </UnderstandColumn>
 
       <MisconceptionDetailModal
         misconception={selectedMisconception}
+        questionStats={questionStats}
         screenSize={screenSize}
-        onClose={() => setSelectedId(null)}
-        onChooseActivity={handleChooseActivity}
+        onClose={() => setSelected(null)}
+        onChooseActivity={handleSelect}
       />
-    </AppContentRow>
+    </UnderstandPage>
   );
 }

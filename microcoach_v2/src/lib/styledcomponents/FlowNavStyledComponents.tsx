@@ -3,8 +3,6 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 
-const actionRadius = 18;
-
 interface ActiveProps {
   isActive: boolean;
 }
@@ -16,7 +14,9 @@ export const FlowTab = styled(ButtonBase, {
 })<ActiveProps>(({ theme, isActive }) => ({
   padding: `0 0 ${theme.sizing.space0}px`,
   ...theme.typography.navTab,
-  color: theme.palette.designSystem.surface.atlanticNavy,
+  color: isActive
+    ? theme.palette.designSystem.surface.atlanticNavy
+    : theme.palette.designSystem.surface.ashyGray,
   borderBottom: `2px solid ${
     isActive ? theme.palette.designSystem.background.navyBlue : 'transparent'
   }`,
@@ -35,17 +35,33 @@ export const FlowTabSeparator = styled(Box)(({ theme }) => ({
   userSelect: 'none',
 }));
 
-export const FlowNavAction = styled(Button)(({ theme }) => ({
-  minWidth: 160,
-  height: 36,
+interface CompactActionProps {
+  compact?: boolean;
+}
+
+// FlowNav's own separator: rev5 greys it with the inactive tabs. The shared
+// FlowTabSeparator stays navy for the sign-up stepper.
+export const FlowNavSeparator = styled(FlowTabSeparator)(({ theme }) => ({
+  color: theme.palette.designSystem.surface.ashyGray,
+}));
+
+export const FlowNavAction = styled(Button, {
+  shouldForwardProp: (prop) => prop !== 'compact',
+})<CompactActionProps>(({ theme, compact }) => ({
+  minWidth: compact
+    ? `${theme.sizing.reflectHomeActionWidth}px`
+    : `${theme.sizing.flowActionMinWidth}px`,
+  height: compact
+    ? `${theme.sizing.reflectHomeActionHeight}px`
+    : `${theme.sizing.flowActionHeight}px`,
   padding: `0 ${theme.sizing.space4}px`,
-  borderRadius: actionRadius,
+  borderRadius: `${theme.sizing.space4}px`,
   backgroundColor: theme.palette.designSystem.foreground.accentBlue,
   color: theme.palette.designSystem.surface.white,
   ...theme.typography.buttonLabel,
   textTransform: 'none',
   whiteSpace: 'nowrap',
   '&:hover': {
-    backgroundColor: theme.palette.designSystem.surface.atlanticNavy,
+    backgroundColor: theme.palette.designSystem.foreground.accentBlue,
   },
 }));

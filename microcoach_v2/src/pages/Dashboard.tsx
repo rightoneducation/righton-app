@@ -1,173 +1,356 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-import { useTheme } from '@mui/material/styles';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import Link from '@mui/material/Link';
+import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
-import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import AppSidebar from '../components/AppSidebar';
-import FlowStepper from '../components/FlowStepper';
+import ClassStepTrack from '../components/ClassStepTrack';
+import WeeklyProgressList from '../components/WeeklyProgressList';
 import {
-  HomeLayout,
-  HomeContent,
-  HomeBand,
-  FloatingBanner,
+  SidebarLayout,
+  SidebarContent,
+  DashboardCard,
+  DashboardHeading,
+  DashboardIntro,
+  DashboardForm,
+  StepperBand,
+  StepperRow,
+  MyActivityButton,
   PickerRow,
   PickerColumn,
   PickerLabel,
+  PickerNote,
   ChipWrap,
   ClassChip,
   WeekSelect,
-  HomeCta,
-} from '../lib/styledcomponents/HomeStyledComponents';
+  DashboardCta,
+} from '../lib/styledcomponents/DashboardStyledComponents';
+import { ScreenSizeProps } from '../lib/styledcomponents/ReviewStyledComponents';
+import { UseClassroomsResult } from '../hooks/useClassrooms';
+import { useI18nReady } from '../hooks/readiness';
+import { useSidebarNav } from '../hooks/useSidebarNav';
+import { useHasUploads } from '../hooks/useHasUploads';
+import { useClassActivity } from '../hooks/useClassActivity';
+import { useRefreshClassesOnMount } from '../hooks/loaders';
+import { useMicroCoachDataState } from '../hooks/context/useMicroCoachDataContext';
+import { MicroCoachDataStatus, ScreenSize } from '../lib/MicroCoachModels';
 import {
-  ResultsBanner,
-  ScreenSizeProps,
-} from '../lib/styledcomponents/ReviewStyledComponents';
-import { useAllReady, useI18nReady } from '../hooks/readiness';
-import { useMisconceptions } from '../hooks/useMisconceptions';
+  FlowStep,
+  buildFlowSteps,
+  buildPendingFlowSteps,
+  hasChosenActivity,
+  stepCta,
+} from '../lib/flowProgress';
+import { currentSchoolWeek, formatWeekRange, schoolWeeks } from '../lib/weeks';
+import { withSelection } from '../lib/selectionParams';
 
-const weekOptions = ['Week of Jul 7', 'Week of Jun 30', 'Week of Jun 23'];
+// Chips shown inline before the rest fold into "More".
+const VISIBLE_CLASS_COUNT = 4;
+// Roughly the pickers and button the spinner stands in for, so the card
+// does not shrink and grow back when the data lands.
+const LOADING_MIN_HEIGHT = 240;
 
-export default function Dashboard({ screenSize }: ScreenSizeProps) {
-  const { t } = useTranslation();
-  const theme = useTheme();
+interface DashboardProps extends ScreenSizeProps {
+  classrooms: UseClassroomsResult;
+}
+
+export default function Dashboard({
+  screenSize,
+  classrooms,
+}: DashboardProps) {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { session, isReady: dataReady } = useMisconceptions();
-  const isReady = useAllReady(useI18nReady(), dataReady);
+  const { userProfile } = useMicroCoachDataState();
+  // A-Z, as the shared list now is (QA #2978).
+  const classList = classrooms.classrooms;
+  const selectedClassId = classrooms.selectedClassroomId ?? '';
+  const selectClass = classrooms.selectClassroom;
 
-  const [selectedClassId, setSelectedClassId] = React.useState(
-    session.selectedClassId,
+  /*
+   * Only translations hold the page back. Everything else renders at once and
+   * each query-backed part shows an optimistic or pending state, corrected when
+   * its query answers or fails:
+   *   - title: "Welcome to" until uploads are known (useHasUploads)
+   *   - class chips: a spinner in their slot
+   *   - stepper: every label, none current, until the sessions answer
+   *   - CTA: the button with a spinner in it, for the same wait
+   * IDLE does not count as an answer for classes: it is the state before the
+   * user's id reaches useClassrooms.
+   */
+  const isI18nReady = useI18nReady();
+  const classesKnown =
+    classrooms.status === MicroCoachDataStatus.READY ||
+    classrooms.status === MicroCoachDataStatus.ERROR;
+  const classesFailed = classrooms.status === MicroCoachDataStatus.ERROR;
+  const hasClasses = classList.length > 0;
+  const hasUploads = useHasUploads(userProfile?.id ?? null, classesKnown);
+
+  const [moreAnchor, setMoreAnchor] = React.useState<HTMLElement | null>(null);
+  /*
+   * The week drives the page: the stepper and CTA show the selected class's
+   * session for that week, Weekly Activity Progress shows every class's, and
+   * the upload is pre-filled with it. Until the teacher picks one it is the
+   * current week: an unfinished earlier week moves to Past Activities as
+   * Incomplete rather than holding Home on it (rev4 WeeklyActivity).
+   */
+  const [pickedWeek, setPickedWeek] = React.useState<string | null>(null);
+  const weekStart = pickedWeek ?? currentSchoolWeek();
+
+  /*
+   * The card shows the selected class's row of the same joins as Weekly
+   * Activity Progress, read from the store: picking a class or a week only
+   * picks another row, and runs no query. Home refreshes every class's rows
+   * in the background on arrival, so a session the pipeline finished since
+   * shows up.
+   */
+  useRefreshClassesOnMount();
+  const activity = useClassActivity(weekStart);
+  const classRow = activity.week.find((row) => row.classId === selectedClassId);
+  const activityFailed = activity.status === MicroCoachDataStatus.ERROR;
+  const isStepPending =
+    !classesKnown || activity.status === MicroCoachDataStatus.LOADING;
+  const isStepKnown = !isStepPending && !activityFailed;
+  // A failed fetch falls back to the upload, which is always a valid next
+  // action, rather than guessing a later step.
+  const currentStep =
+    isStepKnown && classRow ? classRow.step : FlowStep.ASSESS;
+  /*
+   * Every way into the flow from here opens this class's session for the
+   * picked week (none yet: the class's latest), named in the URL so Back
+   * returns to it. The stepper's links too: they used to open whichever
+   * session was last selected.
+   */
+  const toWeekSession = (path: string) =>
+    withSelection(path, {
+      classId: selectedClassId || null,
+      sessionId: classRow?.sessionId ?? null,
+    });
+  const flowSteps = (
+    isStepKnown
+      ? buildFlowSteps(currentStep, t, classRow?.miu2)
+      : buildPendingFlowSteps(t)
+  ).map((step) => (step.path ? { ...step, path: toWeekSession(step.path) } : step));
+  const cta = stepCta(currentStep, classRow?.selectedMisconceptionId);
+  // The pipeline is still on this week's upload (or its results are held for
+  // review): nothing to act on, so the button says so rather than offering
+  // another upload. Same signal as Weekly Activity Progress's "Waiting" row.
+  const isAwaiting = isStepKnown && classRow?.isAwaitingResults === true;
+  // Dev QA: while the class list or the step is still loading, the card says
+  // so ("Welcome to MicroCoach. Please wait…") instead of the upload prompt.
+  const isDataLoading = !classesKnown || isStepPending;
+  const canOpenMyActivity = isStepKnown && hasChosenActivity(currentStep);
+
+  // The selected class always gets a chip, even when it sits past the fold
+  // (picked from "More" or the header): it takes the last inline slot.
+  const inlineClasses = (() => {
+    const head = classList.slice(0, VISIBLE_CLASS_COUNT);
+    if (head.some((c) => c.id === selectedClassId)) return head;
+    const selected = classList.find((c) => c.id === selectedClassId);
+    return selected ? [...head.slice(0, -1), selected] : head;
+  })();
+  const overflowClasses = classList.filter(
+    (c) => !inlineClasses.some((shown) => shown.id === c.id),
   );
-  const [selectedWeek, setSelectedWeek] = React.useState(session.selectedWeek);
-  const [isBannerOpen, setIsBannerOpen] = React.useState(true);
 
-  const handleSidebarSelect = (itemId: string) => {
-    if (itemId === 'home') return;
-    // eslint-disable-next-line no-console
-    console.log('sidebar destination not yet built', itemId);
+  const sidebar = useSidebarNav();
+
+  const handleCta = () => {
+    if (cta.path === '/upload-miu' || cta.path === '/upload-reassess') {
+      navigate(toWeekSession(cta.path), { state: { weekStart } });
+    } else {
+      navigate(toWeekSession(cta.path));
+    }
   };
 
   return (
-    <HomeLayout screenSize={screenSize}>
+    <SidebarLayout screenSize={screenSize}>
       <AppSidebar
-        items={session.sidebarItems}
+        items={sidebar.items}
         screenSize={screenSize}
-        onSelect={handleSidebarSelect}
+        onSelect={sidebar.onSelect}
       />
 
-      <HomeContent screenSize={screenSize}>
-        {isReady && (
+      <SidebarContent screenSize={screenSize}>
+        {isI18nReady && (
           <>
-            {isBannerOpen && (
-              <FloatingBanner screenSize={screenSize}>
-                <ResultsBanner elevation={3}>
+            <DashboardIntro screenSize={screenSize}>
+              <StepperBand screenSize={screenSize}>
+                {/* rev2 LandingPage: the circle track, not the flow pages'
+                    breadcrumb. On phones it fits the width; at medium
+                    StepperRow scrolls it sideways. */}
+                <StepperRow screenSize={screenSize}>
+                  <ClassStepTrack
+                    steps={flowSteps}
+                    size="large"
+                    fluid={screenSize === ScreenSize.SMALL}
+                  />
+                </StepperRow>
+                <MyActivityButton
+                  disableElevation
+                  disabled={!canOpenMyActivity}
+                  onClick={() => navigate(toWeekSession('/myactivity'))}
+                >
+                  {t('dashboard.myActivity')}
+                </MyActivityButton>
+              </StepperBand>
+
+              <DashboardCard screenSize={screenSize}>
+                <DashboardHeading>
                   <Typography
-                    variant="rubikBodyBold"
+                    variant="h1"
                     sx={{ color: 'designSystem.surface.atlanticNavy' }}
                   >
-                    {t('home.banner')}
+                    {t(
+                      hasUploads === true && !isDataLoading
+                        ? 'dashboard.titleReturning'
+                        : 'dashboard.title',
+                    )}
                   </Typography>
-                  <IconButton
-                    size="small"
-                    aria-label={t('home.dismissBanner')}
-                    onClick={() => setIsBannerOpen(false)}
-                    sx={{ ml: 'auto', color: 'designSystem.surface.ashyGray' }}
+
+                  <Typography
+                    variant="smallTitle"
+                    sx={{
+                      color: 'designSystem.surface.atlanticNavy',
+                      whiteSpace: 'pre-line',
+                    }}
+                    {...(isDataLoading && { role: 'status', 'aria-live': 'polite' as const })}
                   >
-                    <CloseIcon sx={{ fontSize: 18 }} />
-                  </IconButton>
-                </ResultsBanner>
-              </FloatingBanner>
-            )}
+                    {t(isDataLoading ? 'dashboard.subtitleLoading' : 'dashboard.subtitle')}
+                  </Typography>
+                </DashboardHeading>
 
-            <HomeBand>
-              <Typography
-                variant="h1"
-                sx={{
-                  color: 'designSystem.surface.atlanticNavy',
-                  textAlign: 'center',
-                }}
-              >
-                {t('home.title')}
-              </Typography>
-            </HomeBand>
+                {/* While loading, the card is just the message and a spinner:
+                    no picker or button placeholders. */}
+                {isDataLoading ? (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      flexGrow: 1,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minHeight: LOADING_MIN_HEIGHT,
+                    }}
+                  >
+                    <CircularProgress aria-label={t('dashboard.loadingNextStep')} />
+                  </Box>
+                ) : (
+                <DashboardForm>
+                  <PickerRow screenSize={screenSize}>
+                    <PickerColumn screenSize={screenSize}>
+                      <PickerLabel screenSize={screenSize}>
+                        {t(
+                          !classesFailed && !hasClasses
+                            ? 'dashboard.noClassesTitle'
+                            : 'dashboard.classPrompt',
+                        )}
+                      </PickerLabel>
+                        {classesFailed && (
+                          <PickerNote
+                            role="alert"
+                            sx={{ color: 'designSystem.status.errorStroke' }}
+                          >
+                            {t('dashboard.classesError')}
+                          </PickerNote>
+                        )}
+                        {!classesFailed && hasClasses && (
+                          <ChipWrap>
+                            {inlineClasses.map((classroom) => (
+                              <ClassChip
+                                key={classroom.id}
+                                isActive={classroom.id === selectedClassId}
+                                aria-pressed={classroom.id === selectedClassId}
+                                onClick={() => selectClass(classroom.id)}
+                              >
+                                {classroom.name}
+                              </ClassChip>
+                            ))}
+                            {overflowClasses.length > 0 && (
+                              <ClassChip
+                                isActive={false}
+                                isMore
+                                endIcon={<KeyboardArrowDownIcon />}
+                                aria-haspopup="menu"
+                                onClick={(event) => setMoreAnchor(event.currentTarget)}
+                              >
+                                {t('dashboard.moreClasses')}
+                              </ClassChip>
+                            )}
+                            <Menu
+                              anchorEl={moreAnchor}
+                              open={!!moreAnchor}
+                              onClose={() => setMoreAnchor(null)}
+                            >
+                              {overflowClasses.map((classroom) => (
+                                <MenuItem
+                                  key={classroom.id}
+                                  onClick={() => {
+                                    selectClass(classroom.id);
+                                    setMoreAnchor(null);
+                                  }}
+                                >
+                                  {classroom.name}
+                                </MenuItem>
+                              ))}
+                            </Menu>
+                          </ChipWrap>
+                        )}
+                        {/* Classes are added in Account Settings now (design note,
+                            v2 Dashboard1), so the empty state points there. */}
+                        {!classesFailed && !hasClasses && (
+                          <PickerNote
+                            sx={{ color: 'designSystem.surface.atlanticNavy' }}
+                          >
+                            {t('dashboard.noClassesHint')}{' '}
+                            <Link component={RouterLink} to="/profile">
+                              {t('dashboard.accountSettingsLink')}
+                            </Link>
+                          </PickerNote>
+                        )}
+                    </PickerColumn>
 
-            <HomeBand wide sx={{ mt: `${theme.sizing.space8}px` }}>
-              <FlowStepper steps={session.flowSteps} screenSize={screenSize} />
-            </HomeBand>
+                    <PickerColumn screenSize={screenSize} grow>
+                      <PickerLabel screenSize={screenSize}>
+                        {t('dashboard.weekLabel')}
+                      </PickerLabel>
+                      <WeekSelect
+                        value={weekStart}
+                        onChange={(event) => setPickedWeek(event.target.value)}
+                        inputProps={{ 'aria-label': t('dashboard.weekLabel') }}
+                      >
+                        {schoolWeeks().map((week) => (
+                          <MenuItem key={week} value={week}>
+                            {/* Date ranges only, as in the upload (QA #2977). */}
+                            {formatWeekRange(week, i18n.language)}
+                          </MenuItem>
+                        ))}
+                      </WeekSelect>
+                    </PickerColumn>
+                  </PickerRow>
 
-            <HomeBand sx={{ mt: `${theme.sizing.space8}px` }}>
-              <Typography
-                variant="smallTitle"
-                sx={{
-                  color: 'designSystem.surface.atlanticNavy',
-                  textAlign: 'center',
-                  whiteSpace: 'pre-line',
-                }}
-              >
-                {t('home.subtitle')}
-              </Typography>
-            </HomeBand>
-
-            <PickerRow
-              screenSize={screenSize}
-              sx={{ mt: `${theme.sizing.space11}px` }}
-            >
-              <PickerColumn screenSize={screenSize} basis={357}>
-                <PickerLabel screenSize={screenSize}>
-                  {t('home.classPrompt')}
-                </PickerLabel>
-                <ChipWrap>
-                  {session.classes.map((classOption) => (
-                    <ClassChip
-                      key={classOption.id}
-                      isActive={classOption.id === selectedClassId}
-                      onClick={() => setSelectedClassId(classOption.id)}
-                    >
-                      {classOption.name}
-                    </ClassChip>
-                  ))}
-                  {session.hasMoreClasses && (
-                    <ClassChip
-                      isActive={false}
-                      isMore
-                      endIcon={<KeyboardArrowDownIcon />}
-                    >
-                      {t('home.moreClasses')}
-                    </ClassChip>
+                  {hasClasses && (
+                    <DashboardCta disabled={isAwaiting} onClick={handleCta}>
+                      {t(isAwaiting ? 'dashboard.cta.AWAITING' : cta.labelKey)}
+                    </DashboardCta>
                   )}
-                </ChipWrap>
-              </PickerColumn>
+                </DashboardForm>
+                )}
+              </DashboardCard>
+            </DashboardIntro>
 
-              <PickerColumn screenSize={screenSize} basis={403}>
-                <PickerLabel screenSize={screenSize}>
-                  {t('home.weekLabel')}
-                </PickerLabel>
-                <WeekSelect
-                  value={selectedWeek}
-                  onChange={(event) => setSelectedWeek(event.target.value)}
-                  inputProps={{ 'aria-label': t('home.weekLabel') }}
-                >
-                  {weekOptions.map((week) => (
-                    <MenuItem key={week} value={week}>
-                      {week}
-                    </MenuItem>
-                  ))}
-                </WeekSelect>
-              </PickerColumn>
-            </PickerRow>
-
-            <HomeCta
-              onClick={() => navigate('/review')}
-              sx={{ mt: `${theme.sizing.space12}px` }}
-            >
-              {t('home.cta')}
-            </HomeCta>
+            {/* rev2 LandingPage: This Week now lives below the upload card. */}
+            <WeeklyProgressList
+              screenSize={screenSize}
+              classrooms={classrooms}
+              weekStart={weekStart}
+            />
           </>
         )}
-      </HomeContent>
-    </HomeLayout>
+      </SidebarContent>
+    </SidebarLayout>
   );
 }

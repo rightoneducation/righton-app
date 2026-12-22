@@ -4,38 +4,55 @@ import { Link as RouterLink } from 'react-router-dom';
 import { styled, Theme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Button, { ButtonProps } from '@mui/material/Button';
+import ButtonBase from '@mui/material/ButtonBase';
+import Divider from '@mui/material/Divider';
 import Link, { LinkProps } from '@mui/material/Link';
+import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import LogoutIcon from '@mui/icons-material/Logout';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import { IMicroCoachClassroom } from '../api/Models/IMicroCoachClassroom';
 import ContentRow from './ContentRow';
 import { ScreenSize, UserStatusType } from '../lib/MicroCoachModels';
 import { useMicroCoachDataState } from '../hooks/context/useMicroCoachDataContext';
-import { useMisconceptions } from '../hooks/useMisconceptions';
-import { avatarIcons, DEFAULT_AVATAR_INDEX } from '../images/avatars';
+import AvatarContent from './AvatarContent';
+import logoutIconWhite from '../images/logoutIconWhite.svg';
 
 /**
- * `profile` is the app chrome as the profile frame draws it: the identity
- * presented as an avatar and a name rather than name-and-email, and no class
- * switcher. Every other in-app frame (newexports/Wireframe2,3,5) draws the
- * 362-wide name-and-email pill beside the 180-wide class select, so this is a
- * second app variant rather than a change to the first.
+ * `app` is the in-app chrome (newexports/Wireframe2,3,5): the 362-wide
+ * name-and-email pill beside the 180-wide class select.
  *
  * `signup` is the wizard's own chrome: the frames draw the brand alone on
  * every step but the last, since offering a Sign Up link to someone already
  * signing up makes no sense. Its final step still shows an identity, but that
- * comes from the LOGGEDIN branch rather than the variant.
+ * uses the shared account avatar once the user is logged in.
+ *
+ * `avatar` is the chrome of the sidebar screens, the MIU upload and Account
+ * Settings: the identity shrinks to an initials avatar and the class switcher
+ * goes, since those screens pick the class in the page. The frames draw no
+ * log out control, so the avatar opens the account menu from the previous
+ * dashboard frame (OldDashboard1: Account Settings, then Log out).
  */
-export type HeaderVariant = 'public' | 'signup' | 'app' | 'profile';
+export type HeaderVariant = 'public' | 'signup' | 'app' | 'avatar';
 
 interface HeaderProps {
   screenSize: ScreenSize;
   variant?: HeaderVariant;
+  // Avatar variant only: also show the class switcher (the flow screens).
+  showClassSwitcher?: boolean;
   onLogOut?: () => void;
+  classrooms?: IMicroCoachClassroom[];
+  selectedClassroomId?: string | null;
+  onSelectClassroom?: (classroomId: string) => void;
+  // The teacher's picture for the avatar; initials when null.
+  profilePictureUrl?: string | null;
+  // The class list has not answered yet: the switcher shows its shape rather
+  // than "No classes yet".
+  areClassesLoading?: boolean;
 }
 
 // styled() erases MUI's polymorphic `component` prop, so re-declare it here to
@@ -77,23 +94,6 @@ const NavLink = styled(Link)<LinkProps & RouterExtras>(({ theme }) => ({
   textDecoration: 'none',
   whiteSpace: 'nowrap',
   '&:hover': { textDecoration: 'underline' },
-}));
-
-// Figma (teacher sign-up, Page6): 215x36 rx 8, solid darkBlue on a cream
-// hairline. Squarer than the app header's IdentityPill, which is a 22-radius
-// lozenge — the two headers present identity differently.
-const PublicIdentityPill = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  minHeight: 36,
-  padding: `0 ${theme.sizing.space3}px`,
-  borderRadius: theme.sizing.space1,
-  backgroundColor: theme.palette.designSystem.surface.darkBlue,
-  border: `${theme.borders.borderWidth}px solid ${theme.palette.designSystem.background.fadedCream}`,
-  color: theme.palette.designSystem.background.cream,
-  ...theme.typography.headingSm,
-  whiteSpace: 'nowrap',
-  boxSizing: 'border-box',
 }));
 
 // Figma (profile): 108x41 rx 20.5 — a transparent pill on a white hairline,
@@ -138,45 +138,6 @@ const IdentityPill = styled(Box)<RouterExtras>(({ theme }) => ({
   textOverflow: 'ellipsis',
 }));
 
-/*
- * Figma (profile): 180x44, holding the avatar and the name alone.
- *
- * 180 is a floor rather than the width: the frame measured it against "Mr.
- * Anderson", and the name this actually renders is the full display name, which
- * does not fit. Growing beats ellipsising a name at this length.
- */
-const AvatarIdentityPill = styled(Box)<RouterExtras>(({ theme }) => ({
-  ...identityPillBase(theme),
-  display: 'flex',
-  alignItems: 'center',
-  gap: theme.sizing.space2,
-  minWidth: 180,
-  minHeight: 44,
-  padding: `0 ${theme.sizing.space3 + 2}px`,
-  ...theme.typography.buttonLabel,
-  textDecoration: 'none',
-}));
-
-// Figma: 28.7x35.4, rx 6.7 — the sidebar plate at header scale, and clipping
-// the same art, so it takes the same treatment.
-const HeaderAvatar = styled(Box)(({ theme }) => ({
-  width: 29,
-  height: 35,
-  flexShrink: 0,
-  overflow: 'hidden',
-  borderRadius: 7,
-  backgroundColor: theme.palette.designSystem.surface.avatarPlate,
-  border: `${theme.borders.borderWidth}px solid ${theme.palette.designSystem.background.offWhite}`,
-  boxSizing: 'border-box',
-}));
-
-const HeaderAvatarImage = styled('img')({
-  display: 'block',
-  width: '100%',
-  height: '100%',
-  objectFit: 'cover',
-});
-
 const ClassSelect = styled(Select<string>, {
   shouldForwardProp: (prop) => prop !== 'screenSize',
 })<{ screenSize: ScreenSize }>(({ theme, screenSize }) => ({
@@ -200,6 +161,35 @@ const ClassSelect = styled(Select<string>, {
   },
 }));
 
+// Figma (Dashboard1): a 56px skyBlue circle holding the initials.
+const InitialsAvatar = styled(ButtonBase)(({ theme }) => ({
+  width: 56,
+  height: 56,
+  flexShrink: 0,
+  borderRadius: '50%',
+  // A picture fills the circle instead of the initials.
+  overflow: 'hidden',
+  backgroundColor: theme.palette.designSystem.foreground.skyBlue,
+  color: theme.palette.designSystem.background.navyBlue,
+  ...theme.typography.smallTitle,
+  letterSpacing: '-0.02em',
+  '&.Mui-focusVisible': {
+    outline: `2px solid ${theme.palette.designSystem.surface.white}`,
+    outlineOffset: 2,
+  },
+}));
+
+// Figma (OldDashboard1): 244 wide, accentBlue, radius 8, a white hairline
+// between Account Settings and the outlined Log out pill.
+const accountMenuPaperSx = {
+  width: 244,
+  mt: 1,
+  borderRadius: '8px',
+  bgcolor: 'designSystem.foreground.accentBlue',
+  color: 'designSystem.surface.white',
+  boxShadow: '0px 4px 4px rgba(0, 0, 0, 0.25)',
+};
+
 // Skeleton inherits its colour from the surrounding text colour, which is
 // invisible against the navy bar.
 const authSkeletonSx = { bgcolor: 'designSystem.background.fadedWhiteVeil' };
@@ -207,23 +197,42 @@ const authSkeletonSx = { bgcolor: 'designSystem.background.fadedWhiteVeil' };
 export default function Header({
   screenSize,
   variant = 'public',
+  showClassSwitcher = false,
   onLogOut,
+  classrooms = [],
+  selectedClassroomId = null,
+  onSelectClassroom,
+  profilePictureUrl = null,
+  areClassesLoading = false,
 }: HeaderProps) {
   const { t } = useTranslation();
   const { userStatus, userProfile } = useMicroCoachDataState();
   const isResolvingAuth = userStatus === UserStatusType.LOADING;
 
-  const { session } = useMisconceptions();
-  const [selectedClassId, setSelectedClassId] = React.useState(
-    session.selectedClassId,
+  /*
+   * Identity comes from the signed-in profile only. It used to fall back to the
+   * mock session, so a real user saw the mock teacher's name and email in the
+   * header. `||` rather than `??` on purpose: UserParser maps a null `name` to
+   * '', which is not nullish and would sail through `??`.
+   */
+  const teacherName = [userProfile?.firstName, userProfile?.lastName]
+    .filter(Boolean)
+    .join(' ');
+  const teacherEmail = userProfile?.email || '';
+
+  const initials = [userProfile?.firstName, userProfile?.lastName]
+    .map((part) => part?.trim().charAt(0) ?? '')
+    .join('')
+    .toUpperCase();
+  const [accountAnchor, setAccountAnchor] = React.useState<HTMLElement | null>(
+    null,
   );
 
-  const teacherName = userProfile?.teacherName ?? session.teacher.displayName;
-  const teacherEmail = userProfile?.email ?? session.teacher.email;
-
-  // Both app variants share the nav block; only its contents differ.
-  const isProfileChrome = variant === 'profile';
-  const usesAppNav = variant === 'app' || isProfileChrome;
+  // Every app variant shares the nav block; only its contents differ.
+  const isAvatarChrome = variant === 'avatar';
+  const usesAppNav = variant === 'app' || isAvatarChrome;
+  // Reuse the account avatar on public and signup screens when logged in.
+  const showAccountAvatar = isAvatarChrome || userStatus === UserStatusType.LOGGEDIN;
 
   const isCompactBrand = usesAppNav && screenSize === ScreenSize.SMALL;
 
@@ -235,6 +244,42 @@ export default function Header({
     if (usesAppNav || variant === 'signup') return 'appTitle';
     return 'navTitle';
   })();
+
+  // The app variant always shows it; the avatar variant does on the
+  // Understand-to-Reflect flow screens (showClassSwitcher).
+  const classSwitcher = areClassesLoading ? (
+    <Skeleton
+      animation="wave"
+      variant="rounded"
+      width={screenSize === ScreenSize.SMALL ? 140 : 180}
+      height={44}
+      aria-label={t('header.classSwitcher')}
+      sx={{ ...authSkeletonSx, borderRadius: `${appPillRadius}px` }}
+    />
+  ) : (
+    <ClassSelect
+      screenSize={screenSize}
+      value={selectedClassroomId ?? ''}
+      displayEmpty
+      disabled={classrooms.length === 0 || !onSelectClassroom}
+      renderValue={(classroomId) =>
+        classrooms.find(
+          (classroom) => classroom.id === classroomId,
+        )?.name ?? t('header.noClasses')
+      }
+      IconComponent={KeyboardArrowDownIcon}
+      onChange={(event) =>
+        onSelectClassroom?.(event.target.value)
+      }
+      inputProps={{ 'aria-label': t('header.classSwitcher') }}
+    >
+      {classrooms.map((classroom) => (
+        <MenuItem key={classroom.id} value={classroom.id}>
+          {classroom.name}
+        </MenuItem>
+      ))}
+    </ClassSelect>
+  );
 
   return (
     <HeaderBar component="header">
@@ -254,7 +299,11 @@ export default function Header({
         <Typography
           variant={brandVariant}
           component={RouterLink}
-          to="/"
+          to={
+            usesAppNav || userStatus === UserStatusType.LOGGEDIN
+              ? '/dashboard'
+              : '/'
+          }
           sx={{
             color: 'designSystem.surface.white',
             textDecoration: 'none',
@@ -264,14 +313,14 @@ export default function Header({
           {isCompactBrand ? t('header.brandShort') : t('header.brand')}
         </Typography>
 
-        {usesAppNav && (
+        {(usesAppNav || showAccountAvatar) && (
           <Stack
             direction="row"
             alignItems="center"
             spacing={2}
             sx={{ justifyContent: 'flex-end', minWidth: 0 }}
           >
-            {isResolvingAuth ? (
+            {isResolvingAuth && (
               <Skeleton
                 animation="wave"
                 variant="rounded"
@@ -279,82 +328,91 @@ export default function Header({
                 height={44}
                 sx={{ ...authSkeletonSx, borderRadius: `${appPillRadius}px` }}
               />
-            ) : (
+            )}
+            {!isResolvingAuth && showAccountAvatar && (
+              <>
+                {showClassSwitcher && classSwitcher}
+                <InitialsAvatar
+                  aria-label={t('header.accountMenu')}
+                  aria-haspopup="menu"
+                  aria-expanded={!!accountAnchor}
+                  onClick={(event) => setAccountAnchor(event.currentTarget)}
+                >
+                  <AvatarContent url={profilePictureUrl} initials={initials} />
+                </InitialsAvatar>
+                <Menu
+                  anchorEl={accountAnchor}
+                  open={!!accountAnchor}
+                  onClose={() => setAccountAnchor(null)}
+                  anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                  transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                  slotProps={{ paper: { sx: accountMenuPaperSx } }}
+                >
+                  <MenuItem
+                    component={RouterLink}
+                    to="/profile"
+                    onClick={() => setAccountAnchor(null)}
+                    sx={{ gap: 1, typography: 'rubikBody' }}
+                  >
+                    <SettingsOutlinedIcon fontSize="small" />
+                    {t('profile.title')}
+                  </MenuItem>
+                  <Divider
+                    sx={{ mx: 2, borderColor: 'designSystem.surface.white' }}
+                  />
+                  <Box sx={{ px: 3, py: 1.5 }}>
+                    {/* Navy, as Select activity's button: the transparent pill
+                        vanished into the menu's accentBlue (dev QA 2026-10-29). */}
+                    <LogOutButton
+                      fullWidth
+                      disableElevation
+                      sx={{
+                        bgcolor: 'designSystem.background.navyBlue',
+                        borderColor: 'designSystem.background.navyBlue',
+                        '&:hover': { bgcolor: 'designSystem.background.navyBlue' },
+                      }}
+                      onClick={() => {
+                        setAccountAnchor(null);
+                        onLogOut?.();
+                      }}
+                      startIcon={<img src={logoutIconWhite} alt="" />}
+                    >
+                      {t('profile.logOut')}
+                    </LogOutButton>
+                  </Box>
+                </Menu>
+              </>
+            )}
+            {!isResolvingAuth && !showAccountAvatar && (
               <>
                 {screenSize === ScreenSize.LARGE && (
                   <>
                     <LogOutButton
                       disableElevation
                       onClick={onLogOut}
-                      startIcon={<LogoutIcon fontSize="small" />}
+                      startIcon={<img src={logoutIconWhite} alt="" />}
                     >
                       {t('profile.logOut')}
                     </LogOutButton>
                     {/* The frame gives no separate control for reaching the
                         profile, so the identity itself is the way in. */}
-                    {isProfileChrome ? (
-                      <AvatarIdentityPill component={RouterLink} to="/profile">
-                        <HeaderAvatar>
-                          <HeaderAvatarImage
-                            src={avatarIcons[DEFAULT_AVATAR_INDEX]}
-                            alt=""
-                          />
-                        </HeaderAvatar>
+                    <IdentityPill
+                      component={RouterLink}
+                      to="/profile"
+                      sx={{ textDecoration: 'none' }}
+                    >
+                      <Box component="span" sx={{ fontWeight: 500 }}>
                         {teacherName}
-                      </AvatarIdentityPill>
-                    ) : (
-                      <IdentityPill
-                        component={RouterLink}
-                        to="/profile"
-                        sx={{ textDecoration: 'none' }}
-                      >
-                        <Box component="span" sx={{ fontWeight: 500 }}>
-                          {teacherName}
-                        </Box>
-                        {` • ${teacherEmail}`}
-                      </IdentityPill>
-                    )}
+                      </Box>
+                      {` • ${teacherEmail}`}
+                    </IdentityPill>
                   </>
                 )}
-                {/* The profile frame carries no class switcher; every other
-                    in-app frame does. */}
-                {!isProfileChrome && (
-                  <ClassSelect
-                    screenSize={screenSize}
-                    value={selectedClassId}
-                    IconComponent={KeyboardArrowDownIcon}
-                    onChange={(event) => setSelectedClassId(event.target.value)}
-                    inputProps={{ 'aria-label': t('header.classSwitcher') }}
-                  >
-                    {session.classes.map((classOption) => (
-                      <MenuItem key={classOption.id} value={classOption.id}>
-                        {classOption.name}
-                      </MenuItem>
-                    ))}
-                  </ClassSelect>
-                )}
+                {classSwitcher}
               </>
             )}
           </Stack>
         )}
-
-        {/*
-          Figma: nav group is 237 wide with the pill flush to the column edge.
-          The mobile and tablet frames carry no pill at all — the header
-          collapses to the brand alone below LARGE.
-
-          This is the only part of the page that depends on who the user is, so
-          it carries its own skeleton rather than the page waiting on auth.
-        */}
-        {!usesAppNav &&
-          screenSize === ScreenSize.LARGE &&
-          userStatus === UserStatusType.LOGGEDIN && (
-            // Figma (sign-up Page6): once the wizard commits a profile the
-            // public header presents identity instead of the auth links.
-            <Stack direction="row" sx={{ justifyContent: 'flex-end' }}>
-              <PublicIdentityPill>{teacherName}</PublicIdentityPill>
-            </Stack>
-          )}
 
         {variant === 'public' &&
           screenSize === ScreenSize.LARGE &&

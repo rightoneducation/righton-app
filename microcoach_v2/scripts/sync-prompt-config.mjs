@@ -20,9 +20,11 @@ const root = resolve(__dirname, '..');
 const master = JSON.parse(readFileSync(resolve(root, 'prompt-config.json'), 'utf8'));
 
 const lambdas = [
-  { name: 'microcoachLLMAnalysis',    key: 'analysis' },
-  { name: 'microcoachNextStepOption', key: 'nextStepOption' },
-  { name: 'microcoachIngestPPQ',      key: 'ingestPPQ' },
+  { name: 'microcoachv2LLMAnalysis',    key: 'analysis' },
+  { name: 'microcoachv2NextStepOption', key: 'nextStepOption' },
+  { name: 'microcoachv2IngestPPQ',      key: 'ingestPPQ' },
+  { name: 'microcoachv2LLMGenMisconception', key: 'genMisconception' },
+  { name: 'microcoachv2LLMGenInstrNeed', key: 'genInstrNeed' },
 ];
 
 let ok = 0;

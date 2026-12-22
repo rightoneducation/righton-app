@@ -3,20 +3,20 @@ enum UserRole {
   MEMBER
 }
 
-# Embedded (non-@model) type — stored as a list on the User item.
-# Promote to a related @model later if classes need their own queries.
-type Class {
-  id: ID!
-  name: String!
-}
-
-type User
+type MicroCoachUser
   @model
   @auth(
     rules: [
       # each teacher owns (creates/reads/updates/deletes) their own record,
-      # keyed by their Cognito sub stored in `cognitoId`
-      { allow: owner, ownerField: "cognitoId", operations: [create, read, update, delete] }
+      # keyed by their Cognito sub stored in `cognitoId`. identityClaim "sub" is
+      # required: the default owner identity is the username, which for Google
+      # users is `Google_<id>`, not the sub, so their createUser would be denied.
+      {
+        allow: owner
+        ownerField: "cognitoId"
+        identityClaim: "sub"
+        operations: [create, read, update, delete]
+      }
       # members of the Cognito "Admins" group can read/list all users
       { allow: groups, groups: ["Admins"], operations: [read] }
     ]
@@ -24,9 +24,602 @@ type User
   id: ID!
   cognitoId: String! @index(name: "byCognitoId", queryField: "usersByCognitoId")
   email: String! @index(name: "byEmail", queryField: "usersByEmail")
-  teacherName: String
-  classes: [Class]
+  firstName: String
+  lastName: String
+  # Set at sign-up from the teacher roster (myRosterSchool), else derived from
+  # the email domain; read-only in the app.
+  school: String
+  # S3 path of the teacher's profile picture (private/<identity>/profile/...);
+  # null shows their initials. Same field and pattern as central_v2's User.
+  profilePicPath: String
+  classes: [MicroCoachClassroom] @hasMany(indexName: "byUser", fields: ["id"])
+  uploads: [MicroCoachUpload] @hasMany(indexName: "byUser", fields: ["id"])
   role: UserRole! @index(name: "byRole", queryField: "usersByRole")
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+# Teachers allowed to create an account. The Cognito PreSignup trigger reads
+# this table directly (GetItem by email) and refuses any signup not listed.
+# Admins only: no private/apiKey read, so the roster can't be enumerated.
+# Emails are stored trimmed and lowercased; seed:roster maintains it.
+type MicroCoachRosterTeacher
+  @model
+  @auth(rules: [{ allow: groups, groups: ["Admins"] }]) {
+  email: String! @primaryKey
+  # Copied onto the teacher's MicroCoachUser.school when their account is
+  # created (via myRosterSchool below); shown read-only on /account.
+  school: String
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+# The signed-in teacher's own roster school, for their new User row. No email
+# argument: the Lambda resolves the caller's email from Cognito, so nobody can
+# look up another address. Null when unlisted, blank, or the lookup fails.
+type Query {
+  myRosterSchool: String
+    @function(name: "microcoachv2RosterSchool-${env}")
+    @auth(rules: [{ allow: private }])
+}
+
+type MicroCoachClassroom @model @auth(rules: [{ allow: private }]) {
+  id: ID!
+  userId: ID! @index(name: "byUser")
+
+  sessions: [MicroCoachSession] @hasMany(indexName: "byClass", fields: ["id"])
+  students: [MicroCoachStudent] @hasMany(indexName: "byClass", fields: ["id"])
+
+  name: String!
+  grade: Int
+  state: String
+  schoolYear: String
+}
+
+# Extend later when student data becomes part of the workflow.
+type MicroCoachStudent @model @auth(rules: [{ allow: private }]) {
+  id: ID!
+  classId: ID! @index(name: "byClass")
+  name: String!
+  externalId: String
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+# A session's place in the loop. The pipeline owns these transitions:
+#   MIU 1 submitted          -> DATA_INGESTED     (Home: waiting)
+#   MIU 1 analysed           -> GENERATED
+#   MIU 2 submitted          -> REASSESS_INGESTED (Home: waiting)
+#   MIU 2 analysed           -> GENERATED, with postPpqAssessmentId set
+#                               (Home: View results)
+#   Reflect done             -> COMPLETED
+enum SessionStatus {
+  DATA_INGESTED
+  REASSESS_INGESTED
+  GENERATED
+  COMPLETED
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+}
+
+type MicroCoachSession @model @auth(rules: [{ allow: private }]) {
+  id: ID!
+  classId: ID! @index(name: "byClass")
+  sessionLabel: String
+  weekLabel: String
+  # The assessment's own week (W11 in its code), set by ingest. Not the app's
+  # school-week calendar: see weekStart.
+  weekNumber: Int
+  # Monday (YYYY-MM-DD) of the school week the teacher uploaded for, picked on
+  # Home or the upload form. Home files the session under it; sessions from
+  # before it fall back to the week they were created in.
+  weekStart: String
+  topic: String
+  ccssStandards: [String]
+  status: SessionStatus # DATA_INGESTED | REASSESS_INGESTED | GENERATED | COMPLETED
+  publishStatus: PublishStatus # "DRAFT" | "PUBLISHED"
+  studentWorksAnalyzed: Int
+  studentsWithStrongUnderstanding: Int
+  studentsWithStrongUnderstandingIds: [ID]
+  studentIdsNeedingSupport: [ID]
+
+  ppqAssessmentId: ID
+  postPpqAssessmentId: ID
+  # The misconception the teacher picked on Review (Select), before any
+  # activity is saved: what places the class at Choose Activity.
+  selectedMisconceptionId: ID
+  assessments: [MicroCoachAssessment]
+    @hasMany(indexName: "bySession", fields: ["id"])
+  misconceptions: [MicroCoachMisconception]
+    @hasMany(indexName: "bySession", fields: ["id"])
+  pregeneratedNextSteps: AWSJSON
+  # UploadGenerate's raw runPipeline output (rubric, need rationale, template
+  # selection, activities): what /prepublishreview shows a reviewer before
+  # publishStatus goes DRAFT → PUBLISHED. The teacher-facing rows drop most of it.
+  pipelineOutput: AWSJSON
+  # The reviewer's Check math on /prepublishreview: { status RUNNING | DONE |
+  # FAILED, summary, issues, … }, written by microcoachv2FinalMathCheck as its
+  # state machine (microcoachv2MathCheck) runs. Read-only in the app.
+  mathCheck: AWSJSON
+  # The reviewer's Correct on /prepublishreview: { status RUNNING | DONE |
+  # FAILED, fixed, notFixed, … }, written by microcoachv2FinalMathCorrect.
+  # Read-only in the app.
+  mathCorrect: AWSJSON
+  evaluationResults: AWSJSON
+  # Class % correct per MIU question (the Review screen's "Correct responses"
+  # tiles), with the question text for the tile's tooltip.
+  questionStats: [QuestionStat]
+  reflectionResults: [ReflectionResult]
+  # Every MIU file pair submitted for this session (MicroCoachUpload).
+  uploads: [MicroCoachUpload] @hasMany(indexName: "bySession", fields: ["id"])
+
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+enum UploadStatus {
+  RECEIVED
+  INGESTING
+  INGESTED
+  GENERATING
+  GENERATED
+  FAILED
+}
+
+# One submitted MIU file pair. The files stay in S3 for good, and this row is
+# how to find them if the pipeline fails and an upload is redone by hand.
+# Creating a row is what starts ingest: a DynamoDB stream on this table runs
+# the ingest Lambda on each INSERT. Teachers can create and read their own
+# rows but never change or delete them; only the Lambda moves `status` on.
+type MicroCoachUpload
+  @model
+  @auth(
+    rules: [
+      {
+        allow: owner
+        ownerField: "cognitoId"
+        identityClaim: "sub"
+        operations: [create, read]
+      }
+      { allow: groups, groups: ["Admins"], operations: [read] }
+    ]
+  ) {
+  id: ID!
+  userId: ID! @index(name: "byUser")
+  cognitoId: String
+  classId: ID! @index(name: "byClass")
+  sessionId: ID! @index(name: "bySession")
+  assessmentType: AssessmentType! # PPQ = MIU 1, POST_PPQ = MIU 2
+  docxKey: String!
+  xlsxKey: String!
+  # Monday of the school week the teacher picked (YYYY-MM-DD).
+  weekStart: String
+  # That week as the teacher saw it ("Week 10: Oct 26-30"), saved at upload so
+  # the published-results email can show it without the app's school calendar.
+  weekLabel: String
+  status: UploadStatus
+  # Set with FAILED: why ingest stopped.
+  error: String
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+enum AssessmentType {
+  PPQ
+  POST_PPQ
+}
+
+# Extend later when pipeline work is ready to hook.
+type MicroCoachAssessment @model @auth(rules: [{ allow: private }]) {
+  id: ID!
+  classId: ID! @index(name: "byClass")
+  sessionId: ID! @index(name: "bySession")
+  assessmentCode: String!
+  type: AssessmentType!
+  weekNumber: Int!
+  uploadId: ID
+  classPercentCorrect: Float
+  questions: [AssessmentQuestion]
+  responses: [MicroCoachStudentResponse]
+    @hasMany(indexName: "byAssessment", fields: ["id"])
+}
+
+# One multiple-choice question. `questionNumber` is the number printed on the sheet
+# (1, 3, 5...: the even numbers are confidence items), and `docxQuestion` the same.
+type AssessmentQuestion {
+  questionNumber: Int!
+  docxQuestion: Int
+  # LaTeX in $...$ for any math, in the question and its choices.
+  questionText: String
+  ccssStandard: String
+  correctAnswer: String!
+  classPercentCorrect: Float
+  answerChoices: [AssessmentAnswerChoice]
+}
+
+type AssessmentAnswerChoice {
+  letter: String!
+  content: String
+  isCorrect: Boolean!
+}
+
+# One student's answers on one assessment. The client de-identifies the files before
+# upload: `studentRef` is the row number in that upload's spreadsheet, and is not
+# linked to anything beyond it, not even the same student's other assessment.
+type MicroCoachStudentResponse @model @auth(rules: [{ allow: private }]) {
+  id: ID!
+  assessmentId: ID! @index(name: "byAssessment")
+  classId: ID! @index(name: "byClass")
+  sessionId: ID! @index(name: "bySession")
+  studentRef: Int!
+  totalScore: Float
+  questionResponses: [QuestionResponse]
+}
+
+type QuestionResponse {
+  questionNumber: Int!
+  # The chosen letter; null when the question was skipped.
+  response: String
+  isCorrect: Boolean!
+  pointsEarned: Int
+  # 1 to 5; null when not given or unreadable.
+  confidence: Float
+}
+
+enum Badge {
+  RECOMMENDED_FOCUS
+  CORE
+}
+
+enum PrevalenceLevel {
+  FEW
+  SOME
+  MOST
+}
+
+enum DetailStatus {
+  COMPLETE
+  PARTIAL
+  CARD_ONLY
+  NOT_IN_WIREFRAMES
+}
+
+type MicroCoachMisconception @model @auth(rules: [{ allow: private }]) {
+  id: ID!
+  sessionId: ID! @index(name: "bySession")
+  classId: ID! @index(name: "byClass")
+  activity: [MicroCoachActivity]
+    @hasMany(indexName: "byMisconception", fields: ["id"])
+
+  rank: Int!
+  badge: Badge
+  title: String!
+  titleCased: String
+  shortLabel: String
+  description: String!
+  consequence: String
+
+  prevalence: Prevalence
+  detailStatus: DetailStatus!
+
+  studentWork: AWSJSON
+  skillContext: AWSJSON
+  # Which questions and answers point to this misconception
+  # ("Q2, Answers C & D; Q4, Answers A & C").
+  responseEvidence: [ResponseEvidence]
+
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type QuestionStat {
+  questionNumber: Int!
+  percentCorrect: Float!
+  questionText: String
+  options: [QuestionOption]
+}
+
+type QuestionOption {
+  letter: String!
+  text: String
+  percentChosen: Float
+  isCorrect: Boolean
+  studentNames: [String]
+}
+
+type ReflectionResult {
+  activityId: ID
+  misconceptionId: ID!
+  questionCount: Int!
+  averagePercentCorrectBefore: Float!
+  averagePercentCorrectAfter: Float!
+  averageQuestionsCorrectBefore: Float!
+  averageQuestionsCorrectAfter: Float!
+  # /* its an aggregate but not used in the ui at the moment */
+  improvedStudentCount: Int!
+  # Raw student scores support mastery grouping, sorting, and incomplete MIU
+  # participation. A null score means the student did not complete that MIU.
+  studentResults: [ReflectionStudentResult]
+  # Questions are paired between MIU 1 and MIU 2 by question number. since they are similar questions of course
+  questionResults: [ReflectionQuestionResult]
+}
+
+type ReflectionStudentResult {
+  studentId: ID!
+  # Optional because some MIU response data may not include student names.
+  studentName: String
+  questionsCorrectBefore: Int
+  questionsCorrectAfter: Int
+}
+
+type ReflectionQuestionResult {
+  questionNumber: Int!
+  questionText: String!
+  # MIU 1 and MIU 2 ask different questions on the same number, each tagged
+  # with the standard it assesses (rev5 ReflectGroup2). Nullable: whether the
+  # uploads carry a standard per question is still open with the client.
+  beforeQuestionText: String
+  afterQuestionText: String
+  beforeStandard: String
+  afterStandard: String
+  percentCorrectBefore: Float!
+  percentCorrectAfter: Float!
+  beforeAnswers: [ReflectionAnswerResult]
+  afterAnswers: [ReflectionAnswerResult]
+}
+
+type ReflectionAnswerResult {
+  letter: String!
+  text: String!
+  percentChosen: Float!
+  isCorrect: Boolean!
+}
+
+type ResponseEvidence {
+  questionNumber: Int!
+  answers: [String]!
+}
+
+type Prevalence {
+  level: PrevalenceLevel!
+  label: String!
+  studentsNeedingSupport: Int
+  studentsUnderstood: Int
+  studentsNoResponse: Int
+  totalAnalyzed: Int!
+  supportSummaryLabel: String
+  understoodSummaryLabel: String
+  shortCountLabel: String
+}
+
+# Activity types are expected to evolve as design changes.
+enum ActivityType {
+  INCORRECT_WORKED_EXAMPLES
+  COMPARE_THE_THINKING
+  MATH_DETECTIVE
+  FAVORITE_NO
+  MAKE_YOUR_CASE
+}
+
+enum GroupingLevel {
+  WHOLE_CLASS
+  SPLIT_CLASS
+  SMALL_GROUP
+}
+
+enum WorkStatus {
+  CORRECT
+  INCORRECT
+  NEUTRAL
+}
+
+enum ViewMode {
+  TEACHER
+  STUDENT
+}
+
+type MicroCoachActivity @model @auth(rules: [{ allow: private }]) {
+  id: ID!
+  misconceptionId: ID! @index(name: "byMisconception")
+  sessionId: ID! @index(name: "bySession")
+  classId: ID! @index(name: "byClass")
+
+  activityType: ActivityType!
+  title: String
+  isSelected: Boolean
+  selectLabel: String
+  detailStatus: DetailStatus!
+
+  routine: AWSJSON
+  durationMinutes: Int
+  durationLabel: String
+  grouping: Grouping
+  targets: String
+  instructionalMove: String
+  strategyTag: String
+  phases: AWSJSON
+
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type Grouping {
+  level: GroupingLevel!
+  label: String!
+}
+
+enum PlanStatus {
+  SAVED
+  COMPLETED
+}
+
+type MicroCoachSavedPlan @model @auth(rules: [{ allow: private }]) {
+  id: ID!
+  classId: ID! @index(name: "byClass")
+  sessionId: ID @index(name: "bySession")
+  items: [Item]
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type Item {
+  id: ID!
+  status: PlanStatus!
+}
+
+enum ContextDataType {
+  NEXT_STEP_LESSON
+  EXEMPLAR
+  STRATEGY
+  WALKTHROUGH
+  STUDENT_WORK_SAMPLE
+  LESSON_PLAN
+}
+
+# Shared knowledge library for the coaching pipeline — reference lessons,
+# strategies, exemplars. Not classroom data: no FK to Class/Session/Student.
+# Carries an apiKey rule because the seed/eval CLI reads it over the API key.
+# The only other apiKey model is the TEMPORARY MicroCoachPipelineRun at the
+# bottom of this file; nothing else should.
+type ContextData
+  @model
+  @auth(rules: [{ allow: private }, { allow: public, provider: apiKey }]) {
+  id: ID!
+  type: ContextDataType!
+  title: String!
+  gradeLevel: Int
+  weekNumber: Int
+  ccssStandards: [String]
+  assessmentCode: String
+  isReference: Boolean # true for References/ folder docs (shared across classrooms)
+  nextStepLesson: NextStepLesson
+  exemplarQuestions: [ExemplarQuestion]
+  strategy: InstructionalStrategy
+  walkthroughData: WalkthroughData
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+}
+
+type ExemplarQuestion {
+  questionNumber: Int!
+  questionText: String!
+  ccssStandard: String!
+  correctAnswer: String!
+  pointValue: Int!
+  answerChoices: [AnswerChoice]
+  misconceptions: [ExemplarMisconception]
+  sourceNote: String
+}
+
+type AnswerChoice {
+  label: String!
+  text: String!
+}
+
+type ExemplarMisconception {
+  description: String!
+  targetAnswer: String
+}
+
+type NextStepLesson {
+  targetAssessmentCode: String!
+  targetQuestionNumbers: [Int]
+  topic: String!
+  targetProblem: String!
+  errorScenarios: [ErrorScenario]
+  phases: [LessonPhase]
+  keyTakeaways: [String]
+  independentProblems: [String]
+  exitTicket: String
+}
+
+type ErrorScenario {
+  studentLabel: String!
+  isCorrect: Boolean!
+  approach: String!
+  reasoning: [String]
+}
+
+type LessonPhase {
+  phaseName: String!
+  durationMinutes: Int
+  steps: [String]
+  teacherPrompts: [String]
+}
+
+type InstructionalStrategy {
+  name: String!
+  description: String!
+  steps: [String]
+  applicableGrades: [Int]
+  applicableStandards: [String]
+  examples: [String]
+}
+
+type WalkthroughData {
+  quarter: String
+  schools: [SchoolObservation]
+}
+
+type SchoolObservation {
+  schoolCode: String!
+  rubricScores: AWSJSON
+  notes: String
+}
+
+# ── Publishing reviewed results ─────────────────────────────────────────────
+# The reviewer's Publish on /prepublishreview: DRAFT → PUBLISHED, then the
+# teacher who uploaded is emailed that their results are ready (MIU 1 or MIU 2).
+# Admins only, enforced here — the page only hides the button.
+type Mutation {
+  publishSession(sessionId: ID!): MicroCoachSession
+    @function(name: "microcoachv2EmailTeacher-${env}")
+    @auth(rules: [{ allow: groups, groups: ["Admins"] }])
+  # The reviewer's Check math: marks the session's mathCheck RUNNING and starts
+  # the microcoachv2MathCheck state machine, then returns at once. The page
+  # polls the session until the check is DONE or FAILED.
+  checkSessionMath(sessionId: ID!): MicroCoachSession
+    @function(name: "microcoachv2FinalMathCheck-${env}")
+    @auth(rules: [{ allow: groups, groups: ["Admins"] }])
+  # The reviewer's Correct: fixes the chosen math check issues with a model,
+  # writes them into the session's results and the teacher's rows, and
+  # re-checks what changed. Returns at once; the page polls mathCorrect.
+  # issues: [{ kind, misconceptionIndex, activityIndex, rowId }]
+  correctSessionMath(sessionId: ID!, issues: AWSJSON!): MicroCoachSession
+    @function(name: "microcoachv2FinalMathCorrect-${env}")
+    @auth(rules: [{ allow: groups, groups: ["Admins"] }])
+  # The reviewer's hand edits, written when they click Publish (no model).
+  # edits: [{ kind, misconceptionIndex, activityIndex, rowId, value }]
+  applySessionEdits(sessionId: ID!, edits: AWSJSON!): MicroCoachSession
+    @function(name: "microcoachv2FinalMathCorrect-${env}")
+    @auth(rules: [{ allow: groups, groups: ["Admins"] }])
+}
+
+# ── TEMPORARY: pipeline preview ─────────────────────────────────────────────
+# One row per `yarn seed:eval` run so /preview can load output from the backend
+# instead of a locally synced folder. apiKey rule because the seed CLI writes it
+# over the API key and /preview reads it signed-out.
+# Teardown: delete this block + `amplify push`, then delete
+#   src/api/APIClients/pipelineRun/, src/api/Parsers/PipelineRunParser.ts,
+#   src/api/Models/IPipelineRun.ts, and revert seed/cli/generate.ts (publish
+#   block) and src/pages/preview/Preview.tsx.
+type MicroCoachPipelineRun
+  @model
+  @auth(rules: [{ allow: private }, { allow: public, provider: apiKey }]) {
+  id: ID! # = runId, the directory name under seed/eval/runs/
+  classroomName: String
+  sessionLabel: String
+  condition: String
+  version: String
+  gitSha: String
+  amplifyEnv: String
+  startedAt: AWSDateTime
+  misconceptionCount: Int
+  manifest: AWSJSON
+  output: AWSJSON # the next-step array, same shape as MicroCoachSession.pregeneratedNextSteps
   createdAt: AWSDateTime!
   updatedAt: AWSDateTime!
 }

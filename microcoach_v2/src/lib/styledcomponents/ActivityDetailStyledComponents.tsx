@@ -1,10 +1,7 @@
 import { styled, Theme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Paper from '@mui/material/Paper';
 
-const pillRadius = 18;
-const cardRadius = 24;
 const chipRadius = 15;
 // Figma: the "Step N" pill is 66 x 29. Both the chip's radius and the step
 // row's are derived from the height, so the pair stays a true pill.
@@ -21,102 +18,6 @@ const columnBadgeRadius = 16;
 interface ActiveProps {
   isActive: boolean;
 }
-
-export const PhaseTabBar = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: theme.sizing.space2,
-  width: '100%',
-}));
-
-export const PhaseTab = styled(Button, {
-  shouldForwardProp: (prop) => prop !== 'isActive',
-})<ActiveProps>(({ theme, isActive }) => ({
-  minWidth: 200,
-  height: 36,
-  padding: `0 ${theme.sizing.space3}px`,
-  borderRadius: pillRadius,
-  backgroundColor: isActive
-    ? theme.palette.designSystem.surface.atlanticNavy
-    : theme.palette.designSystem.foreground.accentBlue,
-  color: isActive
-    ? theme.palette.designSystem.surface.white
-    : theme.palette.designSystem.background.offWhite,
-  ...theme.typography.buttonLabelSm,
-  textTransform: 'none',
-  whiteSpace: 'nowrap',
-  '&:hover': {
-    backgroundColor: theme.palette.designSystem.surface.atlanticNavy,
-  },
-}));
-
-export const PhaseTabSeparator = styled(Box)(({ theme }) => ({
-  ...theme.typography.rubikBody,
-  fontWeight: 600,
-  color: theme.palette.designSystem.surface.atlanticNavy,
-  userSelect: 'none',
-}));
-
-// Figma: 1126x506 rx24, white on a navy hairline, 24 inset.
-export const PhaseCard = styled(Paper)(({ theme }) => ({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: theme.sizing.space4,
-  width: '100%',
-  padding: theme.sizing.space5,
-  borderRadius: cardRadius,
-  backgroundColor: theme.palette.designSystem.surface.white,
-  border: `${theme.borders.borderWidth}px solid ${theme.palette.designSystem.surface.atlanticNavy}`,
-  boxSizing: 'border-box',
-}));
-
-export const PhaseFooterBar = styled(Box)(({ theme }) => ({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: theme.sizing.space2,
-  width: '100%',
-  marginTop: 'auto',
-  paddingTop: theme.sizing.space4,
-}));
-
-export type FooterTone = 'quiet' | 'solid';
-
-interface FooterActionProps {
-  tone: FooterTone;
-}
-
-export const PhaseFooterAction = styled(Button, {
-  shouldForwardProp: (prop) => prop !== 'tone',
-})<FooterActionProps>(({ theme, tone }) => ({
-  minWidth: tone === 'solid' ? 240 : 200,
-  height: 36,
-  padding: `0 ${theme.sizing.space3}px`,
-  borderRadius: pillRadius,
-  backgroundColor:
-    tone === 'solid'
-      ? theme.palette.designSystem.background.navyBlue
-      : theme.palette.designSystem.surface.skyBlue,
-  border:
-    tone === 'solid'
-      ? 'none'
-      : // Every activity frame outlines the quiet actions at 50%, not full.
-        `${theme.borders.borderWidth}px solid ${theme.palette.designSystem.foreground.fadedDeepNavy}`,
-  color:
-    tone === 'solid'
-      ? theme.palette.designSystem.surface.white
-      : theme.palette.designSystem.background.navyBlue,
-  ...theme.typography.buttonLabelSmLight,
-  textTransform: 'none',
-  whiteSpace: 'nowrap',
-  '&:hover': {
-    backgroundColor:
-      tone === 'solid'
-        ? theme.palette.designSystem.surface.atlanticNavy
-        : theme.palette.designSystem.foreground.lightBlue,
-  },
-}));
 
 export const NumberBadge = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -154,6 +55,13 @@ export const StepChip = styled(Box)(({ theme }) => ({
 // Figma: 40 square, radius 16, sitting behind the column letter. The fill is
 // the whole signal — the teacher frame tints it by correctness, the student
 // frame draws no fill at all so the answer is not given away.
+//
+// Sized by `minWidth` rather than `width`, the way StepChip above is. The design
+// assumes a single character, and the generator mostly obliges with "A" and "B" —
+// but it writes "Student A" often enough, and a fixed 40px box with centred
+// content and flexShrink: 0 let that overflow symmetrically: the text sat across
+// the tint instead of inside it, and the left column's badge spilled past the
+// edge of the activity panel. A single letter still renders as the 40 square.
 export const ColumnBadge = styled(Box, {
   shouldForwardProp: (prop) => prop !== 'isCorrect' && prop !== 'isRevealed',
 })<{ isCorrect: boolean; isRevealed: boolean }>(({
@@ -174,12 +82,15 @@ export const ColumnBadge = styled(Box, {
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-    width: columnBadgeSize,
+    minWidth: columnBadgeSize,
     height: columnBadgeSize,
+    padding: `0 ${theme.sizing.space2}px`,
     borderRadius: columnBadgeRadius,
     backgroundColor: background,
     color: palette.background.navyBlue,
     ...theme.typography.headingMd,
+    whiteSpace: 'nowrap',
+    boxSizing: 'border-box',
   };
 });
 
@@ -250,6 +161,7 @@ export const VerdictChip = styled(Box, {
 interface StepRowProps {
   isError?: boolean;
   isCorrect?: boolean;
+  isEvidence?: boolean;
 }
 
 // The highlight runs the full row width, behind the chip as well as the body —
@@ -257,24 +169,71 @@ interface StepRowProps {
 // matches the chip so a single-line row reads as one pill; a wrapped row grows
 // and keeps the same corner.
 export const StepRow = styled(Box, {
-  shouldForwardProp: (prop) => prop !== 'isError' && prop !== 'isCorrect',
-})<StepRowProps>(({ theme, isError, isCorrect }) => {
+  shouldForwardProp: (prop) =>
+    prop !== 'isError' && prop !== 'isCorrect' && prop !== 'isEvidence',
+})<StepRowProps>(({ theme, isError, isCorrect, isEvidence }) => {
   const palette = theme.palette.designSystem;
   let background = 'transparent';
   if (isError) background = palette.status.errorTint;
   else if (isCorrect) background = palette.status.lightGreen;
+  else if (isEvidence) background = palette.surface.skyBlue;
 
   return {
     display: 'flex',
-    // Figma centres the chip against the body, so a two-line step keeps its
-    // chip on the block's mid-line rather than at the first line.
-    alignItems: 'center',
+    // The chip starts at the top of its text, so a wrapped step keeps the chip
+    // on its first line (QA, replacing Figma's centring).
+    alignItems: 'flex-start',
     gap: theme.sizing.space0,
+    // Insets the chip from a red or green highlight. On every row, highlighted
+    // or not, so the chips and text keep one edge down the column.
+    paddingTop: theme.sizing.space0,
+    paddingLeft: theme.sizing.space0,
+    paddingRight: isEvidence ? theme.sizing.space0 : undefined,
+    paddingBottom: isEvidence ? theme.sizing.space0 : undefined,
     minHeight: stepChipHeight,
-    borderRadius: stepChipHeight / 2,
+    // qa2 MathDetectiveUpdates: an evidence step is a rounded box with a 1.5
+    // accentBlue edge, inset so its text keeps the column's edge. The panel bolds the text.
+    borderRadius: isEvidence ? theme.sizing.space1 : stepChipHeight / 2,
+    boxShadow: isEvidence ? `inset 0 0 0 1.5px ${palette.foreground.accentBlue}` : undefined,
     backgroundColor: background,
   };
 });
+
+// A pill at the end of a step's row, centred against the step chip by a slot of
+// the chip's height (the Favorite No tag).
+export const EvidenceTagSlot = styled(Box)({
+  display: 'flex',
+  alignItems: 'center',
+  flexShrink: 0,
+  height: stepChipHeight,
+});
+
+export const EvidenceTag = styled(Box)(({ theme }) => ({
+  padding: `${theme.sizing.space0}px ${theme.sizing.space2}px`,
+  borderRadius: stepChipHeight / 2,
+  backgroundColor: theme.palette.designSystem.background.navyBlue,
+  color: theme.palette.designSystem.surface.white,
+  ...theme.typography.stepChipLabel,
+  fontSize: 10,
+  fontWeight: 500,
+  whiteSpace: 'nowrap',
+}));
+
+// Figma (qa2 MyFavNo): the evidence tag's pill in raspberry at 600, on the
+// incorrect line of a Favorite No response. A fixed 15 tall in the 29 row, so
+// the row's right padding can match the gap above and below it.
+const favoriteNoTagHeight = 15;
+export const favoriteNoTagInset = (stepChipHeight - favoriteNoTagHeight) / 2;
+
+export const FavoriteNoTag = styled(EvidenceTag)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  height: favoriteNoTagHeight,
+  paddingTop: 0,
+  paddingBottom: 0,
+  backgroundColor: theme.palette.designSystem.status.favoriteNoTag,
+  fontWeight: 600,
+}));
 
 export const ViewToggle = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -310,7 +269,7 @@ export const ViewToggleOption = styled(Button, {
 // Figma: 52 x 52, rx 13.2, filled with the same vertical ramp the upload
 // icons use — the gradient token matches stop for stop, so it is reused
 // rather than redeclared. Appears in the board-prompt band of both My
-// Favorite No and Math Hospital.
+// Favorite No and Math Detective.
 export const PromptIconTile = styled(Box)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -351,7 +310,7 @@ export const TonedPanel = styled(Box, {
     grey: palette.foreground.wildSand,
     // The student-task band sits a step darker than the footnote bands.
     greyDeep: palette.foreground.greyAccent,
-    // Math Hospital's expected-answer panel: accentBlue at 30% over white,
+    // Math Detective's expected-answer panel: accentBlue at 30% over white,
     // which lands on the existing periwinkle within a channel or two.
     periwinkle: palette.foreground.periwinkle,
   };

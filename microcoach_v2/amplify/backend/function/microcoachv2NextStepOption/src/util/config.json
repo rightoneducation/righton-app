@@ -1,0 +1,137 @@
+{
+  "writingStyle": {
+    "description": "Language quality guidance injected into all LLM prompts",
+    "titles": "3-6 words. Plain noun phrase that names the specific error. No parentheticals or clarifications inside parentheses. Write the error directly: 'Did Not Flip the Second Fraction' — never 'Did Not Flip the Second Fraction (no reciprocal)'.",
+    "descriptions": "2-3 sentences maximum. Keep it concrete and specific. Do NOT start every sentence with 'Students' — vary the subject. Good openers: the error itself ('Slope and intercept get swapped...'), a conditional ('When reading y = mx + b, the two numbers...'), or the consequence ('The result is...'). One idea per sentence. No hedging words (often, typically, usually, tend to). Do not restate the same idea in different words. Write for a classroom teacher, not a researcher.",
+    "instructionalMoves": "Write in short, scannable chunks. Use plain conversational language — imagine a teacher reading this quickly between classes. Break steps into separate sentences. Avoid dense paragraphs. No academic or clinical language. Active voice. Each instruction should be one action: 'Show students two worked examples side by side.' not 'Teachers should consider presenting students with two worked examples simultaneously for comparison purposes.'",
+    "successIndicators": "Start each with an action verb. Describe observable student behavior only. 10 words max per indicator.",
+    "overviewBullets": "Each bullet starts with a short bolded action verb phrase (e.g. 'Think', 'Discuss', 'Present'). Follow with 1-2 sentences max. Write for a teacher skimming between classes."
+  },
+  "nextStepOption": {
+    "description": "microcoachv2NextStepOption — fills one selected Wave 2 activity template: the activity (why, before class, how to run it, the template artifact), then its closing discussion, then an accuracy review of that discussion",
+    "model": "gpt-5.4-mini",
+    "reasoningEffort": "medium",
+    "maxDurationMinutes": 15,
+    "maxCompletionTokens": 20000,
+    "maxCompletionTokensNote": "Backstop on every model call, reasoning included. The largest output on record is 8,569 tokens. A response that hits it is regenerated once.",
+    "activitySteps": {
+      "min": 4,
+      "max": 6
+    },
+    "setupSteps": {
+      "min": 2,
+      "max": 3
+    },
+    "examples": {
+      "min": 2,
+      "max": 3
+    },
+    "examplesNote": "Spot the Slip, My Favorite No and Math Detective only. The Dec 3 doc asks for three incorrect worked examples; Drew kept 2-3 (2026-12-04), recorded as a departureNote in activityLibrary.json designGuidance.workedExamples. Enforced as .min/.max on the examples array in activityContent.mjs.",
+    "closingDiscussion": {
+      "model": "gpt-5.4-mini",
+      "reviewModel": "gpt-5.4-mini",
+      "takeawayMaxChars": 350,
+      "questionCount": 3,
+      "minutes": {
+        "min": 2,
+        "max": 5,
+        "note": "Class minutes the activity reserves for the closing discussion. The three questions are alternatives the teacher picks from, so each must fit this time on its own. Added 2026-10-19."
+      },
+      "watchFors": {
+        "min": 1,
+        "max": 3
+      },
+      "note": "Written by its own call from the instructional need and the finished artifact, takeaway first (the doc's need → takeaway → questions + Watch for order), then reviewed by reviewModel against the doc's accuracy and coherence check. The guidance text itself lives in activityLibrary.json designGuidance.",
+      "reviewModelNote": "gpt-5.4-mini since 2026-12-11 (user-approved; OpenAI shut down gpt-5-mini that day, reasoningEffort medium). Before that gpt-5-mini, not the o3-mini the problem validators use: on 2026-10-08 o3-mini passed a discussion answer claiming that multiplying only one side of an equation can preserve equality. Switched with the user's approval."
+    },
+    "designPrinciples": [
+      "Misconception-driven: The activity must directly address the identified cognitive error — not provide generic practice on the standard.",
+      "Connection to student responses: The activity must reference or build on the specific error patterns observed in the class data (e.g. the core misconception, or a 'Favorite No' the teacher could highlight)."
+    ],
+    "pacingGuidance": [
+      "Students take longer than an adult to do the math: reading the problem, working it, and checking it each take real time, so a single task worked in pairs is rarely under 3 minutes.",
+      "Pair or small-group talk needs time to start and to wrap up; a share-out takes about a minute for each student or pair the teacher calls on.",
+      "Every change of grouping or of materials costs time; count it in the step where it happens.",
+      "The examples are alternatives for the teacher to choose from. Plan the time to run one with the class; the others are spares. The optional Repeat step sits outside this time.",
+      "If the plan does not fit, cut content: a shorter task, a shorter share-out. Never shrink an estimate to make the total fit."
+    ],
+    "classroomFeasibility": [
+      "Require minimal setup — activity should be implementable within 30–60 seconds of classroom transition.",
+      "Use simple, familiar instructional routines that early-career teachers can execute without extensive prep.",
+      "Avoid complex classroom logistics: no multiple rounds of regrouping, no complicated grouping structures, no detailed classroom management procedures.",
+      "Focus on instructional moves rather than logistics — describe what the teacher says and does, not how to move furniture."
+    ],
+    "incorrectWorkedExampleRules": [
+      "Each example contains exactly ONE intentional error: the specific misconception step. All other arithmetic and setup must be mathematically correct.",
+      "Trace the incorrect reasoning honestly: after the misconception step, continue computing correctly from that wrong intermediate value.",
+      "Never introduce arithmetic slippage (wrong multiplication, wrong simplification, wrong sign) in steps that are not the misconception itself.",
+      "Self-check each example: imagine a student who understands all the math but makes only this one specific conceptual error. Would they produce exactly this work? If not, fix the surrounding arithmetic.",
+      "The error MUST produce a wrong final answer. After you trace the incorrect path, verify that the final answer differs from the correct answer. If the problem you chose happens to produce the correct answer despite the misconception error, choose a different problem where the same conceptual error leads to a clearly wrong final answer."
+    ],
+    "incorrectWorkedExampleFewShot": [
+      {
+        "misconception": "Student multiplies fractions without flipping the divisor (does not apply keep-change-flip)",
+        "good": {
+          "label": "CORRECT — only the misconception step has an error; all arithmetic from that point is correct",
+          "problem": "3/4 ÷ 2/5",
+          "incorrectWork": "3/4 ÷ 2/5\n= 3/4 × 2/5  ← does not flip 2/5 to 5/2\n= 6/20\n= 3/10"
+        },
+        "bad": {
+          "label": "INCORRECT — introduces unintentional arithmetic error outside the misconception step",
+          "problem": "3/4 ÷ 2/5",
+          "incorrectWork": "3/4 ÷ 2/5\n= 3/4 × 2/5  ← does not flip\n= 6/20\n= 2/5  ✗ wrong simplification; 6/20 = 3/10, not 2/5"
+        }
+      },
+      {
+        "misconception": "Student swaps slope and y-intercept when reading y = mx + b",
+        "good": {
+          "label": "CORRECT — only the swap step is wrong; everything else follows correctly from it",
+          "problem": "Find the slope and y-intercept of y = 3x + 5.",
+          "incorrectWork": "y = 3x + 5\nSlope = 5, y-intercept = 3  ← swaps m and b\nThe line rises 5 for every 1 right, and crosses the y-axis at (0, 3)."
+        },
+        "bad": {
+          "label": "INCORRECT — adds a second unrelated error after the swap",
+          "problem": "Find the slope and y-intercept of y = 3x + 5.",
+          "incorrectWork": "y = 3x + 5\nSlope = 5, y-intercept = 3  ← swaps m and b\nThe line rises 5 for every 2 right  ✗ wrong — slope of 5 means 5 per 1 unit, not per 2"
+        }
+      }
+    ],
+    "strategyTags": [
+      {
+        "name": "Make Structure Visible",
+        "whenToUse": "Structural conceptual misunderstanding — expose the underlying math structure explicitly"
+      },
+      {
+        "name": "Guided Error Analysis",
+        "whenToUse": "Rule confusion — examine and correct a worked example containing the target error"
+      },
+      {
+        "name": "Contrast Correct vs Incorrect",
+        "whenToUse": "Overgeneralization — compare a correct and incorrect example side-by-side"
+      },
+      {
+        "name": "Use Concrete Representation",
+        "whenToUse": "Conceptual gap — use manipulatives or visual models to ground abstract reasoning"
+      },
+      {
+        "name": "Targeted Practice",
+        "whenToUse": "Partial procedural fluency — focused repetition on the specific error pattern"
+      },
+      {
+        "name": "Peer Explanation",
+        "whenToUse": "Solidifying understanding — students articulate reasoning to each other"
+      },
+      {
+        "name": "Whole-Class Reset",
+        "whenToUse": "Whole-class misunderstanding — reteach from a different angle for the full class"
+      }
+    ],
+    "validator": {
+      "model": "gpt-5.4-mini",
+      "modelNote": "gpt-5.4-mini since 2026-12-11 (user-approved; OpenAI shut down gpt-5-mini that day). Before that gpt-5-mini since 2026-11-02 (user-approved): OpenAI retired o3-mini, and every call to it returned 404 'model deprecated', so the Spot the Slip worked-example check fell back and passed its examples through unchecked (v43). Same model as the discussion review.",
+      "systemPrompt": "You are a math accuracy reviewer. Output only valid JSON."
+    },
+    "durationNote": "Teachers have a 10-15 minute window for the activity and its closing discussion. The Dec 3 doc's supported ranges are 10-15 (default), 5-10 and 0-5; the prompt asks for the 10-15 range unless a shorter activity still accomplishes the purpose, and the stored content.durations.classRange is derived from the planned minutes (activityContent.mjs classTimeRange). 15 is the hard ceiling. The fixed 12-minute target (targetDurationMinutes) was removed 2026-12-04. Prep before class is outside that window.",
+    "designPrinciplesNote": "From the Wave 1 prompting notes, which the Dec 3 Activity Templates doc removed. 'Error-first instruction' was dropped 2026-12-04 (Drew): it contradicted Compare the Thinking with two correct strategies and Make Your Case. classroomFeasibility and strategyTags come from the same Wave 1 notes and are kept."
+  }
+}

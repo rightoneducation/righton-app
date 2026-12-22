@@ -16,9 +16,9 @@ import { noScreenSize, ScreenSizeProps } from './LandingStyledComponents';
  */
 
 // Figma centres the form on a 500-wide column (x 720..1220).
-const FORM_COLUMN = 500;
+export const FORM_COLUMN = 500;
 // The role cards sit on their own slightly narrower column (x 770..1170).
-const CARD_COLUMN = 400;
+export const CARD_COLUMN = 400;
 const roleCardHeight = 93;
 const roleCardRadius = 32;
 const roleIconSize = 39;
@@ -213,7 +213,8 @@ export const GoogleButton = styled(Button)(({ theme }) => ({
   gap: theme.sizing.space1 + 2,
   padding: `${theme.sizing.space1 + 2}px ${theme.sizing.space3}px`,
   borderRadius: theme.sizing.space1,
-  backgroundColor: 'transparent',
+  // White rather than transparent: these pages now sit over the pattern band.
+  backgroundColor: theme.palette.designSystem.surface.white,
   border: `${FIELD_BORDER_WIDTH}px solid ${GOOGLE_BLUE}`,
   color: GOOGLE_BLUE,
   ...theme.typography.headingSm,
@@ -272,6 +273,8 @@ export const CodeBox = styled(InputBase, {
 });
 
 export const CodeRow = styled(Box)(({ theme }) => ({
+  // Anchors an optional trailing error icon without shifting the boxes.
+  position: 'relative',
   display: 'flex',
   justifyContent: 'center',
   gap: theme.sizing.space2,
@@ -293,7 +296,7 @@ export const SignUpCta = styled(Button)(({ theme }) => ({
   textTransform: 'none',
   whiteSpace: 'nowrap',
   '&:hover': {
-    backgroundColor: theme.palette.designSystem.surface.atlanticNavy,
+    backgroundColor: theme.palette.designSystem.background.navyBlue,
   },
   '&.Mui-disabled': {
     backgroundColor: theme.palette.designSystem.surface.neutralGray,
@@ -319,7 +322,7 @@ export const SignUpPill = styled(Button)(({ theme }) => ({
   textTransform: 'none',
   whiteSpace: 'nowrap',
   '&:hover': {
-    backgroundColor: theme.palette.designSystem.surface.atlanticNavy,
+    backgroundColor: theme.palette.designSystem.foreground.accentBlue,
   },
 }));
 
@@ -363,24 +366,6 @@ export const PasswordRulesPanel = styled(Box)(({ theme }) => ({
   backgroundColor: theme.palette.designSystem.foreground.accentBlue,
   color: theme.palette.designSystem.surface.white,
   boxSizing: 'border-box',
-}));
-
-// Figma: 160x32 rx 8 in darkBlue — squarer and smaller than the pills, so it
-// gets its own part rather than bending SignUpPill.
-export const ResetButton = styled(Button)(({ theme }) => ({
-  minWidth: 160,
-  minHeight: 32,
-  padding: `0 ${theme.sizing.space3}px`,
-  borderRadius: theme.sizing.space1,
-  backgroundColor: theme.palette.designSystem.surface.darkBlue,
-  color: theme.palette.designSystem.surface.white,
-  ...theme.typography.headingMd,
-  fontWeight: 700,
-  textTransform: 'none',
-  whiteSpace: 'nowrap',
-  '&:hover': {
-    backgroundColor: theme.palette.designSystem.background.navyBlue,
-  },
 }));
 
 // Figma: 600x40, rx 8 — wider than the wizard fields and filled sky blue.

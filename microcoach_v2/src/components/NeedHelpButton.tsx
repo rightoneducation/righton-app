@@ -2,7 +2,10 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { styled } from '@mui/material/styles';
 import Fab from '@mui/material/Fab';
+import Tooltip from '@mui/material/Tooltip';
 import HelpIcon from '@mui/icons-material/Help';
+import OverviewVideoDialog from './OverviewVideoDialog';
+import { helpTooltipSx } from '../lib/styledcomponents/UploadStyledComponents';
 
 const HelpFab = styled(Fab)(({ theme }) => ({
   position: 'fixed',
@@ -21,17 +24,28 @@ const HelpFab = styled(Fab)(({ theme }) => ({
   },
 }));
 
-interface NeedHelpButtonProps {
-  onClick?: () => void;
-}
-
-export default function NeedHelpButton({ onClick }: NeedHelpButtonProps) {
+export default function NeedHelpButton() {
   const { t } = useTranslation();
+  const [isOverviewOpen, setIsOverviewOpen] = React.useState(false);
 
   return (
-    <HelpFab variant="extended" onClick={onClick}>
-      {t('common.needHelp')}
-      <HelpIcon fontSize="small" />
-    </HelpFab>
+    <>
+      {/* Figma HOVER STATE: a bubble above the button, its arrow pointing down. */}
+      <Tooltip
+        title={t('common.needHelpTooltip')}
+        placement="top"
+        arrow
+        slotProps={helpTooltipSx}
+      >
+        <HelpFab variant="extended" onClick={() => setIsOverviewOpen(true)}>
+          {t('common.needHelp')}
+          <HelpIcon fontSize="small" />
+        </HelpFab>
+      </Tooltip>
+      <OverviewVideoDialog
+        open={isOverviewOpen}
+        onClose={() => setIsOverviewOpen(false)}
+      />
+    </>
   );
 }

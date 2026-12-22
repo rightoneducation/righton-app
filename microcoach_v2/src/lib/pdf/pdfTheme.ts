@@ -49,17 +49,22 @@ export const pdfColors = {
   grey: designSystemColors.foreground.wildSand,
   neutralGrey: designSystemColors.surface.neutralGray,
   accent: designSystemColors.foreground.accentBlue,
+  brightBlue: designSystemColors.foreground.brightBlue,
   needsSupport: designSystemColors.status.needsSupport,
   understood: designSystemColors.status.understood,
   prerequisite: designSystemColors.status.prerequisite,
   errorFill: designSystemColors.status.errorTint,
   errorStroke: designSystemColors.status.errorStroke,
   errorIcon: designSystemColors.status.errorIcon,
+  favoriteNoTag: designSystemColors.status.favoriteNoTag,
   successTint: designSystemColors.status.successTint,
+  success: designSystemColors.status.success,
   slateGrey: designSystemColors.foreground.slateGrey,
   periwinkle: designSystemColors.foreground.periwinkle,
   successFill: designSystemColors.status.lightGreen,
   muted: designSystemColors.surface.ashyGray,
+  // The on-screen boxes' and dividers' hairline (theme.borders.subtle).
+  hairline: designSystemColors.foreground.greyAccent,
 };
 
 export const pdfStyles = StyleSheet.create({
@@ -146,14 +151,18 @@ export const pdfStyles = StyleSheet.create({
   badge: {
     width: 18,
     height: 18,
+    flexShrink: 0,
     borderRadius: 9,
     backgroundColor: pdfColors.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
     color: pdfColors.offWhite,
     fontFamily: 'Poppins',
     fontSize: 9,
     fontWeight: 600,
     textAlign: 'center',
-    paddingTop: 4,
   },
   pill: {
     borderRadius: 8,
