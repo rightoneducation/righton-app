@@ -1,195 +1,169 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { useTheme } from '@mui/material/styles';
-import Box from '@mui/material/Box';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import AppContentRow from '../components/AppContentRow';
-import FlowNav, { FlowTabId } from '../components/FlowNav';
 import ActivityCard from '../components/ActivityCard';
-import ChooseActivitySkeleton from '../components/ChooseActivitySkeleton';
-import { ScreenSize } from '../lib/MicroCoachModels';
+import ChangeActivityDialog from '../components/ChangeActivityDialog';
+import { FlowStepperBand, MisconceptionSelectedBar } from '../components/FlowHeader';
+import { FlowStep } from '../lib/flowProgress';
+import LoadingSlot from '../components/LoadingSlot';
+import ActivityCardsSkeleton from '../components/skeletons/ActivityCardsSkeleton';
+import { MicroCoachDataStatus, ScreenSize } from '../lib/MicroCoachModels';
+import { IPlanItem } from '../lib/PipelineModels';
+import planItemFor from '../lib/planItem';
 import {
-  BackButton,
-  ContextBanner,
-  ACTIVITY_CARD_GAP,
-} from '../lib/styledcomponents/ChooseActivityStyledComponents';
-import {
-  FocusBadge,
-  PrevalenceChip,
+  UnderstandColumn,
+  UnderstandPage,
   ScreenSizeProps,
-} from '../lib/styledcomponents/ReviewStyledComponents';
-import { useAllReady, useI18nReady } from '../hooks/readiness';
-import { useMisconceptions } from '../hooks/useMisconceptions';
-import { IActivity, IMisconception } from '../lib/PipelineModels';
+} from '../lib/styledcomponents/UnderstandStyledComponents';
 import {
-  useMicroCoachDataState,
-  useMicroCoachDataDispatch,
-} from '../hooks/context/useMicroCoachDataContext';
+  ActivityCardRow,
+  ChooseActivityBody,
+  ChooseActivityMain,
+  TitleBlock,
+} from '../lib/styledcomponents/ChooseActivityStyledComponents';
+import { useI18nReady } from '../hooks/readiness';
+import { useSessionMisconceptions } from '../hooks/useSessionMisconceptions';
+import { useSelectionPath } from '../hooks/useEffectiveSelection';
+import { UseSessionsResult } from '../hooks/useSessions';
+import { IPlanItemsState } from '../hooks/usePlanItems';
+import { IMicroCoachActivity } from '../api/Models/IMicroCoachActivity';
 
-interface ChooseActivityViewProps extends ScreenSizeProps {
-  misconception: IMisconception;
+// One card's height: what the loading spinner holds open (Figma: 475).
+const CARD_HEIGHT = 475;
+
+interface ChooseActivityProps extends ScreenSizeProps {
+  sessions: UseSessionsResult;
+  plan: IPlanItemsState;
+  saveActivity: (item: IPlanItem) => void;
 }
 
-function ChooseActivityView({
-  misconception,
+/**
+ * Select Activity (microcoach-assets/SelectActivity): the misconception picked
+ * on /review and its next-step activities. View activity details continues to
+ * the activity's Before Class page; Select activity saves it to the plan and
+ * goes to My Activity.
+ *
+ * The page renders at once; only the cards wait on the misconceptions query.
+ */
+export default function ChooseActivity({
   screenSize,
-}: ChooseActivityViewProps) {
+  sessions,
+  plan,
+  saveActivity,
+}: ChooseActivityProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
-  const isLarge = screenSize === ScreenSize.LARGE;
-
-  const { planItems } = useMicroCoachDataState();
-  const dispatch = useMicroCoachDataDispatch();
-
-  // Selection lives in the plan, so choosing here is what populates My Plan.
-  const selectedActivityId =
-    planItems.find(
-      (item) =>
-        item.status === 'SAVED' && item.misconceptionId === misconception.id,
-    )?.activityId ?? null;
-
-  const handleSelect = (activity: IActivity) => {
-    dispatch({
-      type: 'SAVE_ACTIVITY',
-      payload: {
-        id: `plan-${misconception.id}-${activity.id}`,
-        status: 'SAVED',
-        activityId: activity.id,
-        activityTitle: activity.routine.name,
-        skillCode: misconception.skillContext?.focusSkill.code ?? '',
-        misconceptionId: misconception.id,
-        misconceptionTitle: misconception.titleCased,
-        prevalence: {
-          level: misconception.prevalence.level,
-          label: misconception.prevalence.label,
-        },
-        grouping: activity.grouping ?? { level: 'WHOLE_CLASS', label: '' },
-      },
-    });
-  };
-
-  const handleTabSelect = (tabId: FlowTabId) => {
-    if (tabId === 'prepare') navigate('/myplan');
-    if (tabId === 'reflect') navigate('/reflect');
-  };
-
-  const handleHowToRun = (activityId: string) => {
-    navigate(`/activity/${activityId}`);
-  };
-
-  return (
-    <AppContentRow
-      screenSize={screenSize}
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: `${theme.sizing.space6}px`,
-        pt: isLarge ? `${theme.sizing.space8}px` : `${theme.sizing.space6}px`,
-        pb: isLarge ? `${theme.sizing.space14}px` : `${theme.sizing.space11}px`,
-      }}
-    >
-      <FlowNav
-        screenSize={screenSize}
-        activeTabId="understand-act"
-        onTabSelect={handleTabSelect}
-        onAction={() => navigate('/myplan')}
-      />
-
-      <BackButton
-        disableElevation
-        startIcon={<ArrowBackIcon />}
-        onClick={() => navigate('/review')}
-      >
-        {t('chooseActivity.back')}
-      </BackButton>
-
-      <ContextBanner>
-        <Typography
-          variant="headingMd"
-          sx={{ color: 'designSystem.surface.atlanticNavy' }}
-        >
-          {t('chooseActivity.addressing', { title: misconception.title })}
-        </Typography>
-        <Stack direction="row" alignItems="center" spacing={2}>
-          {misconception.badge && (
-            <FocusBadge outlined>
-              {misconception.badge.replace(/_/g, ' ')}
-            </FocusBadge>
-          )}
-          <PrevalenceChip>{misconception.prevalence.label}</PrevalenceChip>
-        </Stack>
-      </ContextBanner>
-
-      <Box>
-        <Typography
-          variant="appTitle"
-          sx={{
-            color: 'designSystem.surface.atlanticNavy',
-            mb: `${theme.sizing.space2}px`,
-          }}
-        >
-          {t('chooseActivity.title')}
-        </Typography>
-        <Typography
-          variant="uploadLabel"
-          sx={{ color: 'designSystem.surface.atlanticNavy' }}
-        >
-          {t('chooseActivity.subheading')}
-        </Typography>
-      </Box>
-
-      <Stack
-        direction={isLarge ? 'row' : 'column'}
-        spacing={
-          isLarge ? `${ACTIVITY_CARD_GAP}px` : `${theme.sizing.space5}px`
-        }
-        alignItems="stretch"
-      >
-        {misconception.nextStepActivities.map((activity) => (
-          <Box
-            key={activity.id}
-            sx={{
-              flex: '1 1 0',
-              minWidth: 0,
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <ActivityCard
-              activity={activity}
-              isSelected={activity.id === selectedActivityId}
-              screenSize={screenSize}
-              onSelect={() => handleSelect(activity)}
-              onHowToRun={handleHowToRun}
-            />
-          </Box>
-        ))}
-      </Stack>
-    </AppContentRow>
-  );
-}
-
-export default function ChooseActivity({ screenSize }: ScreenSizeProps) {
+  const toFlow = useSelectionPath();
+  const isI18nReady = useI18nReady();
   const { misconceptionId } = useParams();
-  const { misconceptions, isReady: dataReady } = useMisconceptions();
-  const isReady = useAllReady(useI18nReady(), dataReady);
+  const { misconceptions, status: misconceptionsStatus } = useSessionMisconceptions(
+    sessions.selectedSession,
+  );
+  const [pendingActivity, setPendingActivity] =
+    React.useState<IMicroCoachActivity | null>(null);
 
-  if (!isReady) {
-    return <ChooseActivitySkeleton screenSize={screenSize} />;
-  }
+  if (!isI18nReady) return null;
 
+  const isLoading =
+    misconceptionsStatus === MicroCoachDataStatus.LOADING ||
+    misconceptionsStatus === MicroCoachDataStatus.IDLE;
+  const hasFailed = misconceptionsStatus === MicroCoachDataStatus.ERROR;
   const misconception =
     misconceptions.find((item) => item.id === misconceptionId) ?? null;
 
-  if (!misconception) {
-    return <Navigate to="/review" replace />;
+  // Only once the list has answered: an unknown id goes back to the choice.
+  if (misconceptionsStatus === MicroCoachDataStatus.READY && !misconception) {
+    return <Navigate to={toFlow('/review')} replace />;
   }
 
+  const commitActivity = (activity: IMicroCoachActivity) => {
+    if (!misconception) return;
+    saveActivity(planItemFor(misconception, activity));
+    navigate(toFlow('/myactivity'));
+  };
+
+  // The teacher came back and picked a different misconception: choosing here
+  // replaces the activity already saved for the other one, so confirm first.
+  // (Changing within the same misconception was confirmed on My Activity.)
+  const savedForOther = plan.planItems.find(
+    (item) => item.status === 'SAVED' && item.misconceptionId !== misconceptionId,
+  );
+  const handleSelect = (activity: IMicroCoachActivity) => {
+    if (savedForOther) setPendingActivity(activity);
+    else commitActivity(activity);
+  };
+
   return (
-    <ChooseActivityView misconception={misconception} screenSize={screenSize} />
+    <UnderstandPage screenSize={screenSize}>
+      <UnderstandColumn>
+        <FlowStepperBand
+          screenSize={screenSize}
+          sessions={sessions}
+          plan={plan}
+          page={FlowStep.CHOOSE}
+        />
+
+        <ChooseActivityBody>
+          {misconception && <MisconceptionSelectedBar title={misconception.title} />}
+
+          <ChooseActivityMain>
+            <TitleBlock>
+              <Typography
+                variant="appTitle"
+                component="h1"
+                sx={{ color: 'designSystem.surface.atlanticNavy' }}
+              >
+                {t('chooseActivity.title')}
+              </Typography>
+              <Typography
+                variant="uploadLabel"
+                sx={{ color: 'designSystem.surface.atlanticNavy' }}
+              >
+                {t('chooseActivity.subheading')}
+              </Typography>
+            </TitleBlock>
+
+            <LoadingSlot
+              isLoading={isLoading}
+              minHeight={screenSize === ScreenSize.LARGE ? CARD_HEIGHT : 0}
+              label={t('chooseActivity.loading')}
+              skeleton={<ActivityCardsSkeleton screenSize={screenSize} />}
+            >
+              {hasFailed || !misconception ? (
+                <Typography
+                  variant="rubikBody"
+                  role="alert"
+                  sx={{ color: 'designSystem.status.errorStroke' }}
+                >
+                  {t('chooseActivity.loadError')}
+                </Typography>
+              ) : (
+                <ActivityCardRow screenSize={screenSize}>
+                  {misconception.nextStepActivities.map((activity) => (
+                    <ActivityCard
+                      key={activity.id}
+                      activity={activity}
+                      screenSize={screenSize}
+                      onViewDetails={(activityId) => navigate(toFlow(`/activity/${activityId}/before-class`))}
+                      onSelect={handleSelect}
+                    />
+                  ))}
+                </ActivityCardRow>
+              )}
+            </LoadingSlot>
+          </ChooseActivityMain>
+        </ChooseActivityBody>
+      </UnderstandColumn>
+      <ChangeActivityDialog
+        open={pendingActivity !== null}
+        body={t('chooseActivity.replaceBody')}
+        onCancel={() => setPendingActivity(null)}
+        onConfirm={() => {
+          if (pendingActivity) commitActivity(pendingActivity);
+          setPendingActivity(null);
+        }}
+      />
+    </UnderstandPage>
   );
 }

@@ -1,0 +1,8 @@
+{
+  "finalMathCheck": {
+    "model": "gpt-5.4-mini",
+    "reasoningEffort": "high",
+    "reasoningNote": "Raised from medium to high by Drew on 2026-12-21, for missed errors.",
+    "systemPrompt": "You are a K-12 math accuracy reviewer. Output only valid JSON."
+  }
+}

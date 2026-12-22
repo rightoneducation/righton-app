@@ -1,248 +1,103 @@
 import React from 'react';
-import { Svg, Line, Circle, Rect, Text } from '@react-pdf/renderer';
-import { IRepresentation } from '../PipelineModels';
-import buildGraphGeometry, { GRAPH_BOX } from '../graphGeometry';
+import { Svg, Line, Rect, Text } from '@react-pdf/renderer';
+import parseLinear, { LinearRelation } from '../linearRelations';
+import { buildSystemGeometry } from '../graphGeometry';
+import mathText from '../mathText';
 import { pdfColors } from './pdfTheme';
 
 /**
- * The PDF twin of RepresentationGraph.
+ * The graph a Make Your Case activity works from, printed so the teacher need
+ * not draw it: each boundary line, dashed for < and >, solid otherwise, and no
+ * shading — which region is the solution stays for the class to decide.
  *
- * Same figure, same numbers — both call buildGraphGeometry — but drawn with
- * @react-pdf's SVG primitives, which are a separate element set from the DOM's.
- *
- * One difference is forced: @react-pdf has no `paint-order`, so the halo that
- * keeps an in-plot label readable on screen is drawn here as a white rectangle
- * behind the text instead.
+ * Restored from the prototype's GraphFigure (deleted in 303a28b84), which drew
+ * one line from slope and intercept; this one draws a system from its LaTeX.
+ * If any expression can't be read for certain, it draws nothing at all.
  */
 
-const FIGURE_WIDTH = 210;
+const LABEL_SIZE = 8;
+const LINE_COLORS = [pdfColors.accent, pdfColors.prerequisite, pdfColors.success];
 
-interface Props {
-  item: IRepresentation;
-}
-
-/** Stands in for the screen's paint-order halo. */
+/** @react-pdf has no paint-order, so a label's halo is a white box behind it. */
 function HaloText({
   x,
   y,
-  width,
   children,
   fill,
-  anchor,
+  anchor = 'start',
 }: {
   x: number;
   y: number;
-  width: number;
   children: string;
   fill: string;
-  anchor?: 'start' | 'middle' | 'end';
+  anchor?: 'start' | 'end';
 }) {
-  let boxX = x - 2;
-  if (anchor === 'middle') boxX = x - width / 2 - 2;
-  if (anchor === 'end') boxX = x - width - 2;
-
+  const width = children.length * LABEL_SIZE * 0.52;
+  const boxX = anchor === 'end' ? x - width - 2 : x - 2;
   return (
     <>
-      <Rect
-        x={boxX}
-        y={y - 8}
-        width={width + 4}
-        height={11}
-        fill={pdfColors.white}
-      />
-      <Text
-        x={x}
-        y={y}
-        style={{ fontSize: 8, fill }}
-        textAnchor={anchor ?? 'start'}
-      >
+      <Rect x={boxX} y={y - LABEL_SIZE} width={width + 4} height={LABEL_SIZE + 3} fill={pdfColors.white} />
+      <Text x={x} y={y} textAnchor={anchor} style={{ fontFamily: 'Rubik', fontSize: LABEL_SIZE, fill }}>
         {children}
       </Text>
     </>
   );
 }
 
-export default function GraphFigure({ item }: Props) {
-  const geometry = buildGraphGeometry(item);
+export default function GraphFigure({ expressions, size = 230 }: { expressions: string[]; size?: number }) {
+  const relations = expressions.map(parseLinear);
+  if (relations.length === 0 || relations.some((r) => r === null)) return null;
+  const geometry = buildSystemGeometry(relations as LinearRelation[], size);
   if (!geometry) return null;
-
-  const {
-    viewWidth,
-    viewHeight,
-    left,
-    right,
-    top,
-    bottom,
-    toX,
-    toY,
-    ticksX,
-    ticksY,
-    segment,
-    points,
-    riseRun,
-  } = geometry;
-  const { slopeAnnotation } = item;
-  const height = (viewHeight / viewWidth) * FIGURE_WIDTH;
+  const { left, right, top, bottom, toX, toY, ticks, labelledTicks, lines } = geometry;
 
   return (
-    <Svg
-      width={FIGURE_WIDTH}
-      height={height}
-      viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-    >
-      {ticksX.map((v) => (
-        <Line
-          key={`gx-${v}`}
-          x1={toX(v)}
-          y1={top}
-          x2={toX(v)}
-          y2={bottom}
-          strokeWidth={0.5}
-          stroke={pdfColors.neutralGrey}
-        />
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {ticks.map((v) => (
+        <Line key={`gx${v}`} x1={toX(v)} y1={top} x2={toX(v)} y2={bottom} strokeWidth={0.4} stroke={pdfColors.neutralGrey} />
       ))}
-      {ticksY.map((v) => (
-        <Line
-          key={`gy-${v}`}
-          x1={left}
-          y1={toY(v)}
-          x2={right}
-          y2={toY(v)}
-          strokeWidth={0.5}
-          stroke={pdfColors.neutralGrey}
-        />
+      {ticks.map((v) => (
+        <Line key={`gy${v}`} x1={left} y1={toY(v)} x2={right} y2={toY(v)} strokeWidth={0.4} stroke={pdfColors.neutralGrey} />
       ))}
-
-      {ticksX
-        .filter((v) => v !== 0)
-        .map((v) => (
-          <Text
-            key={`tx-${v}`}
-            x={toX(v)}
-            y={bottom + 12}
-            style={{ fontSize: 8, fill: pdfColors.muted }}
-            textAnchor="middle"
-          >
-            {String(v)}
-          </Text>
-        ))}
-      {ticksY
-        .filter((v) => v !== 0)
-        .map((v) => (
-          <Text
-            key={`ty-${v}`}
-            x={left - 6}
-            y={toY(v) + 3}
-            style={{ fontSize: 8, fill: pdfColors.muted }}
-            textAnchor="end"
-          >
-            {String(v)}
-          </Text>
-        ))}
-
-      <Line
-        x1={left}
-        y1={toY(0)}
-        x2={right}
-        y2={toY(0)}
-        strokeWidth={1}
-        stroke={pdfColors.navy}
-      />
-      <Line
-        x1={toX(0)}
-        y1={top}
-        x2={toX(0)}
-        y2={bottom}
-        strokeWidth={1}
-        stroke={pdfColors.navy}
-      />
-
-      {riseRun && (
-        <>
-          <Line
-            x1={toX(riseRun.from.x)}
-            y1={toY(riseRun.from.y)}
-            x2={toX(riseRun.from.x)}
-            y2={toY(riseRun.to.y)}
-            strokeWidth={0.75}
-            strokeDasharray="3 2"
-            stroke={pdfColors.prerequisite}
-          />
-          <Line
-            x1={toX(riseRun.from.x)}
-            y1={toY(riseRun.to.y)}
-            x2={toX(riseRun.to.x)}
-            y2={toY(riseRun.to.y)}
-            strokeWidth={0.75}
-            strokeDasharray="3 2"
-            stroke={pdfColors.prerequisite}
-          />
-        </>
-      )}
-
-      <Line
-        x1={toX(segment[0].x)}
-        y1={toY(segment[0].y)}
-        x2={toX(segment[1].x)}
-        y2={toY(segment[1].y)}
-        strokeWidth={2}
-        stroke={pdfColors.accent}
-      />
-
-      {points.map((point) => (
-        <Circle
-          key={point.label}
-          cx={toX(point.x)}
-          cy={toY(point.y)}
-          r={3}
-          fill={pdfColors.accent}
-        />
-      ))}
-      {points.map((point) => (
-        <HaloText
-          key={`label-${point.label}`}
-          x={toX(point.x) + 6}
-          y={toY(point.y) - 6}
-          width={point.label.length * 4.5}
-          fill={pdfColors.accent}
-        >
-          {point.label}
-        </HaloText>
-      ))}
-
-      {/* Last, so nothing paints over them — matching the screen. */}
-      {riseRun && slopeAnnotation && (
-        <>
-          <HaloText
-            x={toX(riseRun.from.x) + 4}
-            y={(toY(riseRun.from.y) + toY(riseRun.to.y)) / 2}
-            width={slopeAnnotation.riseLabel.length * 4.5}
-            fill={pdfColors.prerequisite}
-          >
-            {slopeAnnotation.riseLabel}
-          </HaloText>
-          <HaloText
-            x={(toX(riseRun.from.x) + toX(riseRun.to.x)) / 2}
-            y={toY(riseRun.to.y) - 4}
-            width={slopeAnnotation.runLabel.length * 4.5}
-            anchor="middle"
-            fill={pdfColors.prerequisite}
-          >
-            {slopeAnnotation.runLabel}
-          </HaloText>
-        </>
-      )}
-
-      {item.lineLabel && (
-        <Text
-          x={viewWidth / 2}
-          y={GRAPH_BOX.labelBand - 6}
-          style={{ fontSize: 10, fill: pdfColors.accent }}
-          textAnchor="middle"
-        >
-          {item.lineLabel}
+      <Line x1={left} y1={toY(0)} x2={right} y2={toY(0)} strokeWidth={1} stroke={pdfColors.navy} />
+      <Line x1={toX(0)} y1={top} x2={toX(0)} y2={bottom} strokeWidth={1} stroke={pdfColors.navy} />
+      {labelledTicks.map((v) => (
+        <Text key={`tx${v}`} x={toX(v)} y={toY(0) + 9} textAnchor="middle" style={{ fontFamily: 'Rubik', fontSize: 6.5, fill: pdfColors.muted }}>
+          {String(v)}
         </Text>
-      )}
+      ))}
+      {labelledTicks.map((v) => (
+        <Text key={`ty${v}`} x={toX(0) - 3} y={toY(v) + 2.5} textAnchor="end" style={{ fontFamily: 'Rubik', fontSize: 6.5, fill: pdfColors.muted }}>
+          {String(v)}
+        </Text>
+      ))}
+      <Text x={right + 4} y={toY(0) + 2.5} style={{ fontFamily: 'Rubik', fontSize: 8, fill: pdfColors.navy }}>x</Text>
+      <Text x={toX(0)} y={top - 5} textAnchor="middle" style={{ fontFamily: 'Rubik', fontSize: 8, fill: pdfColors.navy }}>y</Text>
+
+      {lines.map((line, i) => (
+        <Line
+          key={line.label}
+          x1={toX(line.from.x)}
+          y1={toY(line.from.y)}
+          x2={toX(line.to.x)}
+          y2={toY(line.to.y)}
+          strokeWidth={1.6}
+          stroke={LINE_COLORS[i % LINE_COLORS.length]}
+          {...(line.dashed ? { strokeDasharray: '5 3' } : {})}
+        />
+      ))}
+      {/* Labels last, so no line paints over them. Each sits just inside the
+          line's right-hand end, stacked when two ends are close. */}
+      {lines.map((line, i) => {
+        const end = line.from.x > line.to.x || (line.from.x === line.to.x && line.from.y > line.to.y) ? line.from : line.to;
+        const x = Math.min(toX(end.x), right) - 3;
+        const y = Math.min(Math.max(toY(end.y) + (end.y >= 0 ? 10 : -4) + i * 2, top + 9), bottom - 3);
+        return (
+          <HaloText key={`l${line.label}`} x={x} y={y} anchor="end" fill={LINE_COLORS[i % LINE_COLORS.length]}>
+            {mathText(`$${line.label}$`)}
+          </HaloText>
+        );
+      })}
     </Svg>
   );
 }

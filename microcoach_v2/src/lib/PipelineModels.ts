@@ -1,3 +1,9 @@
+import type { IMicroCoachMisconception } from '../api/Models/IMicroCoachMisconception';
+import type {
+  IMicroCoachReflectionQuestionResult,
+  IMicroCoachReflectionStudentResult,
+} from '../api/Models/IMicroCoachSession';
+
 export type PrevalenceLevel = 'FEW' | 'SOME' | 'MOST';
 
 export type DetailStatus =
@@ -47,8 +53,12 @@ export interface IStudentWork {
 
 export interface ISkill {
   code: string;
+  // Short teacher-facing name; older rows carry null, so the UI falls back to the code.
   name: string | null;
   description: string;
+  // Plain-language CCSS domain ("Expressions and Equations"); absent on older rows,
+  // where the client derives it from the code (lib/ccssDomains).
+  domainName?: string | null;
 }
 
 export interface ISkillGroup {
@@ -59,7 +69,7 @@ export interface ISkillGroup {
 export interface ISkillContext {
   tabLabel: string;
   sectionTitle: string;
-  focusSkill: ISkill & { groupLabel: string };
+  focusSkill: ISkill & { groupLabel: string; learningComponents?: string[] };
   prerequisiteGaps: ISkillGroup;
   upcomingSkills: ISkillGroup;
 }
@@ -80,8 +90,8 @@ export type ActivityType =
   | 'INCORRECT_WORKED_EXAMPLES'
   | 'FAVORITE_NO'
   | 'COMPARE_THE_THINKING'
-  | 'MULTIPLE_REPRESENTATIONS'
-  | 'MATH_HOSPITAL';
+  | 'MATH_DETECTIVE'
+  | 'MAKE_YOUR_CASE';
 
 export type WorkStatus = 'CORRECT' | 'INCORRECT' | 'NEUTRAL';
 
@@ -210,8 +220,8 @@ export interface IRepresentationsContent {
   teachingNotes: { order: number; title: string; body: string }[];
 }
 
-export interface IMathHospitalContent {
-  type: 'MATH_HOSPITAL';
+export interface IMathDetectiveContent {
+  type: 'MATH_DETECTIVE';
   title: string;
   problem: string;
   problemChecklist: string;
@@ -226,12 +236,48 @@ export interface IMathHospitalContent {
   footnote: string;
 }
 
+/**
+ * Make Your Case — students take a position on a mathematical claim, argue it with
+ * evidence, then revisit the claim. Shaped to the template's classroomFlow in
+ * activityLibrary.json: present the claim, initial vote, make your case, revisit,
+ * name the takeaway.
+ *
+ * `positions` and `resolution` are teacher-only, the same split the compare
+ * template makes with `verdict`/`annotation` — the template's `views.student`
+ * says to present the claim without revealing the resolution or which argument
+ * is strongest.
+ */
+export interface IMakeYourCasePosition {
+  label: string;
+  /** Which side of the claim this argument takes. */
+  stance: string;
+  argument: string;
+  isStrongest: boolean;
+}
+
+export interface IMakeYourCaseContent {
+  type: 'MAKE_YOUR_CASE';
+  title: string;
+  subtitle: string;
+  supportsViewToggle: boolean;
+  claim: { label: string; text: string };
+  /** Students commit before arguing, so the revisit step has something to move. */
+  initialVote: { label: string; options: string[] };
+  evidence: { label: string; prompts: string[] };
+  /** Teacher view only. */
+  positions: IMakeYourCasePosition[];
+  /** Teacher view only — the mathematical resolution of the claim. */
+  resolution: { label: string; text: string };
+  keyTakeaway: { label: string; text: string };
+}
+
 export type IActivityContent =
   | IWorkedExamplesContent
   | IFavoriteNoContent
   | ICompareContent
   | IRepresentationsContent
-  | IMathHospitalContent;
+  | IMathDetectiveContent
+  | IMakeYourCaseContent;
 
 export interface IPhaseStep {
   order: number;
@@ -260,23 +306,6 @@ export interface IActivityPhases {
   discussion: { title: string; questions: IPhaseStep[] } | null;
 }
 
-export interface IActivity {
-  activityType: ActivityType;
-  id: string;
-  misconceptionId: string;
-  title: string | null;
-  isSelected: boolean;
-  selectLabel: string;
-  detailStatus: DetailStatus;
-  routine: IRoutine;
-  durationLabel: string | null;
-  grouping: IGrouping | null;
-  targets: string | null;
-  instructionalMove: string | null;
-  strategyTag: string | null;
-  phases: IActivityPhases | null;
-}
-
 export type PlanStatus = 'SAVED' | 'COMPLETED';
 
 export interface IPlanItem {
@@ -289,23 +318,6 @@ export interface IPlanItem {
   misconceptionTitle: string;
   prevalence: { level: string; label: string };
   grouping: IGrouping;
-}
-
-export interface IMisconception {
-  id: string;
-  rank: number;
-  badge: string | null;
-  isRecommendedFocus: boolean;
-  title: string;
-  titleCased: string;
-  shortLabel: string;
-  description: string;
-  consequence: string;
-  prevalence: IPrevalence;
-  detailStatus: DetailStatus;
-  nextStepActivities: IActivity[];
-  studentWork: IStudentWork | null;
-  skillContext: ISkillContext | null;
 }
 
 export interface ISessionTeacher {
@@ -328,6 +340,9 @@ export interface IFlowStep {
   order: number;
   label: string;
   state: 'COMPLETE' | 'CURRENT' | 'UPCOMING';
+  /** Where the step links to, when it is clickable. */
+  path?: string;
+  isClickable?: boolean;
 }
 
 export interface ISidebarItem {
@@ -351,12 +366,20 @@ export interface ISession {
 export interface IImplementedActivity {
   id: string;
   title: string;
+  // Picks the template's Reflect subtitle; null when the activity is gone.
+  activityType: ActivityType | null;
+  subtitle: string;
+  description: string;
   skillCode: string;
   misconceptionTitle: string;
-  /** Percentages the frame states outright; nothing here is derived. */
-  masteryBefore: number;
-  masteryAfter: number;
-  studentsImproved: number;
+  questionCount: number;
+  averagePercentCorrectBefore: number;
+  averagePercentCorrectAfter: number;
+  averageQuestionsCorrectBefore: number;
+  averageQuestionsCorrectAfter: number;
+  improvedStudentCount: number;
+  studentResults: IMicroCoachReflectionStudentResult[];
+  questionResults: IMicroCoachReflectionQuestionResult[];
 }
 
 export interface IReflect {
@@ -365,6 +388,6 @@ export interface IReflect {
 
 export interface IPipelineOutput {
   session: ISession;
-  misconceptions: IMisconception[];
+  misconceptions: IMicroCoachMisconception[];
   reflect: IReflect;
 }

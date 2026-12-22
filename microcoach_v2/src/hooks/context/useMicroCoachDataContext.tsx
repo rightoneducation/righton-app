@@ -1,8 +1,29 @@
 import { useContext } from 'react';
 import {
-  MicroCoachDataStateContext,
   MicroCoachDataDispatchContext,
+  MicroCoachDataStateContext,
 } from '../../lib/context/MicroCoachDataContext';
 
-export const useMicroCoachDataState = () => useContext(MicroCoachDataStateContext);
-export const useMicroCoachDataDispatch = () => useContext(MicroCoachDataDispatchContext);
+export const useMicroCoachDataState = () => {
+  const context = useContext(MicroCoachDataStateContext);
+
+  if (!context) {
+    throw new Error(
+      'useMicroCoachDataState must be used within a MicroCoachDataProvider',
+    );
+  }
+
+  return context;
+};
+
+export const useMicroCoachDataDispatch = () => {
+  const context = useContext(MicroCoachDataDispatchContext);
+
+  if (!context) {
+    throw new Error(
+      'useMicroCoachDataDispatch must be used within a MicroCoachDataProvider',
+    );
+  }
+
+  return context;
+};

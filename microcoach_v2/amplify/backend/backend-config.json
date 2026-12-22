@@ -12,7 +12,16 @@
       ],
       "output": {
         "authConfig": {
-          "additionalAuthenticationProviders": [],
+          "additionalAuthenticationProviders": [
+            {
+              "apiKeyConfig": {
+                "apiKeyExpirationDate": "2026-10-10T00:58:14.806Z",
+                "apiKeyExpirationDays": 30,
+                "description": "pipe"
+              },
+              "authenticationType": "API_KEY"
+            }
+          ],
           "defaultAuthentication": {
             "authenticationType": "AMAZON_COGNITO_USER_POOLS",
             "userPoolConfig": {
@@ -36,6 +45,15 @@
           ],
           "category": "function",
           "resourceName": "microcoachv2bb9ce5a2PostAuthentication",
+          "triggerProvider": "Cognito"
+        },
+        {
+          "attributes": [
+            "Arn",
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2bb9ce5a2PreSignup",
           "triggerProvider": "Cognito"
         }
       ],
@@ -70,7 +88,8 @@
           "attributes": [
             "UserPoolId",
             "AppClientIDWeb",
-            "AppClientID"
+            "AppClientID",
+            "IdentityPoolId"
           ],
           "category": "auth",
           "resourceName": "microcoachv2bb9ce5a2"
@@ -80,14 +99,611 @@
       "service": "Cognito-UserPool-Groups"
     }
   },
+  "custom": {
+    "microcoachv2GeneratePipeline": {
+      "dependsOn": [
+        {
+          "attributes": [
+            "Name",
+            "Arn",
+            "Region",
+            "LambdaExecutionRole",
+            "LambdaExecutionRoleArn"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2UploadGenerate"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "customCloudformation"
+    },
+    "microcoachv2MathCheckPipeline": {
+      "dependsOn": [
+        {
+          "attributes": [
+            "Name",
+            "Arn",
+            "Region",
+            "LambdaExecutionRole",
+            "LambdaExecutionRoleArn"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2FinalMathCheck"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "customCloudformation"
+    }
+  },
   "function": {
+    "microcoachv2EmailTeacher": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput"
+          ],
+          "category": "api",
+          "resourceName": "microcoachv2"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2FinalMathCheck": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput"
+          ],
+          "category": "api",
+          "resourceName": "microcoachv2"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2FinalMathCorrect": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput"
+          ],
+          "category": "api",
+          "resourceName": "microcoachv2"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2GetLearningScience": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2IngestPPQ": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2InitialEvaluator": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2LLMGenInstrNeed": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2LLMGenMisconception": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2LLMSelectTemplate": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2LLMVerify": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2NextStepOption": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2RegenEvaluator": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2RosterSchool": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput"
+          ],
+          "category": "api",
+          "resourceName": "microcoachv2"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2ScoresCalc": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2TeacherUpload": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "BucketName"
+          ],
+          "category": "storage",
+          "resourceName": "microcoachuploads"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2TeacherUploadGen": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2UploadDispatch": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput",
+            "GraphQLAPIEndpointOutput"
+          ],
+          "category": "api",
+          "resourceName": "microcoachv2"
+        },
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2UploadIngest"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2UploadGenerate": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2GetLearningScience"
+        },
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2LLMGenInstrNeed"
+        },
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2LLMGenMisconception"
+        },
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2LLMSelectTemplate"
+        },
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2NextStepOption"
+        },
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2ScoresCalc"
+        },
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2EmailTeacher"
+        },
+        {
+          "attributes": [
+            "BucketName"
+          ],
+          "category": "storage",
+          "resourceName": "microcoachuploads"
+        },
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput"
+          ],
+          "category": "api",
+          "resourceName": "microcoachv2"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2UploadIngest": {
+      "build": true,
+      "dependsOn": [
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2UploadGenerate"
+        },
+        {
+          "attributes": [
+            "Name"
+          ],
+          "category": "function",
+          "resourceName": "microcoachv2EmailTeacher"
+        },
+        {
+          "attributes": [
+            "BucketName"
+          ],
+          "category": "storage",
+          "resourceName": "microcoachuploads"
+        },
+        {
+          "attributes": [
+            "GraphQLAPIIdOutput"
+          ],
+          "category": "api",
+          "resourceName": "microcoachv2"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
     "microcoachv2bb9ce5a2PostAuthentication": {
+      "build": true,
+      "providerPlugin": "awscloudformation",
+      "service": "Lambda"
+    },
+    "microcoachv2bb9ce5a2PreSignup": {
       "build": true,
       "providerPlugin": "awscloudformation",
       "service": "Lambda"
     }
   },
   "parameters": {
+    "AMPLIFY_function_microcoachv2EmailTeacher_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2EmailTeacher"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2EmailTeacher_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2EmailTeacher"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2FinalMathCheck_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2FinalMathCheck"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2FinalMathCheck_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2FinalMathCheck"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2FinalMathCorrect_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2FinalMathCorrect"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2FinalMathCorrect_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2FinalMathCorrect"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2GetLearningScience_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2GetLearningScience"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2GetLearningScience_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2GetLearningScience"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2IngestPPQ_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2IngestPPQ"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2IngestPPQ_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2IngestPPQ"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2InitialEvaluator_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2InitialEvaluator"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2InitialEvaluator_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2InitialEvaluator"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2LLMGenInstrNeed_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2LLMGenInstrNeed"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2LLMGenInstrNeed_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2LLMGenInstrNeed"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2LLMGenMisconception_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2LLMGenMisconception"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2LLMGenMisconception_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2LLMGenMisconception"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2LLMSelectTemplate_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2LLMSelectTemplate"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2LLMSelectTemplate_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2LLMSelectTemplate"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2LLMVerify_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2LLMVerify"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2LLMVerify_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2LLMVerify"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2NextStepOption_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2NextStepOption"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2NextStepOption_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2NextStepOption"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2RegenEvaluator_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2RegenEvaluator"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2RegenEvaluator_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2RegenEvaluator"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2RosterSchool_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2RosterSchool"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2RosterSchool_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2RosterSchool"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2ScoresCalc_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2ScoresCalc"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2ScoresCalc_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2ScoresCalc"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2TeacherUploadGen_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2TeacherUploadGen"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2TeacherUploadGen_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2TeacherUploadGen"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2TeacherUpload_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2TeacherUpload"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2TeacherUpload_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2TeacherUpload"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2UploadDispatch_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2UploadDispatch"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2UploadDispatch_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2UploadDispatch"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2UploadGenerate_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2UploadGenerate"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2UploadGenerate_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2UploadGenerate"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2UploadIngest_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2UploadIngest"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2UploadIngest_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2UploadIngest"
+        }
+      ]
+    },
     "AMPLIFY_function_microcoachv2bb9ce5a2PostAuthentication_deploymentBucketName": {
       "usedBy": [
         {
@@ -103,6 +719,44 @@
           "resourceName": "microcoachv2bb9ce5a2PostAuthentication"
         }
       ]
+    },
+    "AMPLIFY_function_microcoachv2bb9ce5a2PreSignup_deploymentBucketName": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2bb9ce5a2PreSignup"
+        }
+      ]
+    },
+    "AMPLIFY_function_microcoachv2bb9ce5a2PreSignup_s3Key": {
+      "usedBy": [
+        {
+          "category": "function",
+          "resourceName": "microcoachv2bb9ce5a2PreSignup"
+        }
+      ]
+    }
+  },
+  "storage": {
+    "microcoachuploads": {
+      "dependsOn": [
+        {
+          "attributes": [
+            "UserPoolId"
+          ],
+          "category": "auth",
+          "resourceName": "microcoachv2bb9ce5a2"
+        },
+        {
+          "attributes": [
+            "AdminsGroupRole"
+          ],
+          "category": "auth",
+          "resourceName": "userPoolGroups"
+        }
+      ],
+      "providerPlugin": "awscloudformation",
+      "service": "S3"
     }
   }
 }

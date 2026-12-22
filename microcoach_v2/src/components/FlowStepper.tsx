@@ -1,50 +1,30 @@
 import React from 'react';
-import Typography from '@mui/material/Typography';
 import { IFlowStep } from '../lib/PipelineModels';
 import { ScreenSize } from '../lib/MicroCoachModels';
-import {
-  StepperRow,
-  StepItem,
-  StepCircle,
-  StepConnector,
-} from '../lib/styledcomponents/HomeStyledComponents';
+import { FlowStep } from '../lib/flowProgress';
+import ClassStepTrack from './ClassStepTrack';
+import { StepperRow } from '../lib/styledcomponents/DashboardStyledComponents';
 
 interface FlowStepperProps {
   steps: IFlowStep[];
+  // The step whose page this is. It never links to itself, even once the
+  // class has moved past it.
+  page: FlowStep;
   screenSize: ScreenSize;
 }
 
-export default function FlowStepper({ steps, screenSize }: FlowStepperProps) {
+// rev2 Stepper: the flow pages show Home's circle track, so teachers see the
+// same steps everywhere. Fits the width on phones; StepperRow scrolls it
+// sideways at medium.
+export default function FlowStepper({ steps, page, screenSize }: FlowStepperProps) {
   return (
     <StepperRow screenSize={screenSize}>
-      {steps.map((step, index) => {
-        const isActive = step.state === 'CURRENT';
-
-        return (
-          <React.Fragment key={step.order}>
-            {index > 0 && <StepConnector screenSize={screenSize} />}
-            <StepItem screenSize={screenSize}>
-              <StepCircle isActive={isActive}>
-                <Typography variant="stepNumber" component="span">
-                  {step.order}
-                </Typography>
-              </StepCircle>
-              <Typography
-                variant="stepLabel"
-                sx={{
-                  color: isActive
-                    ? 'designSystem.foreground.accentBlue'
-                    : 'designSystem.foreground.mutedGrey',
-                  textAlign: 'center',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {step.label}
-              </Typography>
-            </StepItem>
-          </React.Fragment>
-        );
-      })}
+      <ClassStepTrack
+        steps={steps}
+        size="large"
+        fluid={screenSize === ScreenSize.SMALL}
+        page={page}
+      />
     </StepperRow>
   );
 }

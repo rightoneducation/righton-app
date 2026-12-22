@@ -13,20 +13,25 @@ import ImageWithSkeleton from '../components/ImageWithSkeleton';
 import { ScreenSize, UserStatusType } from '../lib/MicroCoachModels';
 import {
   StepPanel,
+  StepGrid,
+  StepColumn,
   StepCard,
+  StepCardText,
   heroAspectRatio,
   noScreenSize,
   ScreenSizeProps,
 } from '../lib/styledcomponents/LandingStyledComponents';
+import { YouTubeVideo } from '../lib/styledcomponents/YouTubeStyledComponents';
 import { useAllReady, useI18nReady } from '../hooks/readiness';
-import { useMicroCoachDataDispatch } from '../hooks/context/useMicroCoachDataContext';
-import { useSignUpDispatch } from '../hooks/context/useSignUpContext';
+import { useMicroCoachDataState } from '../hooks/context/useMicroCoachDataContext';
 import heroClassroom from '../images/heroClassroom.jpg';
 import landingPagePattern from '../images/landingPagePattern.svg';
 import landingPagePatternDetail from '../images/landingPagePatternDetail.svg';
 import stepCard1 from '../images/landingPageStepCard1.png';
 import stepCard2 from '../images/landingPageStepCard2.png';
 import stepCard3 from '../images/landingPageStepCard3.png';
+
+const WALKTHROUGH_VIDEO_ID = 'Uk5lgnMsxgM';
 
 const HeaderPattern = styled('img', {
   shouldForwardProp: noScreenSize,
@@ -61,17 +66,17 @@ const GetStartedButton = styled(Button, {
   ...theme.typography.mediumLabel,
   textTransform: 'none',
   '&:hover': {
-    backgroundColor: theme.palette.designSystem.surface.darkBlue,
+    backgroundColor: theme.palette.designSystem.surface.atlanticNavy,
   },
 }));
 
 // Wrapper rather than the <img> itself — ImageWithSkeleton supplies the
 // element, this just positions it at the foot of the card.
-const StepIllustration = styled(Box)(({ theme }) => ({
+// Sits at the bottom of its card; the card's gap keeps it clear of the text.
+const StepIllustration = styled(Box)({
   marginTop: 'auto',
-  paddingTop: theme.sizing.space6,
   width: '100%',
-}));
+});
 
 const PatternDetail = styled('img')({
   position: 'absolute',
@@ -85,27 +90,27 @@ const STEPS = [
   { key: 'step1', image: stepCard1 },
   { key: 'step2', image: stepCard2 },
   { key: 'step3', image: stepCard3 },
+  // Figma reuses step 1's papers for the second Mix It Up upload.
+  { key: 'step4', image: stepCard1 },
+  { key: 'step5', image: stepCard3 },
 ] as const;
 
 export default function Landing({ screenSize }: ScreenSizeProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
-  const dispatch = useMicroCoachDataDispatch();
-  const signUpDispatch = useSignUpDispatch();
+  const { userStatus } = useMicroCoachDataState();
   const isLarge = screenSize === ScreenSize.LARGE;
 
   /*
-   * Starting over, not resuming. The wizard's last step commits a profile and
-   * flips userStatus to LOGGEDIN, and AuthGuard quite correctly keeps a
-   * signed-in user off /signup — so without clearing both, a second run of
-   * the flow bounces straight back here and the button looks dead.
+   * A signed-in teacher already has an account, so "Get started" means the app.
+   * This used to call the local-state signOut first, a leftover from the mocked
+   * wizard's demo loop. That cleared the header but left the Cognito session
+   * alive, so the user looked logged out until the next refresh restored them —
+   * and a fresh signup on top of the live session fails at awsSignIn.
    */
   const handleGetStarted = () => {
-    signUpDispatch({ type: 'RESET' });
-    dispatch({ type: 'CLEAR_USER_PROFILE' });
-    dispatch({ type: 'SET_USER_STATUS', payload: UserStatusType.LOGGEDOUT });
-    navigate('/signup');
+    navigate(userStatus === UserStatusType.LOGGEDIN ? '/dashboard' : '/signup');
   };
 
   // Page-level readiness covers things the whole layout depends on — currently
@@ -117,8 +122,33 @@ export default function Landing({ screenSize }: ScreenSizeProps) {
     return <LandingSkeleton screenSize={screenSize} />;
   }
 
+  const getStartedButton = (
+    <GetStartedButton
+      onClick={handleGetStarted}
+      screenSize={screenSize}
+      disableElevation
+      endIcon={<ArrowOutwardIcon sx={{ fontSize: 20 }} />}
+      // Figma puts 74px above the button on desktop: the Stack's 32px
+      // gap plus 42px here. No token on the scale for that.
+      sx={{ mt: isLarge ? '42px' : undefined }}
+    >
+      {t('hero.getstarted')}
+    </GetStartedButton>
+  );
+
   return (
-    <Box sx={{ position: 'relative' }}>
+    // The PatternDetail overhangs run past the gutter until ~1520px, which
+    // would widen the page. `clip`, not `hidden`, so this isn't a scroll
+    // container (no trackpad scroll, sticky children still work).
+    // The one cream page (dev QA 2026-10-30); the app container is cool white.
+    <Box
+      sx={{
+        position: 'relative',
+        overflowX: 'clip',
+        flexGrow: 1,
+        bgcolor: 'designSystem.background.cream',
+      }}
+    >
       <HeaderPattern
         screenSize={screenSize}
         src={landingPagePattern}
@@ -162,14 +192,21 @@ export default function Landing({ screenSize }: ScreenSizeProps) {
             >
               {t('hero.body')}
             </Typography>
-            <GetStartedButton
-              onClick={handleGetStarted}
-              screenSize={screenSize}
-              disableElevation
-              endIcon={<ArrowOutwardIcon sx={{ fontSize: 20 }} />}
-            >
-              {t('hero.getstarted')}
-            </GetStartedButton>
+            {screenSize === ScreenSize.SMALL ? (
+              // rev4 FrontPage_Mobile: the pilot caveat sits ~12 under the
+              // button, phones only.
+              <Stack sx={{ gap: `${theme.sizing.space2}px` }}>
+                {getStartedButton}
+                <Typography
+                  variant="smallNote"
+                  sx={{ textAlign: 'center', color: 'designSystem.surface.black' }}
+                >
+                  {t('hero.desktopNote')}
+                </Typography>
+              </Stack>
+            ) : (
+              getStartedButton
+            )}
           </Stack>
 
           <Box
@@ -182,7 +219,7 @@ export default function Landing({ screenSize }: ScreenSizeProps) {
             {/* Figma: 640x594 at 1920, 648x601 at 744, 353x327 at 393. */}
             <ImageWithSkeleton
               src={heroClassroom}
-              alt="Two students working through a worksheet at their desk"
+              alt={t('hero.imageAlt')}
               borderRadius={`${theme.sizing.heroImageRadius}px`}
               sx={{
                 width: '100%',
@@ -209,6 +246,9 @@ export default function Landing({ screenSize }: ScreenSizeProps) {
           narrow
           screenSize={screenSize}
           sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: `${isLarge ? theme.sizing.space6 : theme.sizing.space5}px`,
             // Figma y-offset for the section; no near token on the scale.
             pt: isLarge ? '330px' : `${theme.sizing.space12}px`,
             pb: isLarge
@@ -218,10 +258,7 @@ export default function Landing({ screenSize }: ScreenSizeProps) {
         >
           <Typography
             variant="h1"
-            sx={{
-              color: 'designSystem.surface.atlanticNavy',
-              mb: `${theme.sizing.space5}px`,
-            }}
+            sx={{ color: 'designSystem.surface.atlanticNavy' }}
           >
             {t('howItWorks.title')}
           </Typography>
@@ -237,55 +274,31 @@ export default function Landing({ screenSize }: ScreenSizeProps) {
                 sx={{ bottom: -80, left: -61, transform: 'scaleX(-1)' }}
               />
             )}
-            <Stack
-              direction={isLarge ? 'row' : 'column'}
-              // Row: gutter between the three cards. Column: the gap between one
-              // card's bottom and the next "Step N" label.
-              spacing={
-                isLarge
-                  ? `${theme.sizing.space5}px`
-                  : `${theme.sizing.space4}px`
-              }
-              alignItems="stretch"
-            >
+            <StepGrid screenSize={screenSize}>
               {STEPS.map(({ key: stepKey, image }) => (
-                <Box
-                  key={stepKey}
-                  sx={{
-                    flex: '1 1 0',
-                    minWidth: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
+                <StepColumn key={stepKey} screenSize={screenSize}>
                   <Typography
                     variant="h3"
-                    sx={{
-                      color: 'designSystem.surface.white',
-                      mb: `${theme.sizing.space7}px`,
-                    }}
+                    sx={{ color: 'designSystem.surface.white' }}
                   >
                     {t(`howItWorks.${stepKey}.label`)}
                   </Typography>
                   <StepCard screenSize={screenSize}>
-                    {/* Figma card titles are 32px in a 36px line box (h2). */}
-                    <Typography
-                      variant="h2"
-                      sx={{
-                        color: 'designSystem.surface.black',
-                        mb: `${theme.sizing.space4}px`,
-                      }}
-                    >
-                      {t(`howItWorks.${stepKey}.title`)}
-                    </Typography>
-                    <Typography
-                      variant="paragraph2"
-                      sx={{
-                        color: 'designSystem.surface.black',
-                      }}
-                    >
-                      {t(`howItWorks.${stepKey}.body`)}
-                    </Typography>
+                    <StepCardText>
+                      {/* Figma card titles are 32px in a 36px line box (h2). */}
+                      <Typography
+                        variant="h2"
+                        sx={{ color: 'designSystem.surface.black' }}
+                      >
+                        {t(`howItWorks.${stepKey}.title`)}
+                      </Typography>
+                      <Typography
+                        variant="paragraph2"
+                        sx={{ color: 'designSystem.surface.black' }}
+                      >
+                        {t(`howItWorks.${stepKey}.body`)}
+                      </Typography>
+                    </StepCardText>
                     <StepIllustration>
                       <ImageWithSkeleton
                         src={image}
@@ -295,10 +308,56 @@ export default function Landing({ screenSize }: ScreenSizeProps) {
                       />
                     </StepIllustration>
                   </StepCard>
-                </Box>
+                </StepColumn>
               ))}
-            </Stack>
+            </StepGrid>
           </StepPanel>
+        </ContentRow>
+
+        {/* Frontpage frame: "See it in action". About 240 under the step
+            panel at 1920, made of How it works' bottom padding and this
+            section's top padding; 120 above the footer, as How it works. */}
+        <ContentRow
+          narrow
+          screenSize={screenSize}
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: `${theme.sizing.space6}px`,
+            pt: isLarge
+              ? `${theme.sizing.space14}px`
+              : `${theme.sizing.space11}px`,
+            pb: isLarge
+              ? `${theme.sizing.space14}px`
+              : `${theme.sizing.space11}px`,
+          }}
+        >
+          <Stack sx={{ gap: `${theme.sizing.space3}px` }}>
+            <Typography
+              variant="h1"
+              sx={{ color: 'designSystem.surface.atlanticNavy' }}
+            >
+              {t('seeItInAction.title')}
+            </Typography>
+            <Typography
+              variant="paragraph1"
+              sx={{ color: 'designSystem.surface.black' }}
+            >
+              <Box
+                component="span"
+                sx={{ fontWeight: 500, color: 'designSystem.surface.atlanticNavy' }}
+              >
+                {t('seeItInAction.lead')}
+              </Box>{' '}
+              {t('seeItInAction.body')}
+            </Typography>
+          </Stack>
+          <YouTubeVideo
+            src={`https://www.youtube.com/embed/${WALKTHROUGH_VIDEO_ID}`}
+            title={t('seeItInAction.title')}
+            allow="encrypted-media"
+            allowFullScreen
+          />
         </ContentRow>
       </Box>
     </Box>
