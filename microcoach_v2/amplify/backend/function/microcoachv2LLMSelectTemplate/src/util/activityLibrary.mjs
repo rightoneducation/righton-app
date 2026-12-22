@@ -9,7 +9,7 @@
  * other's text.
  */
 
-import library from './activityLibrary.json' assert { type: 'json' };
+import library from './activityLibrary.json' with { type: 'json' };
 
 export function loadLibrary() {
   return library;

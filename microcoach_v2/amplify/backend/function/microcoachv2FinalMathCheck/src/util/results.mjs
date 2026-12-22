@@ -4,7 +4,7 @@
  *
  * An item is one misconception's analysis (kind 'misconception', j null) or one
  * of its activities (kind 'activity'). A result is either a checked item
- *   { kind, i, j, templateId, misconceptionTitle, rowsChecked, issues: [{ rowId, rowLabel, text, why }] }
+ *   { kind, i, j, templateId, misconceptionTitle, rowsChecked, issues: [{ rowId, rowLabel, text, why }], references }
  * or one whose check failed (the Map's catch)
  *   { kind, i, j, unchecked: true, error }
  * An unchecked item is never counted as clean.
@@ -34,6 +34,11 @@ export function summarize(results = []) {
     ...issue,
   })));
 
+  const references = checked.flatMap((r) => (r.references ?? []).map((ref) => ({
+    kind: r.kind, misconceptionIndex: r.i, activityIndex: r.j ?? null,
+    misconceptionTitle: r.misconceptionTitle ?? '', templateId: r.templateId ?? '', ...ref,
+  })));
+
   let summary;
   if (results.length === 0) summary = 'There was nothing to check';
   else if (checked.length === 0) summary = 'Nothing could be checked';
@@ -47,6 +52,7 @@ export function summarize(results = []) {
     rowsChecked: checked.reduce((n, r) => n + (r.rowsChecked ?? 0), 0),
     unchecked: unchecked.map((r) => ({ kind: r.kind, misconceptionIndex: r.i, activityIndex: r.j ?? null })),
     issues,
+    references,
     summary,
   };
 }

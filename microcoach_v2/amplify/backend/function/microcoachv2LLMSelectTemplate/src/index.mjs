@@ -48,7 +48,7 @@ import { OpenAI } from 'openai';
 import { zodResponseFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
 import { processClaims } from './util/processClaims.mjs';
-import config from './util/config.json' assert { type: 'json' };
+import config from './util/config.json' with { type: 'json' };
 import { streamedCompletion } from './util/debugStream.mjs';
 
 const sc = config?.selectTemplate ?? {};

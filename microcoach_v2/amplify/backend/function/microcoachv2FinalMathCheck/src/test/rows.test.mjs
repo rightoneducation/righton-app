@@ -2,7 +2,7 @@
 //   node --test test/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rowsOf, shown, rowLabel, activityProblems, misconceptionProblems } from '../util/rows.mjs';
+import { rowsOf, shown, rowLabel, activityProblems, misconceptionProblems, sessionContext, misconceptionFocus } from '../util/rows.mjs';
 
 const activity = {
   templateId: 'spot-the-slip',
@@ -109,4 +109,22 @@ test('a misconception is solved from the assessment questions it links to', () =
   // Links to none: every question, since its text still describes the assessment.
   assert.equal(misconceptionProblems({ wrongAnswers: [] }, questions).length, 2);
   assert.deepEqual(misconceptionProblems({}, []), []);
+});
+
+test('every item is read with the whole session', () => {
+  const qs = [
+    { questionNumber: 1, questionText: 'Q-ONE', answerChoices: [{ letter: 'A', content: '7' }], correctAnswer: 'A' },
+    { questionNumber: 2, questionText: 'Q-TWO' },
+  ];
+  const output = { misconceptions: [
+    { title: 'M-ONE', rubric: { x: 'SCORECARD' }, wrongAnswers: [{ questionNumber: 1, letter: 'B' }], activities: [activity] },
+    { title: 'M-TWO', graphStandard: { lvnFactors: ['STRATEGY'] } },
+  ] };
+  const text = sessionContext(output, qs);
+  for (const part of ['Q-ONE', 'Q-TWO', 'M-ONE', 'M-TWO', 'Reversing the sign']) assert.ok(text.includes(part), part);
+  for (const part of ['SCORECARD', 'STRATEGY']) assert.ok(!text.includes(part), part);
+
+  const focus = misconceptionFocus(output.misconceptions[0], qs);
+  assert.match(focus, /Question 1, option B/);
+  assert.ok(focus.includes('Q-ONE') && !focus.includes('Q-TWO'));
 });

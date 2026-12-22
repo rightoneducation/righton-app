@@ -1,6 +1,6 @@
 import { loadSecret } from './util/loadsecrets.mjs';
 import { OpenAI } from 'openai';
-import config from './util/config.json' assert { type: 'json' };
+import config from './util/config.json' with { type: 'json' };
 
 const lvo = config?.llmVerify ?? {};
 const nso = config?.nextStepOption ?? {};

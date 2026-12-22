@@ -47,10 +47,9 @@ const DEV_EMAILS = (env.NOTIFY_TO_EMAILS || 'drewjhart@gmail.com')
 // against a local app.
 const APP_BASE_URL = 'https://prototype.rightoneducation.com';
 
-// QA (2026-11-18): publish generated results straight to the teacher, skipping
-// the /prepublishreview step and its review email. Set back to false to restore
-// the review gate.
-const AUTO_PUBLISH_FOR_QA = true;
+// Off: results wait as DRAFT for /prepublishreview. Set to true (QA only) to
+// publish them straight to the teacher, skipping the review and its email.
+const AUTO_PUBLISH_FOR_QA = false;
 
 const REVIEWER_GROUP = 'Admins';
 // The upload status that means its results exist: MIU 1 ends GENERATED

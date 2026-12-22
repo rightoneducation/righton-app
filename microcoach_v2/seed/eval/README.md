@@ -26,7 +26,6 @@ needs AWS credentials and spends real model tokens. `AMPLIFY_ENV` defaults to `d
 |---|---|---|
 | `--session <id\|all>` | **required** | One session, or `all`. Accepts a prefix, so `--session ef38` works. |
 | `--condition <NAME\|all>` | `NONE` | One condition, or `all`. |
-| `--live-graph` | off | Re-query Learning Commons instead of replaying the archived response. |
 | `--version <tag>` | none | Optional label recorded in the run id and manifest, for grouping runs in the preview dropdown. Purely a tag — it does **not** pin prompt config; the Lambdas import theirs statically at deploy time. |
 | `--analysis-only` | off | Stop after the misconception analysis — no instructional needs, planner or activity generation. `output.json` keeps every misconception-level field with empty `moveOptions`; the manifest records `stoppedAfter: "analysis"`. |
 | `--list` | — | Show available sessions and conditions, then exit. |
@@ -67,9 +66,10 @@ misconception and instructional-need prompts no longer render LVN strategies at 
 (see `formatLearningScience.mjs`), so masking them changes nothing at those two
 stages. Runs before that date are not comparable to later ones on this condition.
 
-`--live-graph` is off by default deliberately: replaying the archived response keeps the
-input identical across every run, so a score difference can be attributed to the
-condition rather than to the partner API changing underneath the matrix.
+Every run queries the knowledge graph live, as a real upload does. The graph can change
+between runs, so check `kg-snapshot.json` before attributing a score difference to a
+condition. To replay a fixture's archived response instead, call `seed/cli/generate.ts`
+directly with `--graph fixture`.
 
 ---
 

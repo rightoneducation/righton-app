@@ -24,10 +24,16 @@ Amplify Params - DO NOT EDIT */
  *     machine and returns at once. The page polls the session.
  *   - The state machine, one step per invocation ({ sessionId, runId, step }):
  *       prepare   the items to check: each misconception, then its activities
- *       item      one item ({ kind, i, j }), in one model call: an expert
- *                 review that reports only the errors it finds. A
- *                 misconception is read with the assessment questions it was
- *                 drawn from.
+ *       item      one item ({ kind, i, j }), in three layers:
+ *                 1. a blind reference (reference.mjs): each problem worked
+ *                    out from its situation and the misconception alone, then
+ *                    compared in code with the written expression, the work
+ *                    and the answers;
+ *                 2. code checks (codeChecks.mjs, givenAway.mjs);
+ *                 3. narrow yes/no questions (statements.mjs) about the
+ *                    labels, notes and claims that need judgement, with code
+ *                    deciding which values are wrong by design.
+ *                 Design and evidence: ~/Desktop/claudemds/math-check-reliability-research.md.
  *       finalize  mathCheck = DONE, with the issues
  *       fail      mathCheck = FAILED
  *     An item whose check throws is recorded as unchecked by the state machine
@@ -37,7 +43,10 @@ Amplify Params - DO NOT EDIT */
  *   { status: RUNNING | DONE | FAILED, executionName, startedAt, finishedAt, model,
  *     itemsChecked, itemsUnchecked, rowsChecked, unchecked, summary, error?,
  *     issues: [{ kind: 'misconception' | 'activity', misconceptionIndex, activityIndex,
- *                misconceptionTitle, templateId, rowId, rowLabel, text, why }] }
+ *                misconceptionTitle, templateId, rowId, rowLabel, text, why }],
+ *     references: [{ kind, misconceptionIndex, activityIndex, id, label, expression, correct,
+ *                    mistakeApplies, mistake: [string], mistakeAnswer, unchecked: [string],
+ *                    toConfirm: [string] }] }
  *   activityIndex is null on a misconception's own issues; rowId is the value's
  *   path within that misconception or activity.
  */
@@ -49,16 +58,20 @@ import { OpenAI } from 'openai';
 import { zodResponseFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
 import { loadSecret } from './util/loadsecrets.mjs';
-import { rowsOf, misconceptionProblems } from './util/rows.mjs';
-import { reviewPromptFor } from './util/prompt.mjs';
-import { guideFor } from './util/templateGuide.mjs';
+import { rowsOf, misconceptionFocus } from './util/rows.mjs';
+import { referencePromptFor, narrowPromptFor } from './util/prompt.mjs';
+import { givenAwayIssues } from './util/givenAway.mjs';
+import { falseEquations, structureIssues, withIssues } from './util/codeChecks.mjs';
+import { activityReferenceParts, misconceptionReferenceParts, referenceIssues } from './util/reference.mjs';
+import { activityStatements, misconceptionStatements, activityParts, classFigures } from './util/statements.mjs';
 import { summarize, describeError, parseOutput, checkItems } from './util/results.mjs';
 
 const config = JSON.parse(readFileSync(new URL('./util/config.json', import.meta.url), 'utf8'));
 const fmc = config.finalMathCheck ?? {};
 const MODEL = fmc.model ?? 'gpt-5.4-mini';
 // Without this the model answers with no reasoning at all (0 reasoning tokens on the 2026-11-16 run).
-const REASONING_EFFORT = fmc.reasoningEffort ?? 'medium';
+// config.json sets it: high since 2026-12-21 (Drew), medium before.
+const REASONING_EFFORT = fmc.reasoningEffort ?? 'high';
 const SYSTEM_PROMPT = fmc.systemPrompt ?? 'You are a K-12 math accuracy reviewer. Output only valid JSON.';
 
 const { env } = process;
@@ -145,11 +158,26 @@ async function structuredCall(label, prompt, schema, name) {
   return schema.parse(JSON.parse(raw));
 }
 
-const Review = z.object({
-  issues: z.array(z.object({
-    row: z.string().describe('The id of the row that needs fixing, as listed, e.g. r12'),
-    why: z.string().describe('What is wrong and what is right, in one or two sentences a teacher can act on'),
-  })).describe('The errors found; empty when there are none'),
+// The blind reference: one problem, worked from its situation alone.
+const Reference = z.object({
+  expression: z.string().describe('The calculation that answers the problem, as plain arithmetic'),
+  correct: z.string().describe('Its value, as one number; "none" when not a single number'),
+  mistakeApplies: z.boolean().describe('False only when this mistake cannot be made on this problem'),
+  mistake: z.array(z.object({
+    work: z.string().describe('One step of the mistake, as plain arithmetic'),
+    value: z.string().describe('That step\'s result, as one number'),
+  })).describe('The misconception\'s mistake on this problem\'s numbers, step by step'),
+  mistakeAnswer: z.string().describe('Where the mistake ends, as one number; "none" when it does not apply'),
+});
+
+// The narrow checks: one answer per statement, working first.
+const Answers = z.object({
+  answers: z.array(z.object({
+    id: z.string().describe('The statement id, e.g. s3'),
+    working: z.string().describe('Brief working that settles it'),
+    holds: z.boolean(),
+    why: z.string().describe('When it does not hold: what is wrong and what is right. Empty when it holds'),
+  })).describe('One answer for every statement, in order'),
 });
 
 // ── Steps ────────────────────────────────────────────────────────────────────
@@ -200,7 +228,7 @@ async function prepare({ sessionId }) {
   return { items };
 }
 
-/** The MIU 1 assessment's questions: what a misconception's analysis is about. */
+/** The MIU 1 assessment's questions: what everything generated is about. */
 async function assessmentQuestions(session) {
   if (!session.ppqAssessmentId) throw new Error(`Session ${session.id} has no MIU 1 assessment`);
   const { Item } = await db.send(new GetCommand({
@@ -210,58 +238,90 @@ async function assessmentQuestions(session) {
   return Item.questions ?? [];
 }
 
-/** One expert review of `material`; `questions` are the assessment questions it is about. */
-async function review(label, what, guide, material, questions = []) {
-  const rows = rowsOf(material);
-  if (rows.length === 0) return { rowsChecked: 0, issues: [] };
+/** Each reference part worked out blind, then compared with what is written: { issues, references }. */
+async function blindReference(label, item, refParts) {
+  const results = await Promise.all(refParts.map((part) => structuredCall(
+    `reference ${label} ${part.id}`, referencePromptFor(part), Reference, 'reference',
+  ).then((ref) => referenceIssues(item, part, ref)).catch((err) => {
+    console.error(`${label}: reference for ${part.id} failed:`, err);
+    return {
+      issues: [],
+      reference: { id: part.id, label: part.label, unchecked: [`The reference could not be worked out: ${err?.message ?? err}`] },
+    };
+  })));
+  const references = results.map((r) => r.reference);
+  console.log(`${label}: references ${JSON.stringify(references)}`);
+  return { issues: results.flatMap((r) => r.issues), references };
+}
 
-  const { issues: found } = await structuredCall(
-    `review ${label}`, reviewPromptFor({ what, guide, questions, rows }), Review, 'review',
-  );
-
-  // One issue per row, and only for rows that exist: an id the reviewer made up is dropped.
-  const whyByRow = new Map();
-  for (const { row: id, why } of found) {
-    const n = /^r(\d+)$/.exec(id.trim())?.[1];
-    if (n == null || !rows[Number(n)]) {
-      console.warn(`${label}: dropped an issue on unknown row ${JSON.stringify(id)}`);
-      continue;
-    }
-    whyByRow.set(Number(n), whyByRow.has(Number(n)) ? `${whyByRow.get(Number(n))}\n${why}` : why);
+/** The narrow yes/no checks: one issue for each statement that does not hold. */
+async function narrowChecks(label, item, statements, prompt) {
+  if (statements.length === 0) return [];
+  const { answers } = await structuredCall(`narrow ${label}`, narrowPromptFor({ ...prompt, statements }), Answers, 'answers');
+  const byRow = new Map(rowsOf(item).map((r) => [r.rowId, r]));
+  const issues = [];
+  for (const a of answers) {
+    const n = /^s(\d+)$/.exec(String(a.id).trim())?.[1];
+    const s = n == null ? null : statements[Number(n)];
+    if (!s) { console.warn(`${label}: dropped an answer to unknown statement ${JSON.stringify(a.id)}`); continue; }
+    if (a.holds) continue;
+    const row = byRow.get(s.rowId);
+    issues.push({ rowId: s.rowId, rowLabel: row?.rowLabel ?? s.rowId, text: row?.text ?? '', why: a.why || a.working });
   }
-  const issues = [...whyByRow.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([n, why]) => ({ rowId: rows[n].rowId, rowLabel: rows[n].rowLabel, text: rows[n].text, why }));
-  console.log(`${label}: ${rows.length} rows, ${issues.length} issues`);
-  return { rowsChecked: rows.length, issues };
+  const answered = new Set(answers.map((a) => String(a.id).trim()));
+  const missed = statements.filter((_, n) => !answered.has(`s${n}`)).length;
+  console.log(`${label}: ${statements.length} statements, ${issues.length} do not hold${missed ? `, ${missed} unanswered` : ''}`);
+  return issues;
 }
 
 async function checkItem({ sessionId, kind, i, j }) {
   const session = await getSession(sessionId);
-  const misconception = loadOutput(session).misconceptions?.[i];
+  const output = loadOutput(session);
+  const misconception = output.misconceptions?.[i];
   if (!misconception) throw new Error(`No misconception at ${i}`);
   const base = { kind, i, j: j ?? null, misconceptionTitle: misconception.title ?? '' };
+  const questions = await assessmentQuestions(session);
+  const focus = misconceptionFocus(misconception, questions);
 
   if (kind === 'misconception') {
     // Its activities are items of their own.
     const { activities, ...analysis } = misconception;
-    const questions = misconceptionProblems(misconception, await assessmentQuestions(session));
-    const result = await review(
-      `misconception ${i}`,
-      'the analysis of one misconception found in a class\'s answers to a multiple-choice assessment: what the misconception is, the wrong answers linked to it and why, how it was scored and ranked, the instructional need, and the activity templates chosen for it',
-      guideFor('misconception'), analysis, questions,
-    );
-    return { ...base, templateId: '', ...result };
+    const label = `misconception ${i}`;
+    const rows = rowsOf(analysis);
+    const { issues: refIssues, references } = await blindReference(label, analysis, misconceptionReferenceParts(misconception, questions));
+    const worked = references.filter((r) => r.correct).map((r) => (r.mistakeApplies
+      ? `${r.label}, worked independently: correct answer ${r.correct}; this misconception's mistake gives ${r.mistake.join('; ')} → ${r.mistakeAnswer}.`
+      : `${r.label}, worked independently: correct answer ${r.correct}; this misconception's mistake does not apply.`)).join('\n');
+    const figures = classFigures(analysis);
+    const material = [
+      worked && `### Worked independently\n${worked}`,
+      figures && `### Figures from the class's responses\n${figures}`,
+    ].filter(Boolean).join('\n\n');
+    const narrow = await narrowChecks(label, analysis, misconceptionStatements(analysis), {
+      what: 'the analysis of one misconception found in a class\'s answers to a multiple-choice assessment',
+      focus, material,
+    });
+    const issues = withIssues([...refIssues, ...falseEquations('misconception', analysis)], narrow);
+    return { ...base, templateId: '', rowsChecked: rows.length, issues, references };
   }
   if (kind === 'activity') {
     const activity = misconception.activities?.[j];
     if (!activity) throw new Error(`No activity at ${i}-${j}`);
-    const result = await review(
-      `activity ${i}-${j}`,
-      `a classroom activity written to address the misconception "${misconception.title ?? ''}"`,
-      guideFor('activity', activity), activity,
-    );
-    return { ...base, templateId: activity.templateId ?? '', ...result };
+    const label = `activity ${i}-${j}`;
+    const rows = rowsOf(activity);
+    const { issues: refIssues, references } = await blindReference(label, activity, activityReferenceParts(activity, misconception));
+    const narrow = await narrowChecks(label, activity, activityStatements(activity), {
+      what: `a classroom activity written to address the misconception "${misconception.title ?? ''}"`,
+      focus, material: activityParts(activity, references),
+    });
+    // What code finds first, then the model's answers: one issue per value.
+    const issues = withIssues([
+      ...refIssues,
+      ...givenAwayIssues(activity),
+      ...falseEquations('activity', activity),
+      ...structureIssues(activity),
+    ], narrow);
+    return { ...base, templateId: activity.templateId ?? '', rowsChecked: rows.length, issues, references };
   }
   throw new Error(`Unknown item kind: ${kind}`);
 }

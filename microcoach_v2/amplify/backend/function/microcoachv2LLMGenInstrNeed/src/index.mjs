@@ -40,7 +40,7 @@ import { matchByTitle } from './util/matchByTitle.mjs';
 import { OpenAI } from 'openai';
 import { zodResponseFormat } from 'openai/helpers/zod';
 import { z } from 'zod';
-import config from './util/config.json' assert { type: 'json' };
+import config from './util/config.json' with { type: 'json' };
 
 const nc = config?.genInstrNeed ?? {};
 const ws = config?.writingStyle ?? {};

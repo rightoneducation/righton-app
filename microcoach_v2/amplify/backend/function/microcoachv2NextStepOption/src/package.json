@@ -4,7 +4,7 @@
   "type": "module",
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "^3.0.0",
-    "openai": "^4.0.0",
-    "zod": "^3.0.0"
+    "openai": "^7.80.0",
+    "zod": "^4.6.6"
   }
 }
