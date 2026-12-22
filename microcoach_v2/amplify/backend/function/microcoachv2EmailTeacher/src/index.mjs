@@ -42,10 +42,10 @@ const DEV_EMAILS = (env.NOTIFY_TO_EMAILS || 'drewjhart@gmail.com')
   .split(',')
   .map((e) => e.trim())
   .filter(Boolean);
-// Where "Log in to MicroCoach" points: the hosted prototype (as the review
+// Where "Log in to MicroCoach" points: the production site (as the review
 // links in UploadGenerate and UploadIngest). Use http://localhost:3000 to test
 // against a local app.
-const APP_BASE_URL = 'https://prototype.rightoneducation.com';
+const APP_BASE_URL = 'https://microcoach.rightoneducation.com';
 
 // Off: results wait as DRAFT for /prepublishreview. Set to true (QA only) to
 // publish them straight to the teacher, skipping the review and its email.

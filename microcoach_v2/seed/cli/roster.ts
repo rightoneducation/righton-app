@@ -2,10 +2,10 @@
  * roster.ts — maintain the teacher roster (MicroCoachRosterTeacher) that the
  * Cognito PreSignup trigger checks before allowing a signup.
  *
- *   yarn seed:roster --env <dev|testtwo> add <email> [--school <name>]
- *   yarn seed:roster --env <dev|testtwo> remove <email>
- *   yarn seed:roster --env <dev|testtwo> list
- *   yarn seed:roster --env <dev|testtwo> import-users [--dry-run]
+ *   yarn seed:roster --env <dev|testtwo|main> add <email> [--school <name>]
+ *   yarn seed:roster --env <dev|testtwo|main> remove <email>
+ *   yarn seed:roster --env <dev|testtwo|main> list
+ *   yarn seed:roster --env <dev|testtwo|main> import-users [--dry-run]
  *
  * `school` is copied onto the teacher's MicroCoachUser row when their account
  * is created (the myRosterSchool query). `import-users` adds every existing
@@ -30,6 +30,7 @@ const REGION = process.env.AWS_REGION ?? 'us-east-1';
 const API_IDS: Record<string, string> = {
   dev: 'virrpxwlvvgprntind5ze4vqxy',
   testtwo: 'ykig3gucxbcgpfehnuhg4xcoyq',
+  main: '7y33nmqubrhejdib3ureoww4de',
 };
 
 const arg = (name: string): string | null => {
@@ -144,7 +145,7 @@ function main() {
       break;
     }
     default:
-      console.error('Usage: yarn seed:roster --env <dev|testtwo> <add|remove|list|import-users> [email] [--school X] [--dry-run]');
+      console.error('Usage: yarn seed:roster --env <dev|testtwo|main> <add|remove|list|import-users> [email] [--school X] [--dry-run]');
       process.exit(1);
   }
 }

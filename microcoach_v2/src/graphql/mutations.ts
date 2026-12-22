@@ -2760,66 +2760,6 @@ export const deleteMicroCoachStudentResponse = /* GraphQL */ `
     }
   }
 `;
-export const createMicroCoachSavedPlan = /* GraphQL */ `
-  mutation CreateMicroCoachSavedPlan(
-    $input: CreateMicroCoachSavedPlanInput!
-    $condition: ModelMicroCoachSavedPlanConditionInput
-  ) {
-    createMicroCoachSavedPlan(input: $input, condition: $condition) {
-      id
-      classId
-      sessionId
-      items {
-        id
-        status
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const updateMicroCoachSavedPlan = /* GraphQL */ `
-  mutation UpdateMicroCoachSavedPlan(
-    $input: UpdateMicroCoachSavedPlanInput!
-    $condition: ModelMicroCoachSavedPlanConditionInput
-  ) {
-    updateMicroCoachSavedPlan(input: $input, condition: $condition) {
-      id
-      classId
-      sessionId
-      items {
-        id
-        status
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const deleteMicroCoachSavedPlan = /* GraphQL */ `
-  mutation DeleteMicroCoachSavedPlan(
-    $input: DeleteMicroCoachSavedPlanInput!
-    $condition: ModelMicroCoachSavedPlanConditionInput
-  ) {
-    deleteMicroCoachSavedPlan(input: $input, condition: $condition) {
-      id
-      classId
-      sessionId
-      items {
-        id
-        status
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
 export const createMicroCoachMisconception = /* GraphQL */ `
   mutation CreateMicroCoachMisconception(
     $input: CreateMicroCoachMisconceptionInput!
@@ -3129,6 +3069,66 @@ export const deleteMicroCoachActivity = /* GraphQL */ `
       instructionalMove
       strategyTag
       phases
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const createMicroCoachSavedPlan = /* GraphQL */ `
+  mutation CreateMicroCoachSavedPlan(
+    $input: CreateMicroCoachSavedPlanInput!
+    $condition: ModelMicroCoachSavedPlanConditionInput
+  ) {
+    createMicroCoachSavedPlan(input: $input, condition: $condition) {
+      id
+      classId
+      sessionId
+      items {
+        id
+        status
+        __typename
+      }
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const updateMicroCoachSavedPlan = /* GraphQL */ `
+  mutation UpdateMicroCoachSavedPlan(
+    $input: UpdateMicroCoachSavedPlanInput!
+    $condition: ModelMicroCoachSavedPlanConditionInput
+  ) {
+    updateMicroCoachSavedPlan(input: $input, condition: $condition) {
+      id
+      classId
+      sessionId
+      items {
+        id
+        status
+        __typename
+      }
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const deleteMicroCoachSavedPlan = /* GraphQL */ `
+  mutation DeleteMicroCoachSavedPlan(
+    $input: DeleteMicroCoachSavedPlanInput!
+    $condition: ModelMicroCoachSavedPlanConditionInput
+  ) {
+    deleteMicroCoachSavedPlan(input: $input, condition: $condition) {
+      id
+      classId
+      sessionId
+      items {
+        id
+        status
+        __typename
+      }
       createdAt
       updatedAt
       __typename

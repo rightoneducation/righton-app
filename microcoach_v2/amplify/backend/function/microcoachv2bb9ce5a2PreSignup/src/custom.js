@@ -43,6 +43,7 @@ const dynamo = new DynamoDBClient({});
 const ROSTER_TABLES = {
   dev: 'MicroCoachRosterTeacher-virrpxwlvvgprntind5ze4vqxy-dev',
   testtwo: 'MicroCoachRosterTeacher-ykig3gucxbcgpfehnuhg4xcoyq-testtwo',
+  main: 'MicroCoachRosterTeacher-7y33nmqubrhejdib3ureoww4de-main',
 };
 
 // Signups the roster gates. AdminCreateUser is left to admins.

@@ -58,9 +58,9 @@ import { sendEmail } from './util/send-email.mjs';
 const { env } = process;
 const REGION = env.REGION;
 const BUCKET = env.STORAGE_MICROCOACHUPLOADS_BUCKETNAME;
-// Where the review link points: the hosted prototype. Use
+// Where the review link points: the production site. Use
 // http://localhost:3000 to review against a local app.
-const REVIEW_BASE_URL = 'https://prototype.rightoneducation.com';
+const REVIEW_BASE_URL = 'https://microcoach.rightoneducation.com';
 const TABLES = {
   upload: env.API_MICROCOACHV2_MICROCOACHUPLOADTABLE_NAME,
   assessment: env.API_MICROCOACHV2_MICROCOACHASSESSMENTTABLE_NAME,

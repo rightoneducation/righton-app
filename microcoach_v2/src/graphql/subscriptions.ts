@@ -1862,63 +1862,6 @@ export const onDeleteMicroCoachStudentResponse = /* GraphQL */ `
     }
   }
 `;
-export const onCreateMicroCoachSavedPlan = /* GraphQL */ `
-  subscription OnCreateMicroCoachSavedPlan(
-    $filter: ModelSubscriptionMicroCoachSavedPlanFilterInput
-  ) {
-    onCreateMicroCoachSavedPlan(filter: $filter) {
-      id
-      classId
-      sessionId
-      items {
-        id
-        status
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const onUpdateMicroCoachSavedPlan = /* GraphQL */ `
-  subscription OnUpdateMicroCoachSavedPlan(
-    $filter: ModelSubscriptionMicroCoachSavedPlanFilterInput
-  ) {
-    onUpdateMicroCoachSavedPlan(filter: $filter) {
-      id
-      classId
-      sessionId
-      items {
-        id
-        status
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
-export const onDeleteMicroCoachSavedPlan = /* GraphQL */ `
-  subscription OnDeleteMicroCoachSavedPlan(
-    $filter: ModelSubscriptionMicroCoachSavedPlanFilterInput
-  ) {
-    onDeleteMicroCoachSavedPlan(filter: $filter) {
-      id
-      classId
-      sessionId
-      items {
-        id
-        status
-        __typename
-      }
-      createdAt
-      updatedAt
-      __typename
-    }
-  }
-`;
 export const onCreateMicroCoachMisconception = /* GraphQL */ `
   subscription OnCreateMicroCoachMisconception(
     $filter: ModelSubscriptionMicroCoachMisconceptionFilterInput
@@ -2222,6 +2165,63 @@ export const onDeleteMicroCoachActivity = /* GraphQL */ `
       instructionalMove
       strategyTag
       phases
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const onCreateMicroCoachSavedPlan = /* GraphQL */ `
+  subscription OnCreateMicroCoachSavedPlan(
+    $filter: ModelSubscriptionMicroCoachSavedPlanFilterInput
+  ) {
+    onCreateMicroCoachSavedPlan(filter: $filter) {
+      id
+      classId
+      sessionId
+      items {
+        id
+        status
+        __typename
+      }
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const onUpdateMicroCoachSavedPlan = /* GraphQL */ `
+  subscription OnUpdateMicroCoachSavedPlan(
+    $filter: ModelSubscriptionMicroCoachSavedPlanFilterInput
+  ) {
+    onUpdateMicroCoachSavedPlan(filter: $filter) {
+      id
+      classId
+      sessionId
+      items {
+        id
+        status
+        __typename
+      }
+      createdAt
+      updatedAt
+      __typename
+    }
+  }
+`;
+export const onDeleteMicroCoachSavedPlan = /* GraphQL */ `
+  subscription OnDeleteMicroCoachSavedPlan(
+    $filter: ModelSubscriptionMicroCoachSavedPlanFilterInput
+  ) {
+    onDeleteMicroCoachSavedPlan(filter: $filter) {
+      id
+      classId
+      sessionId
+      items {
+        id
+        status
+        __typename
+      }
       createdAt
       updatedAt
       __typename

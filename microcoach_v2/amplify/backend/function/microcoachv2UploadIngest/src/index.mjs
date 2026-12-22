@@ -69,9 +69,9 @@ const UPLOAD_TABLE = process.env.API_MICROCOACHV2_MICROCOACHUPLOADTABLE_NAME;
 const ASSESSMENT_TABLE = process.env.API_MICROCOACHV2_MICROCOACHASSESSMENTTABLE_NAME;
 const RESPONSE_TABLE = process.env.API_MICROCOACHV2_MICROCOACHSTUDENTRESPONSETABLE_NAME;
 const SESSION_TABLE = process.env.API_MICROCOACHV2_MICROCOACHSESSIONTABLE_NAME;
-// Where the review link points: the hosted prototype. Use
+// Where the review link points: the production site. Use
 // http://localhost:3000 to review against a local app.
-const REVIEW_BASE_URL = 'https://prototype.rightoneducation.com';
+const REVIEW_BASE_URL = 'https://microcoach.rightoneducation.com';
 const SAVED_PLAN_TABLE = process.env.API_MICROCOACHV2_MICROCOACHSAVEDPLANTABLE_NAME;
 const ACTIVITY_TABLE = process.env.API_MICROCOACHV2_MICROCOACHACTIVITYTABLE_NAME;
 const BUCKET = process.env.STORAGE_MICROCOACHUPLOADS_BUCKETNAME;
